@@ -22,25 +22,19 @@ import {
   Link2,
   Sparkles,
   LayoutDashboard,
-  Swords,
-  Flame,
   PencilLine,
   HelpCircle,
   Check,
   XCircle,
   Scroll,
-  Trophy,
   Target,
   Search,
   Cloud,
   CloudOff,
 } from "lucide-react";
-import { C, rankFor, PATTERN_TAGS } from "../lib/theme";
+import { C, PATTERN_TAGS } from "../lib/theme";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../lib/cloud";
-import DailyTraining from "../components/DailyTraining";
-import WeeklyBoss from "../components/WeeklyBoss";
-import GrammarScroll, { PATTERN_LOG_KEY } from "../components/GrammarScroll";
-import MnemonicStory from "../components/MnemonicStory";
+import { PATTERN_LOG_KEY } from "../components/GrammarScroll";
 
 const TONE_COLORS = { 1: C.seal, 2: C.gold, 3: C.jade, 4: C.indigo, 5: C.muted };
 const TONE_LABELS = {
@@ -650,8 +644,6 @@ export default function ParseIt() {
   const rolesInSentence = Array.from(new Set(words.map((w) => w.role))).filter((r) => ROLE_COLORS[r]);
   const activeBreakdown = previewWord ? breakdowns[wordKey(previewWord)] : null;
 
-  const { current: rank, next: nextRank } = rankFor(savedWords.length);
-  const rankProgress = nextRank ? Math.min(1, (savedWords.length - rank.min) / (nextRank.min - rank.min)) : 1;
   const dueWords = savedWords.filter(isDue);
   const filteredSavedWords = savedWords.filter((w) => {
     const q = wordSearch.trim().toLowerCase();
@@ -659,37 +651,6 @@ export default function ParseIt() {
     const hskOk = hskFilter === "all" || String(w.hsk || "unknown") === hskFilter;
     return textOk && hskOk;
   });
-  const todayDaily = dailyStats.date === todayStr() ? dailyStats : { date: todayStr(), sentences: 0, newWords: 0, reviews: 0 };
-  const goalItems = [
-    { key: "sentences", label: "วิเคราะห์ 1 ประโยค", value: todayDaily.sentences, target: dailyGoals.sentences, icon: Scroll },
-    { key: "newWords", label: "เพิ่มคำศัพท์", value: todayDaily.newWords, target: dailyGoals.newWords, icon: BookMarked },
-    { key: "reviews", label: "ทบทวนคำศัพท์", value: todayDaily.reviews, target: dailyGoals.reviews, icon: GraduationCap },
-  ];
-  const dailyComplete = goalItems.every((g) => g.value >= g.target);
-  // streak: consecutive days up to today present in activity
-  let streak = 0;
-  {
-    let d = new Date();
-    if (!activity.includes(formatDateLocal(d))) d.setDate(d.getDate() - 1);
-    for (;;) {
-      const iso = formatDateLocal(d);
-      if (activity.includes(iso)) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else break;
-    }
-  }
-
-  const achievements = [
-    { id: "first", title: "ก้าวแรกในยุทธภพ", desc: "วิเคราะห์ประโยคแรก", icon: "⚔️", unlocked: stats.totalSentences >= 1 },
-    { id: "words10", title: "ศิษย์ใหม่", desc: "สะสม 10 คำ", icon: "🗡️", unlocked: savedWords.length >= 10 },
-    { id: "words50", title: "ผู้รู้ถ้อยคำ", desc: "สะสม 50 คำ", icon: "🏮", unlocked: savedWords.length >= 50 },
-    { id: "words100", title: "คลังร้อยคำ", desc: "สะสม 100 คำ", icon: "👑", unlocked: savedWords.length >= 100 },
-    { id: "streak7", title: "เจ็ดวันไม่ขาด", desc: "เรียนต่อเนื่อง 7 วัน", icon: "🔥", unlocked: streak >= 7 },
-    { id: "sent100", title: "อ่านตำราร้อยบท", desc: "วิเคราะห์ 100 ประโยค", icon: "📜", unlocked: stats.totalSentences >= 100 },
-    { id: "daily", title: "功成 · ภารกิจสำเร็จ", desc: "ทำเป้าหมายวันนี้ครบ", icon: "🏯", unlocked: dailyComplete },
-  ];
-
   // last 84 days heatmap
   const heatDays = [];
   {
@@ -881,31 +842,12 @@ export default function ParseIt() {
 
         {/* Tabs */}
         <div style={{ display: "flex", gap: "4px", marginTop: "26px", borderBottom: `1px solid ${C.cardEdge}`, flexWrap: "wrap" }}>
-          <button onClick={() => setActiveTab("today")} style={tabStyle(activeTab === "today")}><Flame size={14} />วันนี้</button>
           <button onClick={() => setActiveTab("parse")} style={tabStyle(activeTab === "parse")}><Scroll size={14} />แยกคำ</button>
           <button onClick={() => setActiveTab("dashboard")} style={tabStyle(activeTab === "dashboard")}><LayoutDashboard size={14} />แดชบอร์ด</button>
-          <button onClick={() => setActiveTab("jianghu")} style={tabStyle(activeTab === "jianghu")}><Trophy size={14} />ยุทธภพ</button>
           <button onClick={() => setActiveTab("quiz")} style={tabStyle(activeTab === "quiz")}><HelpCircle size={14} />ควิซ</button>
           <button onClick={() => setActiveTab("practice")} style={tabStyle(activeTab === "practice")}><PencilLine size={14} />ฝึกแต่งประโยค</button>
-          <button onClick={() => setActiveTab("boss")} style={tabStyle(activeTab === "boss")}><Swords size={14} />บอสสัปดาห์</button>
-          <button onClick={() => setActiveTab("scroll")} style={tabStyle(activeTab === "scroll")}><Scroll size={14} />คัมภีร์</button>
+          <button onClick={() => setActiveTab("scroll")} style={tabStyle(activeTab === "scroll")}><Scroll size={14} />ไวยากรณ์</button>
         </div>
-
-        {activeTab === "today" && (
-          <DailyTraining
-            todayDaily={todayDaily}
-            dailyGoals={dailyGoals}
-            dailyComplete={dailyComplete}
-            dueWords={dueWords}
-            savedWords={savedWords}
-            streak={streak}
-            rank={rank}
-            onReview={() => startFlashcards(true)}
-            onLearn={() => { setActiveTab("parse"); setInput(""); }}
-            onAnalyze={() => { setActiveTab("parse"); setInput(EXAMPLE_SENTENCE); }}
-            onListening={() => { window.location.href = "/listening"; }}
-          />
-        )}
 
         {activeTab === "parse" && (
           <div style={{ marginTop: "20px" }}>
@@ -1074,7 +1016,7 @@ export default function ParseIt() {
                         )}
                       </div>
                     ))}
-                    <MnemonicStory key={previewWord.hanzi} word={previewWord} chars={activeBreakdown.chars} />
+                    
                   </div>
                 )}
               </div>
@@ -1088,59 +1030,8 @@ export default function ParseIt() {
           </div>
         )}
 
-        {activeTab === "jianghu" && (
-          <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div style={cardBox({ padding: "20px", background: "linear-gradient(135deg, #FBF6E8, #F3E7C4)" })}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-                <div><div style={{ fontFamily: "'Noto Serif Thai', serif", fontSize: "20px", fontWeight: 700 }}>每日修行 · เป้าหมายวันนี้</div><div style={{ fontSize: "12px", color: C.inkSoft, marginTop: "3px" }}>ภารกิจสั้น ๆ เพื่อรักษาวรยุทธ์ให้ต่อเนื่อง</div></div>
-                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "24px", color: C.seal }}>{dailyComplete ? "功成" : "修行"}</div>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "18px" }}>
-                {goalItems.map((g) => { const Icon = g.icon; const pct = Math.min(100, Math.round((g.value / Math.max(1, g.target)) * 100)); return <div key={g.key}><div style={{ display: "flex", justifyContent: "space-between", fontSize: "12.5px", marginBottom: "4px" }}><span style={{ display: "flex", alignItems: "center", gap: "6px" }}><Icon size={14}/>{g.label}</span><span>{Math.min(g.value,g.target)} / {g.target}</span></div><div style={{ height: 7, background: C.cardEdge, borderRadius: 4, overflow: "hidden" }}><div style={{ width: pct + "%", height: "100%", background: g.value >= g.target ? C.jade : C.indigo }} /></div></div>; })}
-              </div>
-              <div style={{ marginTop: "16px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                <button onClick={() => setDailyGoals((g) => ({ ...g, newWords: g.newWords === 5 ? 10 : 5 }))} style={sealBtnOutline(false)}><Target size={14}/>เป้าคำศัพท์ {dailyGoals.newWords}</button>
-                <button onClick={() => setDailyGoals((g) => ({ ...g, reviews: g.reviews === 10 ? 20 : 10 }))} style={sealBtnOutline(false)}><GraduationCap size={14}/>เป้าทบทวน {dailyGoals.reviews}</button>
-              </div>
-            </div>
-            <div style={cardBox({ padding: "20px" })}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}><Trophy size={17} color={C.gold}/><strong>เหรียญตราความสำเร็จ</strong><span style={{ fontSize: "11px", color: C.faint }}>ปลดล็อก {achievements.filter((a) => a.unlocked).length}/{achievements.length}</span></div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(145px,1fr))", gap: "9px" }}>{achievements.map((a) => <div key={a.id} style={{ border: "1px solid " + (a.unlocked ? C.gold : C.cardEdge), background: a.unlocked ? "#FBF2D2" : C.card, borderRadius: 5, padding: "12px", opacity: a.unlocked ? 1 : 0.55 }}><div style={{ fontSize: "24px" }}>{a.icon}</div><div style={{ fontWeight: 700, fontSize: "12.5px", marginTop: 4 }}>{a.title}</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: 2 }}>{a.desc}</div></div>)}</div>
-            </div>
-            <div style={cardBox({ padding: "20px" })}>
-              <div style={{ fontSize: "13px", fontWeight: 700, marginBottom: "10px" }}>ขั้นภูมิยุทธภพ</div>
-              <div style={{ display: "flex", alignItems: "center", gap: "14px" }}><div style={{ width: 58, height: 58, borderRadius: "50%", border: "2px solid " + C.gold, display: "grid", placeItems: "center", fontSize: "25px", background: "#F7EBCB" }}>⚔</div><div style={{ flex: 1 }}><div style={{ fontFamily: "'Noto Serif Thai', serif", fontSize: "18px", fontWeight: 700 }}>{rank.name}</div><div style={{ fontSize: "12px", color: C.inkSoft }}>{savedWords.length} คำ · {stats.totalSentences || 0} ประโยค · ต่อเนื่อง {streak} วัน</div><div style={{ marginTop: 7, height: 6, background: C.cardEdge, borderRadius: 4 }}><div style={{ width: (rankProgress * 100) + "%", height: "100%", background: C.seal, borderRadius: 4 }}/></div></div></div>
-            </div>
-          </div>
-        )}
-
         {activeTab === "dashboard" && (
           <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div style={cardBox({ padding: "22px", display: "flex", alignItems: "center", gap: "20px", flexWrap: "wrap" })}>
-              <div style={{
-                width: "84px", height: "84px", borderRadius: "50%", background: rank.color, display: "flex",
-                alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: `0 0 0 4px ${C.card}, 0 0 0 5px ${C.cardEdge}`,
-              }}>
-                <Swords size={34} color="#F6EFD9" />
-              </div>
-              <div style={{ flex: 1, minWidth: "200px" }}>
-                <div style={{ fontSize: "12px", color: C.inkSoft }}>ขั้นภูมิปัจจุบัน</div>
-                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "24px", fontWeight: 900, color: rank.color }}>{rank.name}</div>
-                <div style={{ fontSize: "14px", color: C.ink, marginBottom: "8px" }}>{rank.th}</div>
-                {nextRank && (
-                  <>
-                    <div style={{ height: "8px", background: C.cardEdge, borderRadius: "4px", overflow: "hidden" }}>
-                      <div style={{ width: `${rankProgress * 100}%`, height: "100%", background: rank.color }} />
-                    </div>
-                    <div style={{ fontSize: "11px", color: C.muted, marginTop: "4px" }}>
-                      {savedWords.length} / {nextRank.min} คำ สู่ขั้น {nextRank.name} {nextRank.th}
-                    </div>
-                  </>
-                )}
-                {!nextRank && <div style={{ fontSize: "11px", color: C.gold, fontWeight: 700 }}>ถึงขั้นสูงสุดแล้ว!</div>}
-              </div>
-            </div>
-
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <div style={cardBox({ flex: 1, minWidth: "140px", padding: "16px", textAlign: "center" })}>
                 <div style={{ fontSize: "26px", fontWeight: 700, color: C.indigo }}>{savedWords.length}</div>
@@ -1150,13 +1041,7 @@ export default function ParseIt() {
                 <div style={{ fontSize: "26px", fontWeight: 700, color: C.jade }}>{stats.totalSentences || 0}</div>
                 <div style={{ fontSize: "12px", color: C.inkSoft }}>ประโยคที่แยกแล้ว</div>
               </div>
-              <div style={cardBox({ flex: 1, minWidth: "140px", padding: "16px", textAlign: "center" })}>
-                <div style={{ fontSize: "26px", fontWeight: 700, color: C.seal, display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
-                  <Flame size={20} />{streak}
-                </div>
-                <div style={{ fontSize: "12px", color: C.inkSoft }}>วันต่อเนื่อง</div>
-              </div>
-            </div>
+                          </div>
 
             <div style={cardBox({ padding: "18px" })}>
               <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "10px", color: C.ink }}>บันทึกการฝึกฝน (12 สัปดาห์ล่าสุด)</div>
@@ -1216,7 +1101,6 @@ export default function ParseIt() {
           </div>
         )}
 
-        {activeTab === "boss" && <WeeklyBoss savedWords={savedWords} />}
         {activeTab === "scroll" && <GrammarScroll />}
 
         {activeTab === "quiz" && (

@@ -237,6 +237,9 @@ export default function ParseIt() {
 
   const [input, setInput] = useState("");
   const [pinyinInput, setPinyinInput] = useState("");
+  const [pinyinCandidates, setPinyinCandidates] = useState([]);
+  const [pinyinLoading, setPinyinLoading] = useState(false);
+  const [pinyinError, setPinyinError] = useState("");
   const [translation, setTranslation] = useState("");
   const [pattern, setPattern] = useState("");
   const [patternTag, setPatternTag] = useState("");
@@ -277,6 +280,37 @@ export default function ParseIt() {
   const [quizScore, setQuizScore] = useState(0);
 
 
+
+
+  useEffect(() => {
+    const query = pinyinInput.trim();
+    if (!query) {
+      setPinyinCandidates([]);
+      setPinyinLoading(false);
+      setPinyinError("");
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setPinyinLoading(true);
+      setPinyinError("");
+      try {
+        const response = await fetch(`/api/pinyin?text=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "ค้นหาคำไม่สำเร็จ");
+        setPinyinCandidates(Array.isArray(data.candidates) ? data.candidates : []);
+        if (!data.candidates?.length) setPinyinError("ไม่พบคำแนะนำ ลองตรวจการสะกด Pinyin หรือแบ่งวรรคระหว่างคำ");
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          setPinyinCandidates([]);
+          setPinyinError("เชื่อมต่อระบบแปลง Pinyin ไม่สำเร็จ ลองอีกครั้ง");
+        }
+      } finally {
+        if (!controller.signal.aborted) setPinyinLoading(false);
+      }
+    }, 280);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [pinyinInput]);
 
   useEffect(() => {
     setSavedWords(loadJSON(STORAGE_KEY, []));
@@ -1086,27 +1120,37 @@ export default function ParseIt() {
                 style={{ width: "100%", boxSizing: "border-box", border: `1px solid ${C.cardEdge}`, borderRadius: "12px", outline: "none", resize: "vertical", minHeight: "104px", padding: "14px 16px", fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(19px, 3vw, 23px)", lineHeight: 1.7, background: "#FFFCF5", color: C.ink, WebkitAppearance: "none" }}
               />
               <div style={{ marginTop: "10px", padding: "12px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
-                <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>ไม่มีคีย์บอร์ดจีน? พิมพ์ Pinyin แล้วเลือกตัวอักษรได้</div>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>พิมพ์ภาษาจีนด้วย Pinyin</div>
                 <input
                   value={pinyinInput}
-                  onChange={(e) => setPinyinInput(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const choices = PINYIN_CHOICES[pinyinInput]; if (choices?.[0]) { setInput((v) => v + choices[0]); setPinyinInput(""); } } }}
-                  placeholder="พิมพ์ pinyin เช่น ni, hao, xue"
-                  aria-label="พิมพ์พินอินเพื่อเลือกตัวอักษรจีน"
+                  onChange={(e) => setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g, "").toLowerCase())}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && pinyinCandidates.length) {
+                      e.preventDefault();
+                      setInput((v) => v + pinyinCandidates[0]);
+                      setPinyinInput("");
+                    }
+                  }}
+                  placeholder="เช่น wo bu mingbai หรือ ni hao"
+                  aria-label="พิมพ์ Pinyin เพื่อแปลงเป็นภาษาจีน"
                   style={{ width: "100%", boxSizing: "border-box", padding: "9px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: "#FFFCF5", color: C.ink, fontSize: "14px" }}
                 />
-                {pinyinInput && (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "8px" }}>
-                    {(PINYIN_CHOICES[pinyinInput] || []).map((hanzi, i) => (
-                      <button key={hanzi + i} type="button" onClick={() => { setInput((v) => v + hanzi); setPinyinInput(""); }}
-                        style={{ minWidth: "42px", padding: "7px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: C.card, color: C.ink, fontFamily: "'Noto Serif SC', serif", fontSize: "22px", cursor: "pointer" }}>
-                        {hanzi}
-                      </button>
-                    ))}
-                    {!(PINYIN_CHOICES[pinyinInput] || []).length && <span style={{ fontSize: "11px", color: C.inkSoft }}>ยังไม่มีตัวเลือกสำหรับพยางค์นี้ ลองพิมพ์ทีละพยางค์ เช่น ni หรือ hao</span>}
+                {pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>กำลังค้นหาตัวเลือก…</div>}
+                {pinyinError && !pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>{pinyinError}</div>}
+                {pinyinCandidates.length > 0 && (
+                  <div style={{ marginTop: "8px" }}>
+                    <div style={{ fontSize: "10px", color: C.inkSoft, marginBottom: "6px" }}>เลือกคำหรือประโยคที่ต้องการ</div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "7px" }}>
+                      {pinyinCandidates.map((hanzi, i) => (
+                        <button key={hanzi + i} type="button" onClick={() => { setInput((v) => v + hanzi); setPinyinInput(""); }}
+                          style={{ padding: "7px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: i === 0 ? "#E5EEDD" : C.card, color: C.ink, fontFamily: "'Noto Serif SC', serif", fontSize: "20px", cursor: "pointer" }}>
+                          {hanzi}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
-                <div style={{ fontSize: "10.5px", color: C.inkSoft, marginTop: "6px" }}>เลือกทีละพยางค์ ระบบจะเติมตัวอักษรต่อท้ายประโยคให้ · กด Enter เพื่อเลือกตัวแรก</div>
+                <div style={{ fontSize: "10.5px", color: C.inkSoft, marginTop: "6px" }}>พิมพ์ได้ทั้งคำและประโยค เว้นวรรคระหว่างคำ แล้วเลือกผลลัพธ์เพื่อเติมลงในช่องประโยค</div>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "14px", gap: "12px", flexWrap: "wrap" }}>
                 <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>

@@ -56,6 +56,29 @@ const ROLE_COLORS = {
 };
 const CANVAS_SIZE = 260;
 const EXAMPLE_SENTENCE = "我明天要去图书馆看书。";
+const PINYIN_CHOICES = {
+  ni: ["你", "呢", "泥", "拟"], hao: ["好", "号", "浩"], wo: ["我", "握", "窝"],
+  shi: ["是", "时", "事", "十"], jie: ["借", "姐", "接", "街"], zai: ["在", "再", "载"],
+  bu: ["不", "步", "部"], yi: ["一", "以", "已", "意"], ta: ["他", "她", "它"],
+  men: ["们", "门"], ma: ["吗", "妈", "马"], de: ["的", "得", "地"],
+  xue: ["学", "雪"], sheng: ["生", "声"], zhong: ["中", "种"], wen: ["文", "问"],
+  chi: ["吃", "迟"], he: ["喝", "和", "何"], qu: ["去", "取"], lai: ["来"],
+  kan: ["看"], ting: ["听"], shuo: ["说"], du: ["读", "度"], dian: ["点", "电"],
+  tian: ["天", "田"], ming: ["明", "名"], jin: ["今", "进"], tianqi: ["天气"],
+  ai: ["爱"], xi: ["喜", "西"], huan: ["欢", "换"], peng: ["朋"], you: ["友"],
+  jia: ["家", "加"], ren: ["人"], chi: ["吃"], fan: ["饭"], shui: ["水"],
+  le: ["了", "乐"], ba: ["吧", "八"], ne: ["呢"], yao: ["要", "药"],
+  hui: ["会", "回"], neng: ["能"], you: ["有", "又"], mei: ["没", "每"],
+  guan: ["关", "管"], xiang: ["想", "向"], shang: ["上", "商"], xia: ["下", "夏"],
+  xian: ["先", "现"], zai: ["在", "再"], zuo: ["做", "作", "坐"], zuo: ["做", "作", "坐"],
+  qu: ["去", "取"], ge: ["个", "各"], gei: ["给"], mai: ["买", "卖"],
+  xin: ["新", "心"], kuai: ["快", "块"], man: ["慢", "满"], duo: ["多"],
+  shao: ["少"], da: ["大", "打"], xiao: ["小", "笑"], gao: ["高", "告"],
+  xing: ["行", "姓"], kai: ["开"], men: ["们", "门"], zhu: ["住", "主"],
+  fang: ["房", "方"], jian: ["见", "间"], shu: ["书", "数"], bao: ["包", "报"],
+  ci: ["词", "次"], ju: ["句"], hua: ["话", "画"], yu: ["语", "雨"],
+};
+
 const DAILY_DISCOVERIES = [
   { title: "พูดว่า “ไม่เป็นไร”", hanzi: "没关系", pinyin: "méi guānxi", thai: "ไม่เป็นไร / ไม่ต้องกังวล", note: "ใช้ตอบเมื่อมีคนขอโทษ หรือบอกว่าไม่เป็นไร", example: "没关系，慢慢来。", exampleThai: "ไม่เป็นไร ค่อย ๆ ทำก็ได้" },
   { title: "คำที่ใช้บอกความถี่", hanzi: "经常", pinyin: "jīngcháng", thai: "บ่อย ๆ / เป็นประจำ", note: "วางไว้หน้าคำกริยาเพื่อบอกว่าทำสิ่งนั้นบ่อยแค่ไหน", example: "我经常听中文音乐。", exampleThai: "ฉันฟังเพลงจีนบ่อย ๆ" },
@@ -213,6 +236,7 @@ export default function ParseIt() {
   const [activeTab, setActiveTab] = useState("home");
 
   const [input, setInput] = useState("");
+  const [pinyinInput, setPinyinInput] = useState("");
   const [translation, setTranslation] = useState("");
   const [pattern, setPattern] = useState("");
   const [patternTag, setPatternTag] = useState("");
@@ -1059,6 +1083,29 @@ export default function ParseIt() {
                 spellCheck={false}
                 style={{ width: "100%", boxSizing: "border-box", border: `1px solid ${C.cardEdge}`, borderRadius: "12px", outline: "none", resize: "vertical", minHeight: "104px", padding: "14px 16px", fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(19px, 3vw, 23px)", lineHeight: 1.7, background: "#FFFCF5", color: C.ink, WebkitAppearance: "none" }}
               />
+              <div style={{ marginTop: "10px", padding: "12px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
+                <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>ไม่มีคีย์บอร์ดจีน? พิมพ์ Pinyin แล้วเลือกตัวอักษรได้</div>
+                <input
+                  value={pinyinInput}
+                  onChange={(e) => setPinyinInput(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))}
+                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const choices = PINYIN_CHOICES[pinyinInput]; if (choices?.[0]) { setInput((v) => v + choices[0]); setPinyinInput(""); } } }}
+                  placeholder="พิมพ์ pinyin เช่น ni, hao, xue"
+                  aria-label="พิมพ์พินอินเพื่อเลือกตัวอักษรจีน"
+                  style={{ width: "100%", boxSizing: "border-box", padding: "9px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: "#FFFCF5", color: C.ink, fontSize: "14px" }}
+                />
+                {pinyinInput && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "7px", marginTop: "8px" }}>
+                    {(PINYIN_CHOICES[pinyinInput] || []).map((hanzi, i) => (
+                      <button key={hanzi + i} type="button" onClick={() => { setInput((v) => v + hanzi); setPinyinInput(""); }}
+                        style={{ minWidth: "42px", padding: "7px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: C.card, color: C.ink, fontFamily: "'Noto Serif SC', serif", fontSize: "22px", cursor: "pointer" }}>
+                        {hanzi}
+                      </button>
+                    ))}
+                    {!(PINYIN_CHOICES[pinyinInput] || []).length && <span style={{ fontSize: "11px", color: C.inkSoft }}>ยังไม่มีตัวเลือกสำหรับพยางค์นี้ ลองพิมพ์ทีละพยางค์ เช่น ni หรือ hao</span>}
+                  </div>
+                )}
+                <div style={{ fontSize: "10.5px", color: C.inkSoft, marginTop: "6px" }}>เลือกทีละพยางค์ ระบบจะเติมตัวอักษรต่อท้ายประโยคให้ · กด Enter เพื่อเลือกตัวแรก</div>
+              </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "14px", gap: "12px", flexWrap: "wrap" }}>
                 <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>
                     ลองตัวอย่าง: {EXAMPLE_SENTENCE}

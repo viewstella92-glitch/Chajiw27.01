@@ -1305,7 +1305,23 @@ export default function ParseIt() {
             )}
 
             {previewWord && (
-              <div style={cardBox({ marginTop: "22px", padding: "18px 20px" })}>
+              <div className="juzi-word-studio" style={{ marginTop: "26px", overflow: "hidden", borderRadius: "26px", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 24px 70px rgba(24,57,51,.12)" }}>
+                <div style={{ position: "relative", overflow: "hidden", padding: "clamp(22px,4vw,42px)", background: "radial-gradient(circle at 82% 18%, rgba(124,188,165,.32), transparent 28%), linear-gradient(125deg,#142F2D 0%,#205B54 58%,#347C6B 100%)", color: "#F9F8F1" }}>
+                  <div style={{ position: "absolute", right: "-18px", bottom: "-78px", fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(180px,30vw,300px)", lineHeight: 1, color: "rgba(255,255,255,.055)", pointerEvents: "none" }}>{previewWord.hanzi?.[0]}</div>
+                  <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px", flexWrap: "wrap" }}>
+                    <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>WORD LEARNING STUDIO</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap", marginTop: "12px" }}>
+                        <span style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
+                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai}</div>{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
+                      </div>
+                    </div>
+                    <button onClick={() => speakChinese(previewWord.hanzi)} style={{ border: "1px solid rgba(255,255,255,.28)", background: "rgba(255,255,255,.12)", color: "white", borderRadius: "16px", padding: "12px 16px", display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}><Volume2 size={17}/> ฟังเสียง</button>
+                  </div>
+                  <div style={{ position: "relative", marginTop: "24px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                    {["① เข้าใจความหมาย","② แกะโครงสร้าง","③ ฝึกเขียนและจำ"].map((label)=><span key={label} style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.18)", borderRadius: "99px", padding: "6px 11px", fontSize: "11px" }}>{label}</span>)}
+                  </div>
+                </div>
+                <div style={{ padding: "clamp(16px,3vw,30px)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "10px" }}>
                   <Volume2 size={13} />ตัวอย่างประโยคของ「{previewWord.hanzi}」
                 </div>
@@ -1380,6 +1396,8 @@ export default function ParseIt() {
                     
                   </div>
                 )}
+                {activeBreakdown?.status === "done" && <WritingPractice hanzi={previewWord.hanzi} />}
+                </div>
               </div>
             )}
 
@@ -1616,6 +1634,41 @@ export default function ParseIt() {
   );
 }
 
+
+function WritingPractice({ hanzi }) {
+  const canvasRef = useRef(null);
+  const drawing = useRef(false);
+  const [hasInk, setHasInk] = useState(false);
+  function point(e) {
+    const rect = canvasRef.current.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) * (canvasRef.current.width / rect.width), y: (e.clientY - rect.top) * (canvasRef.current.height / rect.height) };
+  }
+  function start(e) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const ctx = canvasRef.current.getContext("2d");
+    const p = point(e); drawing.current = true; setHasInk(true);
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=8; ctx.strokeStyle="#176B68";
+  }
+  function move(e) { if (!drawing.current) return; const p=point(e); const ctx=canvasRef.current.getContext("2d"); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+  function stop() { drawing.current=false; }
+  function clear() { const c=canvasRef.current; c.getContext("2d").clearRect(0,0,c.width,c.height); setHasInk(false); }
+  return (
+    <section style={{ marginTop: "28px", padding: "22px", borderRadius: "22px", background: "linear-gradient(135deg,#F4F7F3,#EEF4F0)", border: "1px solid #DCE8E1" }}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+        <div><div style={{fontSize:11,fontWeight:800,letterSpacing:".12em",color:"#438A73"}}>WRITE TO REMEMBER</div><h3 style={{margin:"5px 0 0",fontSize:19,color:"#202C2B"}}>ลองคัดคำนี้ด้วยตัวเอง</h3><p style={{margin:"4px 0 0",fontSize:12,color:"#687A74"}}>ฝึกเขียนตามรูปตัวอักษร แล้วนึกความหมายไปพร้อมกัน</p></div>
+        <button type="button" onClick={clear} style={{border:"1px solid #D6E2DB",background:"#fff",borderRadius:12,padding:"8px 12px",fontSize:12,cursor:"pointer"}}>ล้างกระดาน</button>
+      </div>
+      <div style={{display:"flex",gap:14,flexWrap:"wrap",alignItems:"center",marginTop:16}}>
+        <div style={{position:"relative",width:"100%",flex:"1 1 220px",maxWidth:280,aspectRatio:"1",borderRadius:18,overflow:"hidden",background:"#fff",border:"1px solid #D9E5DE"}}>
+          <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",fontFamily:"'Noto Serif SC',serif",fontSize:180,color:"#E3EBE6",userSelect:"none",pointerEvents:"none"}}>{hanzi}</div>
+          <svg viewBox="0 0 260 260" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}}><path d="M130 0V260M0 130H260M0 0L260 260M260 0L0 260" stroke="#D8E4DD" strokeWidth="1" strokeDasharray="5 6" fill="none"/></svg>
+          <canvas ref={canvasRef} width={520} height={520} style={{position:"absolute",inset:0,width:"100%",height:"100%",touchAction:"none",cursor:"crosshair"}} onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}/>
+        </div>
+        <div style={{flex:"1 1 180px",minWidth:170}}><div style={{fontFamily:"'Noto Serif SC',serif",fontSize:42,color:"#176B68"}}>{hanzi}</div><div style={{fontSize:13,color:"#586966",lineHeight:1.8}}>มองตัวอักษรจาง ๆ เป็นแนวทาง แล้วลากนิ้วหรือเมาส์เขียนทับลงไป</div><div style={{marginTop:12,fontSize:12,fontWeight:700,color:hasInk?"#438A73":"#8A9992"}}>{hasInk?"เริ่มฝึกเขียนแล้ว ✓":"พื้นที่ฝึกเขียนพร้อมแล้ว"}</div><div style={{marginTop:8,fontSize:11,color:"#899891"}}>กระดานนี้ใช้ฝึกคัดด้วยมือ ยังไม่ใช่ระบบตรวจลำดับขีด</div></div>
+      </div>
+    </section>
+  );
+}
 
 function BreakdownView({ chars }) {
   if (!Array.isArray(chars) || chars.length === 0) {

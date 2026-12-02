@@ -247,6 +247,8 @@ export default function ParseIt() {
   const [practiceLoading, setPracticeLoading] = useState(false);
   const [practiceResult, setPracticeResult] = useState(null);
   const [practiceError, setPracticeError] = useState("");
+  const [selectedScenario, setSelectedScenario] = useState(null);
+  const [practiceHint, setPracticeHint] = useState(0);
 
 
   useEffect(() => {
@@ -625,7 +627,7 @@ export default function ParseIt() {
     return left <= 0 ? "ครบกำหนดแล้ว" : `อีก ${left} วัน`;
   }
   async function submitPractice() {
-    if (!practiceWord || !practiceInput.trim()) return;
+    if (!selectedScenario || !practiceInput.trim()) return;
     setPracticeLoading(true);
     setPracticeError("");
     setPracticeResult(null);
@@ -633,7 +635,7 @@ export default function ParseIt() {
       const res = await fetch("/api/practice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetWord: practiceWord.hanzi, sentence: practiceInput.trim() }),
+        body: JSON.stringify({ sentence: practiceInput.trim(), targetWord: selectedScenario.targetWord || "", scenarioTitle: selectedScenario.title, taskPrompt: selectedScenario.prompt, level: selectedScenario.level || "Beginner" }),
       });
       const parsed = await res.json();
       if (parsed.error) throw new Error(parsed.error);
@@ -713,6 +715,10 @@ export default function ParseIt() {
         button, textarea { -webkit-tap-highlight-color: transparent; }
         button { touch-action: manipulation; }
         .juzi-shell { width: 100%; }
+        .juzi-scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .juzi-scenario-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 15px; border: 1px solid #DCCFAF; border-radius: 10px; background: rgba(255,252,243,.82); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        .juzi-scenario-card:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(90,65,25,.08); }
+        @media (max-width: 420px) { .juzi-scenario-grid { grid-template-columns: 1fr; } }
         .juzi-header { padding-bottom: 18px; border-bottom: 1px solid rgba(158,43,37,0.12); }
         .cj-textarea { transition: border-color .18s ease, box-shadow .18s ease; }
         .cj-textarea:focus { border-color: #C91F35 !important; box-shadow: 0 0 0 3px rgba(201,31,53,.10); }
@@ -1285,58 +1291,47 @@ export default function ParseIt() {
 
         {activeTab === "practice" && (
           <div style={{ marginTop: "20px" }}>
-            {savedWords.length === 0 ? (
-              <div style={{ textAlign: "center", color: C.faint, fontSize: "13.5px", padding: "40px 0", border: `1px dashed ${C.cardEdge}`, borderRadius: "4px" }}>
-                ต้องมีคำศัพท์บันทึกไว้อย่างน้อย 1 คำก่อน ถึงจะฝึกแต่งประโยคได้
+            <div style={{ ...cardBox({ padding: "20px" }), marginBottom: "16px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                <div style={{ width: "38px", height: "38px", borderRadius: "12px", background: "#F5E8C9", display: "grid", placeItems: "center", color: C.gold }}><Sparkles size={20} /></div>
+                <div><div style={{ fontWeight: 800, fontSize: "17px" }}>AI Sentence Coach</div><div style={{ fontSize: "12px", color: C.inkSoft }}>ฝึกคิดและแต่งประโยคภาษาจีนทีละขั้น</div></div>
+                <span style={{ marginLeft: "auto", fontSize: "10px", fontWeight: 800, letterSpacing: ".06em", color: C.gold, border: `1px solid ${C.gold}`, borderRadius: "20px", padding: "4px 9px" }}>PREMIUM</span>
               </div>
+              <p style={{ fontSize: "13px", color: C.inkSoft, lineHeight: 1.65, margin: "10px 0 0" }}>ไม่รู้จะเริ่มเขียนอะไร? เลือกสถานการณ์ แล้วทำตามคำแนะนำได้เลย ไม่จำเป็นต้องมีพื้นฐานมาก่อน</p>
+            </div>
+            {!selectedScenario ? (
+              <>
+                <div style={{ fontSize: "14px", fontWeight: 700, margin: "18px 2px 10px" }}>เลือกสถานการณ์ที่อยากฝึก</div>
+                <div className="juzi-scenario-grid">
+                  {[
+                    { id: "intro", icon: "👋", title: "แนะนำตัวเอง", level: "Beginner", prompt: "ลองแนะนำชื่อของตัวเองเป็นภาษาจีน 1 ประโยค", targetWord: "叫", vocab: [["我", "ฉัน"], ["叫", "ชื่อว่า"], ["名字", "ชื่อ"]], structure: "我叫 + ชื่อ", example: "我叫安娜。", exampleMeaning: "ฉันชื่อแอนนา" },
+                    { id: "food", icon: "🍜", title: "สั่งอาหาร", level: "Beginner", prompt: "คุณอยู่ในร้านอาหารและต้องการสั่งบะหมี่ 1 ชาม ลองเขียนสิ่งที่คุณจะพูด", targetWord: "要", vocab: [["我", "ฉัน"], ["要", "ต้องการ"], ["一碗", "หนึ่งชาม"], ["面条", "บะหมี่"]], structure: "我想要 + สิ่งที่ต้องการ", example: "我想要一碗面条。", exampleMeaning: "ฉันต้องการบะหมี่หนึ่งชาม" },
+                    { id: "hobby", icon: "🎧", title: "งานอดิเรก", level: "Beginner", prompt: "ลองเขียนว่าคุณชอบทำกิจกรรมอะไรในเวลาว่าง", targetWord: "喜欢", vocab: [["我", "ฉัน"], ["喜欢", "ชอบ"], ["听音乐", "ฟังเพลง"], ["看书", "อ่านหนังสือ"]], structure: "我喜欢 + กิจกรรม", example: "我喜欢听音乐。", exampleMeaning: "ฉันชอบฟังเพลง" },
+                    { id: "daily", icon: "🌅", title: "กิจวัตรประจำวัน", level: "Beginner", prompt: "ลองเขียน 1 ประโยคว่าคุณทำอะไรในตอนเช้า", targetWord: "早上", vocab: [["早上", "ตอนเช้า"], ["我", "ฉัน"], ["吃", "กิน"], ["上班", "ไปทำงาน"]], structure: "早上 + ฉัน + กริยา + กรรม", example: "早上我去上班。", exampleMeaning: "ตอนเช้าฉันไปทำงาน" },
+                  ].map((item) => <button key={item.id} onClick={() => { setSelectedScenario(item); setPracticeInput(""); setPracticeResult(null); setPracticeError(""); setPracticeHint(0); }} className="juzi-scenario-card">
+                    <span style={{ fontSize: "25px" }}>{item.icon}</span><span style={{ fontWeight: 750, fontSize: "14px", color: C.ink }}>{item.title}</span><span style={{ fontSize: "11px", color: C.inkSoft }}>{item.level} · 1 ประโยค</span><span style={{ marginTop: "5px", color: C.seal, fontSize: "12px", display: "flex", alignItems: "center", gap: "4px" }}>เริ่มฝึก <ArrowRight size={13} /></span>
+                  </button>)}
+                </div>
+                <div style={{ ...cardBox({ padding: "15px" }), marginTop: "14px", fontSize: "12px", color: C.inkSoft, lineHeight: 1.6 }}><strong style={{ color: C.ink }}>เคล็ดลับ:</strong> เริ่มจากประโยคสั้น ๆ ก่อนก็ได้ AI จะช่วยตรวจและอธิบายให้ ไม่จำเป็นต้องเขียนให้สมบูรณ์ตั้งแต่ครั้งแรก</div>
+              </>
             ) : (
-              <div style={cardBox({ padding: "22px" })}>
-                {!practiceWord ? (
-                  <div style={{ textAlign: "center", padding: "20px 0" }}>
-                    <button onClick={pickPracticeWord} style={{ ...sealBtnFilled(), padding: "12px 24px", fontSize: "15px" }}>
-                      <PencilLine size={17} />สุ่มคำมาฝึกแต่งประโยค
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <div style={{ fontSize: "12px", color: C.inkSoft, marginBottom: "8px" }}>แต่งประโยคภาษาจีนโดยใช้คำนี้:</div>
-                    <div style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "16px" }}>
-                      <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "32px", fontWeight: 700 }}>{practiceWord.hanzi}</span>
-                      <span style={{ fontSize: "14px", color: C.indigo }}>{practiceWord.pinyin}</span>
-                      <span style={{ fontSize: "13px", color: C.inkSoft }}>{practiceWord.thai}</span>
-                      <button onClick={pickPracticeWord} style={{ marginLeft: "auto", background: "none", border: "none", color: C.indigo, textDecoration: "underline", cursor: "pointer", fontSize: "12.5px" }}>สุ่มคำใหม่</button>
-                    </div>
-                    <textarea value={practiceInput} onChange={(e) => setPracticeInput(e.target.value)} placeholder="พิมพ์ประโยคภาษาจีนของคุณตรงนี้…" rows={2}
-                      style={{ width: "100%", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "10px 12px", outline: "none", resize: "none", fontFamily: "'Noto Serif SC', serif", fontSize: "18px", background: "#FBF6E8", color: C.ink }} />
-                    <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "10px" }}>
-                      <button onClick={submitPractice} disabled={practiceLoading || !practiceInput.trim()} style={{ ...sealBtnFilled(), opacity: practiceLoading || !practiceInput.trim() ? 0.5 : 1 }}>
-                        {practiceLoading ? (<><Loader2 size={15} style={{ animation: "spin 0.9s linear infinite" }} />กำลังตรวจ</>) : (<>ตรวจประโยค <ArrowRight size={15} /></>)}
-                      </button>
-                    </div>
-                    {practiceError && <p style={{ color: C.seal, fontSize: "13px", marginTop: "10px" }}>{practiceError}</p>}
-                    {practiceResult && (
-                      <div style={{ marginTop: "18px" }}>
-                        <InkDivider />
-                        <div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{
-                            fontSize: "12px", fontWeight: 700, padding: "3px 10px", borderRadius: "3px",
-                            background: practiceResult.verdict === "ดีมาก" ? "#DCEAD9" : practiceResult.verdict === "ใช้ได้" ? "#F3E8C9" : "#F3DAD6",
-                            color: practiceResult.verdict === "ดีมาก" ? C.jade : practiceResult.verdict === "ใช้ได้" ? C.gold : C.seal,
-                          }}>{practiceResult.verdict}</span>
-                        </div>
-                        <div style={{ fontSize: "13.5px", color: C.ink, marginTop: "10px", lineHeight: 1.6 }}>{practiceResult.feedback}</div>
-                        {practiceResult.corrected && (
-                          <div style={{ marginTop: "14px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "14px" }}>
-                            <div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "6px" }}>ประโยคที่แนะนำ</div>
-                            <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "18px" }}>{practiceResult.corrected}</div>
-                            <div style={{ fontSize: "13px", color: C.indigo, marginTop: "4px" }}>{practiceResult.correctedPinyin}</div>
-                            <div style={{ fontSize: "13px", color: C.inkSoft, marginTop: "2px" }}>{practiceResult.correctedMeaning}</div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
+              <div style={cardBox({ padding: "18px" })}>
+                <button onClick={() => { setSelectedScenario(null); setPracticeInput(""); setPracticeResult(null); setPracticeError(""); }} style={{ border: 0, background: "transparent", color: C.indigo, padding: "4px 0 12px", cursor: "pointer", fontSize: "12px", display: "flex", alignItems: "center", gap: "5px" }}><ChevronLeft size={15} /> เปลี่ยนสถานการณ์</button>
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}><span style={{ fontSize: "28px" }}>{selectedScenario.icon}</span><div><div style={{ fontSize: "16px", fontWeight: 800 }}>{selectedScenario.title}</div><div style={{ fontSize: "11px", color: C.inkSoft }}>{selectedScenario.level} · ฝึกแต่ง 1 ประโยค</div></div></div>
+                <div style={{ background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "14px", marginBottom: "14px" }}><div style={{ fontSize: "11px", color: C.gold, fontWeight: 800, marginBottom: "6px" }}>YOUR MISSION</div><div style={{ fontSize: "14px", lineHeight: 1.7 }}>{selectedScenario.prompt}</div></div>
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
+                  <button onClick={() => setPracticeHint(v => Math.max(v, 1))} style={{ border: `1px solid ${C.cardEdge}`, borderRadius: "20px", background: practiceHint >= 1 ? "#F5E8C9" : "transparent", padding: "7px 11px", fontSize: "11px", color: C.ink, cursor: "pointer" }}>💡 คำศัพท์ช่วย</button>
+                  <button onClick={() => setPracticeHint(v => Math.max(v, 2))} style={{ border: `1px solid ${C.cardEdge}`, borderRadius: "20px", background: practiceHint >= 2 ? "#F5E8C9" : "transparent", padding: "7px 11px", fontSize: "11px", color: C.ink, cursor: "pointer" }}>🧩 โครงสร้างประโยค</button>
+                  <button onClick={() => setPracticeHint(v => Math.max(v, 3))} style={{ border: `1px solid ${C.cardEdge}`, borderRadius: "20px", background: practiceHint >= 3 ? "#F5E8C9" : "transparent", padding: "7px 11px", fontSize: "11px", color: C.ink, cursor: "pointer" }}>👀 ดูตัวอย่าง</button>
+                </div>
+                {practiceHint >= 1 && <div style={{ padding: "12px", background: "#F7F0DE", borderRadius: "7px", marginBottom: "10px" }}><div style={{ fontSize: "11px", color: C.inkSoft, fontWeight: 700, marginBottom: "7px" }}>คำศัพท์ที่อาจใช้</div><div style={{ display: "flex", flexWrap: "wrap", gap: "7px" }}>{selectedScenario.vocab.map(([word, meaning]) => <span key={word} style={{ background: "#FFFCF3", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", padding: "5px 8px", fontSize: "12px" }}><b style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{word}</b> <span style={{ color: C.inkSoft }}>{meaning}</span></span>)}</div></div>}
+                {practiceHint >= 2 && <div style={{ padding: "12px", background: "#F7F0DE", borderRadius: "7px", marginBottom: "10px" }}><div style={{ fontSize: "11px", color: C.inkSoft, fontWeight: 700, marginBottom: "5px" }}>โครงสร้างประโยค</div><div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "17px", color: C.indigo }}>{selectedScenario.structure}</div></div>}
+                {practiceHint >= 3 && <div style={{ padding: "12px", background: "#F7F0DE", borderRadius: "7px", marginBottom: "10px" }}><div style={{ fontSize: "11px", color: C.inkSoft, fontWeight: 700, marginBottom: "5px" }}>ตัวอย่าง (ลองแต่งเองก่อนเปิดดูนะ)</div><div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "18px" }}>{selectedScenario.example}</div><div style={{ fontSize: "12px", color: C.inkSoft, marginTop: "3px" }}>{selectedScenario.exampleMeaning}</div></div>}
+                <label htmlFor="juzi-sentence-input" style={{ display: "block", fontSize: "12px", fontWeight: 750, margin: "16px 0 7px" }}>ประโยคภาษาจีนของคุณ</label>
+                <textarea id="juzi-sentence-input" lang="zh" inputMode="text" autoCapitalize="off" spellCheck={false} value={practiceInput} onChange={e => setPracticeInput(e.target.value)} placeholder="ลองพิมพ์ภาษาจีนที่นี่…" rows={3} style={{ width: "100%", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "12px", outline: "none", resize: "vertical", minHeight: "86px", fontFamily: "'Noto Serif SC', serif", fontSize: "20px", background: "#FFFCF3", color: C.ink }} />
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "10px" }}><span style={{ fontSize: "11px", color: C.inkSoft }}>ไม่แน่ใจ? ใช้คำใบ้ได้เลย</span><button onClick={submitPractice} disabled={practiceLoading || !practiceInput.trim()} style={{ ...sealBtnFilled(), opacity: practiceLoading || !practiceInput.trim() ? 0.5 : 1 }}>{practiceLoading ? <><Loader2 size={15} style={{ animation: "spin 0.9s linear infinite" }} />AI กำลังตรวจ</> : <>ตรวจประโยคด้วย AI <ArrowRight size={15} /></>}</button></div>
+                {practiceError && <p style={{ color: C.seal, fontSize: "13px", marginTop: "10px" }}>{practiceError}</p>}
+                {practiceResult && <div style={{ marginTop: "18px" }}><InkDivider /><div style={{ marginTop: "14px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}><span style={{ fontSize: "12px", fontWeight: 800, padding: "4px 10px", borderRadius: "20px", background: practiceResult.verdict === "ดีมาก" ? "#DCEAD9" : practiceResult.verdict === "ใช้ได้" ? "#F3E8C9" : "#F3DAD6", color: practiceResult.verdict === "ดีมาก" ? C.jade : practiceResult.verdict === "ใช้ได้" ? C.gold : C.seal }}>{practiceResult.verdict || "ผลการตรวจ"}</span><span style={{ fontSize: "11px", color: C.inkSoft }}>ผลตรวจจาก AI · ใช้เป็นคำแนะนำในการเรียน</span></div><div style={{ fontSize: "13.5px", color: C.ink, marginTop: "10px", lineHeight: 1.7 }}>{practiceResult.feedback}</div>{practiceResult.corrected && <div style={{ marginTop: "14px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "14px" }}><div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "6px" }}>ประโยคที่แนะนำ</div><div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "20px" }}>{practiceResult.corrected}</div><div style={{ fontSize: "13px", color: C.indigo, marginTop: "4px" }}>{practiceResult.correctedPinyin}</div><div style={{ fontSize: "13px", color: C.inkSoft, marginTop: "2px" }}>{practiceResult.correctedMeaning}</div></div>}{practiceResult.explanation && <div style={{ marginTop: "10px", fontSize: "13px", lineHeight: 1.65 }}><b>อธิบายเพิ่มเติม:</b> {practiceResult.explanation}</div>}{practiceResult.naturalAlternative && <div style={{ marginTop: "10px", fontSize: "13px", lineHeight: 1.65 }}><b>พูดให้เป็นธรรมชาติขึ้น:</b> {practiceResult.naturalAlternative}</div>}<button onClick={() => { setPracticeInput(""); setPracticeResult(null); setPracticeError(""); setPracticeHint(0); }} style={{ marginTop: "15px", border: `1px solid ${C.cardEdge}`, background: "transparent", borderRadius: "7px", padding: "9px 12px", color: C.ink, fontSize: "12px", cursor: "pointer" }}>ลองแต่งอีกครั้ง</button></div>}
               </div>
             )}
           </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
 
-const WORD_CACHE_VERSION = "word-v1";
+const WORD_CACHE_VERSION = "word-v2";
 
 function getCacheClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -33,9 +33,12 @@ export async function POST(req) {
       "",
       "ทำ 2 อย่างพร้อมกัน สำหรับตัวอักษรจีนแต่ละตัวในคำนี้ (ทีละตัว):",
       "1) แยกส่วนประกอบของตัวอักษร พร้อมพินอินและความหมายไทย ถ้าแยกต่อไม่ได้ให้ components เป็น []",
+      "2) ระบุ radical (部首) ของอักษรแต่ละตัว พร้อมความหมายไทย ถ้าไม่แน่ใจให้ใส่ null ห้ามเดา",
+      "3) ระบุจำนวนขีด strokeCount เป็นตัวเลข ถ้าไม่แน่ใจให้ใส่ null",
+      "4) เขียน memoryTip ภาษาไทยเป็นเทคนิคช่วยจำจากรูปร่าง/ส่วนประกอบ โดยห้ามอ้างว่าเป็นรากศัพท์ทางประวัติศาสตร์หากไม่มีหลักฐาน",
       `2) หาคำจีนอื่นที่มีตัวอักษรนี้เป็นส่วนประกอบ 4-6 คำ (ไม่รวม "${hanzi}") พร้อมพินอินและความหมายไทย`,
       "ตอบ JSON เท่านั้น รูปแบบ:",
-      JSON.stringify({ chars: [{ hanzi: "字", pinyin: "zì", meaning: "ตัวอักษร", components: [{ hanzi: "子", pinyin: "zǐ", meaning: "ลูก" }], related: [{ hanzi: "名字", pinyin: "míngzi", meaning: "ชื่อ" }] }] })
+      JSON.stringify({ chars: [{ hanzi: "字", pinyin: "zì", meaning: "ตัวอักษร", radical: { hanzi: "子", meaning: "ลูก" }, strokeCount: 6, memoryTip: "จำจากส่วนประกอบ…", components: [{ hanzi: "子", pinyin: "zǐ", meaning: "ลูก" }], related: [{ hanzi: "名字", pinyin: "míngzi", meaning: "ชื่อ" }] }] })
     ].join("\n");
     const parsed = await callTextLLM(prompt);
     if (!parsed || !Array.isArray(parsed.chars)) throw new Error("รูปแบบข้อมูลคำศัพท์ไม่ถูกต้อง");

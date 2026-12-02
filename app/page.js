@@ -772,6 +772,86 @@ export default function ParseIt() {
         @media (min-width: 641px) and (max-width: 1024px) {
           .juzi-shell { max-width: 900px !important; padding-left: 24px !important; padding-right: 24px !important; }
         }
+
+        /* Juzi UX refresh: persistent navigation, clearer learning workspace */
+        @media (min-width: 1025px) {
+          .juzi-shell { max-width: 1480px !important; padding-left: 230px !important; }
+          .juzi-tabs {
+            position: fixed; z-index: 40; left: 24px; top: 50%; transform: translateY(-50%);
+            width: 184px; display: flex; flex-direction: column; gap: 7px !important;
+            padding: 12px; margin: 0 !important; border: 1px solid #E1E9E5 !important;
+            border-radius: 20px; background: rgba(255,255,255,.94);
+            box-shadow: 0 16px 44px rgba(32,44,43,.10); backdrop-filter: blur(16px);
+          }
+          .juzi-tabs button { width: 100%; justify-content: flex-start; min-height: 48px; padding: 11px 13px !important; border-radius: 12px !important; font-size: 13px !important; }
+          .juzi-tabs button[aria-current="page"] { background: #E7F1ED !important; border-color: #C9DFD7 !important; color: #176B68 !important; }
+          .juzi-tabs + .juzi-home, .juzi-tabs + .juzi-parse-view, .juzi-tabs + .juzi-dashboard-view,
+          .juzi-tabs + .juzi-grammar-view, .juzi-tabs + .juzi-quiz-view { margin-left: 0 !important; }
+        }
+        .juzi-home {
+          display: grid !important; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+          align-items: start; gap: 18px !important;
+        }
+        .juzi-home > section:nth-child(1), .juzi-home > section:nth-child(6), .juzi-home > section:nth-child(9) { grid-column: 1 / -1; }
+        .juzi-home > section { min-width: 0; height: 100%; }
+        .juzi-home > section:nth-child(2) { grid-column: 1; }
+        .juzi-home > section:nth-child(3) { grid-column: 2; }
+        .juzi-home > section:nth-child(4) { grid-column: 1; }
+        .juzi-home > section:nth-child(5) { grid-column: 2; }
+        .juzi-home > section:nth-child(7) { grid-column: 1; }
+        .juzi-home > section:nth-child(8) { grid-column: 2; }
+        .juzi-parse-view { max-width: 1120px; margin-left: auto; margin-right: auto; }
+        .juzi-parse-input { border-radius: 22px !important; padding: clamp(18px, 3vw, 30px) !important; box-shadow: 0 14px 42px rgba(32,44,43,.07) !important; }
+        .juzi-parse-input textarea { min-height: 150px !important; background: #FBFCFA !important; font-size: clamp(22px, 3vw, 28px) !important; }
+        .juzi-dashboard-view > div, .juzi-quiz-view > div { border-radius: 18px !important; }
+        .juzi-shell input, .juzi-shell select, .juzi-shell textarea { border-radius: 11px !important; }
+        .juzi-shell button { font-family: inherit; }
+        .juzi-shell button:disabled { transform: none !important; opacity: .55; cursor: not-allowed !important; }
+        @media (max-width: 1024px) {
+          .juzi-shell { max-width: 920px !important; padding-left: 20px !important; padding-right: 20px !important; }
+          .juzi-tabs {
+            position: sticky; z-index: 40; top: 8px; transform: none; width: 100%;
+            display: flex; flex-wrap: nowrap !important; overflow-x: auto; gap: 5px !important;
+            padding: 7px; margin: 18px 0 0 !important; border: 1px solid #E1E9E5 !important;
+            border-radius: 16px; background: rgba(255,255,255,.94);
+            box-shadow: 0 8px 24px rgba(32,44,43,.08); backdrop-filter: blur(14px);
+            scrollbar-width: none;
+          }
+          .juzi-tabs::-webkit-scrollbar { display: none; }
+          .juzi-tabs button { flex: 1 0 auto; justify-content: center; white-space: nowrap; padding: 10px 12px !important; border-radius: 11px !important; }
+          .juzi-tabs button[aria-current="page"] { background: #E7F1ED !important; border-color: #C9DFD7 !important; color: #176B68 !important; }
+          .juzi-tabs + .juzi-home, .juzi-tabs + .juzi-parse-view, .juzi-tabs + .juzi-dashboard-view,
+          .juzi-tabs + .juzi-grammar-view, .juzi-tabs + .juzi-quiz-view { margin-left: 0 !important; }
+        }
+        @media (max-width: 640px) {
+          .juzi-shell { padding: 12px 12px 104px !important; }
+          .juzi-header { padding-bottom: 14px !important; }
+          .juzi-header > div:first-child { gap: 10px !important; }
+          .juzi-header img { width: 44px !important; height: 44px !important; }
+          .juzi-header h1 { font-size: 23px !important; }
+          .juzi-header p { font-size: 11px !important; }
+          .juzi-tabs {
+            position: fixed; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; right: 10px;
+            width: auto; margin: 0 !important; padding: 7px 5px; gap: 2px !important;
+            border-radius: 18px; background: rgba(255,255,255,.97);
+            box-shadow: 0 10px 34px rgba(25,48,43,.18); border: 1px solid #DDE8E2 !important;
+          }
+          .juzi-tabs button { flex: 1 1 20%; min-width: 0; min-height: 50px !important; padding: 5px 2px !important; display: flex; flex-direction: column; gap: 3px !important; font-size: 9.5px !important; line-height: 1.2; }
+          .juzi-tabs button svg { width: 17px; height: 17px; }
+          .juzi-home { grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; }
+          .juzi-home > section { grid-column: 1 !important; }
+          .juzi-home > section:nth-child(1) { padding: 19px !important; }
+          .juzi-home > section:nth-child(6) { grid-column: 1 !important; }
+          .juzi-scenario-grid { grid-template-columns: 1fr !important; }
+          .juzi-parse-view { margin-top: 14px !important; }
+          .juzi-parse-input { padding: 16px !important; }
+          .juzi-parse-input textarea { min-height: 126px !important; }
+          .juzi-quiz-view button { min-width: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .juzi-shell *, .juzi-shell *::before, .juzi-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
@@ -918,13 +998,13 @@ export default function ParseIt() {
         )}
 
         {/* Tabs */}
-        <div style={{ display: "flex", gap: "4px", marginTop: "26px", borderBottom: `1px solid ${C.cardEdge}`, flexWrap: "wrap" }}>
-          <button onClick={() => setActiveTab("home")} style={tabStyle(activeTab === "home")}><LayoutDashboard size={14} />วันนี้</button>
-          <button onClick={() => setActiveTab("parse")} style={tabStyle(activeTab === "parse")}><Scroll size={14} />แยกคำ</button>
-          <button onClick={() => setActiveTab("quiz")} style={tabStyle(activeTab === "quiz")}><HelpCircle size={14} />ควิซ</button>
-          <button onClick={() => setActiveTab("scroll")} style={tabStyle(activeTab === "scroll")}><BookMarked size={14} />ไวยากรณ์</button>
-          <button onClick={() => setActiveTab("dashboard")} style={tabStyle(activeTab === "dashboard")}><Target size={14} />ความก้าวหน้า</button>
-        </div>
+        <nav className="juzi-tabs" aria-label="เมนูหลัก">
+          <button onClick={() => setActiveTab("home")} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><LayoutDashboard size={17} /><span>วันนี้</span></button>
+          <button onClick={() => setActiveTab("parse")} aria-current={activeTab === "parse" ? "page" : undefined} style={tabStyle(activeTab === "parse")}><Scroll size={17} /><span>แยกประโยค</span></button>
+          <button onClick={() => setActiveTab("quiz")} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><HelpCircle size={17} /><span>ฝึกทบทวน</span></button>
+          <button onClick={() => setActiveTab("scroll")} aria-current={activeTab === "scroll" ? "page" : undefined} style={tabStyle(activeTab === "scroll")}><BookMarked size={17} /><span>ไวยากรณ์</span></button>
+          <button onClick={() => setActiveTab("dashboard")} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><Target size={17} /><span>ความก้าวหน้า</span></button>
+        </nav>
 
         {activeTab === "home" && (
           <div className="juzi-home" style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -1085,8 +1165,8 @@ export default function ParseIt() {
         )}
 
         {activeTab === "parse" && (
-          <div style={{ marginTop: "20px" }}>
-            <div style={cardBox()}>
+          <div className="juzi-parse-view" style={{ marginTop: "20px" }}>
+            <div className="juzi-parse-input" style={cardBox()}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: C.inkSoft, fontSize: "13px", fontWeight: 600 }}>
                 <Type size={16} color={C.seal} /> พิมพ์ประโยคภาษาจีน
               </div>
@@ -1312,7 +1392,7 @@ export default function ParseIt() {
         )}
 
         {activeTab === "dashboard" && (
-          <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
+          <div className="juzi-dashboard-view" style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
             <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
               <div style={cardBox({ flex: 1, minWidth: "140px", padding: "16px", textAlign: "center" })}>
                 <div style={{ fontSize: "26px", fontWeight: 700, color: C.indigo }}>{savedWords.length}</div>
@@ -1382,10 +1462,10 @@ export default function ParseIt() {
           </div>
         )}
 
-        {activeTab === "scroll" && <GrammarScroll />}
+        {activeTab === "scroll" && <div className="juzi-grammar-view"><GrammarScroll /></div>}
 
         {activeTab === "quiz" && (
-          <div style={{ marginTop: "20px" }}>
+          <div className="juzi-quiz-view" style={{ marginTop: "20px" }}>
             {savedWords.length < 4 ? (
               <div style={{ textAlign: "center", color: C.faint, fontSize: "13.5px", padding: "40px 0", border: `1px dashed ${C.cardEdge}`, borderRadius: "4px" }}>
                 ต้องมีคำศัพท์บันทึกไว้อย่างน้อย 4 คำถึงจะเริ่มควิซได้ (ตอนนี้มี {savedWords.length} คำ)

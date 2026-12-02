@@ -903,21 +903,19 @@ export default function ParseIt() {
         {/* Header */}
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div style={{
-              width: "54px", height: "54px", borderRadius: "4px", background: C.seal, color: "#F6EFD9",
-              display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Noto Serif SC', serif",
-              fontSize: "27px", fontWeight: 900, transform: "rotate(-3deg)",
-              boxShadow: `0 3px 0 ${C.sealDeep}, 0 3px 6px rgba(0,0,0,0.25)`, flexShrink: 0,
-              border: "2px solid rgba(255,255,255,0.25)",
-            }}>
-              拆
-            </div>
+            <img
+              src="/juzi-logo.svg"
+              alt="Juzi Chinese learning"
+              width="58"
+              height="58"
+              style={{ width: "58px", height: "58px", borderRadius: "15px", flexShrink: 0, boxShadow: "0 4px 12px rgba(120,20,30,0.18)" }}
+            />
             <div>
-              <h1 style={{ fontFamily: "'Noto Serif Thai', serif", fontSize: "25px", fontWeight: 700, margin: 0, color: C.ink }}>
-                拆句 江湖 <span style={{ color: C.muted, fontWeight: 500, fontSize: "15px", fontFamily: "'Noto Sans Thai', sans-serif" }}>· ตำรับยุทธ์แยกประโยคจีน</span>
+              <h1 style={{ fontFamily: "'Inter', 'Noto Sans Thai', sans-serif", fontSize: "27px", fontWeight: 800, letterSpacing: "-1px", margin: 0, color: C.seal }}>
+                Juzi <span style={{ color: C.muted, fontWeight: 600, fontSize: "14px", letterSpacing: "0", fontFamily: "'Noto Sans Thai', sans-serif" }}>· เรียนภาษาจีนอย่างสนุก</span>
               </h1>
               <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: C.inkSoft }}>
-                ฝึกวรยุทธ์ภาษาจีน แยกคำ จดจำศัพท์ ก้าวสู่ขั้นภูมิที่สูงขึ้น
+                เรียนรู้คำศัพท์ พินอิน และไวยากรณ์จีนไปด้วยกัน
               </p>
             </div>
           </div>

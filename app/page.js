@@ -29,6 +29,7 @@ import {
   Search,
   Cloud,
   CloudOff,
+  Sprout,
 } from "lucide-react";
 import { C, PATTERN_TAGS } from "../lib/theme";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../lib/cloud";
@@ -636,7 +637,7 @@ export default function ParseIt() {
   const nextMilestone = journeyMilestones.find((item) => savedWords.length < item.target) || { target: 100, label: "100 คำ", detail: "คุณผ่านหมุดหมาย 100 คำแล้ว!" };
   const previousMilestone = [...journeyMilestones].reverse().find((item) => savedWords.length >= item.target);
   const milestoneStart = previousMilestone?.target || 0;
-  const milestoneProgress = Math.min(100, Math.round(((savedWords.length - milestoneStart) / Math.max(1, nextMilestone.target - milestoneStart)) * 100));
+  const milestoneProgress = savedWords.length >= 100 ? 100 : Math.min(100, Math.round(((savedWords.length - milestoneStart) / Math.max(1, nextMilestone.target - milestoneStart)) * 100));
   const hourNow = new Date().getHours();
   const greeting = hourNow < 11 ? "อรุณสวัสดิ์" : hourNow < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
   const weeklyActivity = activity.filter((date) => daysBetween(date, todayDate) >= 0 && daysBetween(date, todayDate) < 7).length;

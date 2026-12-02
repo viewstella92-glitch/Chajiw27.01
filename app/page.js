@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { C, PATTERN_TAGS } from "../lib/theme";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../lib/cloud";
-import { PATTERN_LOG_KEY } from "../components/GrammarScroll";
+import GrammarScroll, { PATTERN_LOG_KEY } from "../components/GrammarScroll";
 
 const TONE_COLORS = { 1: C.seal, 2: C.gold, 3: C.jade, 4: C.indigo, 5: C.muted };
 const TONE_LABELS = {
@@ -1099,18 +1099,25 @@ export default function ParseIt() {
               <div style={{ marginTop: "10px", padding: "12px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>พิมพ์ภาษาจีนด้วย Pinyin</div>
                 <input
+                  type="text"
+                  name="juzi-pinyin-input"
                   value={pinyinInput}
                   onChange={(e) => setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g, "").toLowerCase())}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && pinyinCandidates.length) {
                       e.preventDefault();
-                      setInput((v) => v + pinyinCandidates[0]);
+                      setInput((v) => v ? v + pinyinCandidates[0] : pinyinCandidates[0]);
                       setPinyinInput("");
                     }
                   }}
-                  placeholder="เช่น wo bu mingbai หรือ ni hao"
+                  placeholder="พิมพ์ได้เลย เช่น wo bu mingbai หรือ ni hao"
                   aria-label="พิมพ์ Pinyin เพื่อแปลงเป็นภาษาจีน"
-                  style={{ width: "100%", boxSizing: "border-box", padding: "9px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: "#FFFCF5", color: C.ink, fontSize: "14px" }}
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  inputMode="text"
+                  style={{ position: "relative", zIndex: 2, pointerEvents: "auto", display: "block", width: "100%", boxSizing: "border-box", padding: "11px 12px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: "#FFFCF5", color: C.ink, fontSize: "16px", lineHeight: 1.5 }}
                 />
                 {pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>กำลังค้นหาตัวเลือก…</div>}
                 {pinyinError && !pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>{pinyinError}</div>}

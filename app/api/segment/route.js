@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
 import { PATTERN_TAGS } from "../../../lib/theme";
 
@@ -14,17 +15,62 @@ const ROLE_ORDER = [
   "อื่นๆ",
 ];
 
+const ANALYSIS_VERSION = "seg-v1";
+const MAX_SENTENCE_LENGTH = 2000;
+
+function normalizeSentence(value) {
+  return String(value || "").normalize("NFKC").replace(/\\s+/g, " ").trim();
+}
+
+function getCacheClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 export async function POST(req) {
   try {
-    const { text } = await req.json();
-    if (!text || !text.trim()) {
+    const body = await req.json();
+    const text = typeof body?.text === "string" ? body.text.trim() : "";
+    if (!text) {
       return NextResponse.json({ error: "missing text" }, { status: 400 });
     }
+    if (text.length > MAX_SENTENCE_LENGTH) {
+      return NextResponse.json({ error: "sentence too long" }, { status: 413 });
+    }
+
+    const normalizedText = normalizeSentence(text);
+    const cache = getCacheClient();
+
+    // Shared cache: the same normalized sentence is analyzed only once for all users.
+    if (cache) {
+      try {
+        const { data, error } = await cache
+          .from("juzi_sentence_cache")
+          .select("analysis")
+          .eq("normalized_text", normalizedText)
+          .eq("analysis_version", ANALYSIS_VERSION)
+          .maybeSingle();
+
+        if (!error && data?.analysis) {
+          return NextResponse.json(data.analysis, {
+            headers: { "X-Juzi-Analysis-Cache": "HIT" },
+          });
+        }
+      } catch (cacheReadError) {
+        console.warn("Juzi shared cache read failed:", cacheReadError?.message || cacheReadError);
+      }
+    }
+
     const roleList = ROLE_ORDER.map((r) => `"${r}"`).join(", ");
     const tagList = PATTERN_TAGS.map((t) => `"${t}"`).join(", ");
     const prompt = `แยกประโยคภาษาจีนต่อไปนี้ออกเป็น "คำ" (word segmentation ไม่ใช่การแยกทีละอักษร/พยางค์) พร้อมวิเคราะห์ไวยากรณ์ แล้วตอบกลับเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON
 
-ประโยค: "${text.trim()}"
+ประโยค: "${text}"
 
 รูปแบบ JSON ที่ต้องการ:
 {
@@ -50,10 +96,32 @@ export async function POST(req) {
   ]
 }
 
-แยกคำให้ถูกต้องตามหลักภาษาศาสตร์จีน เช่น 图书馆 ต้องเป็นคำเดียว ไม่ใช่ 图/书/馆 แยกกัน`;
+แยกคำให้ถูกต้องตามหลักภาษาศาสตร์จีน เช่น 图书馆 ต้องเป็นคำเดียว ไม่ใช่ 图/书/馆`;
 
     const parsed = await callTextLLM(prompt);
-    return NextResponse.json(parsed);
+
+    // Cache failures must never prevent the learner from receiving the AI result.
+    if (cache && parsed && Array.isArray(parsed.words)) {
+      try {
+        const { error } = await cache.from("juzi_sentence_cache").insert({
+          normalized_text: normalizedText,
+          original_text: text,
+          analysis: parsed,
+          analysis_version: ANALYSIS_VERSION,
+        });
+
+        // 23505 means another request/user saved the same sentence first.
+        if (error && error.code !== "23505") {
+          console.warn("Juzi shared cache write failed:", error.message);
+        }
+      } catch (cacheWriteError) {
+        console.warn("Juzi shared cache write failed:", cacheWriteError?.message || cacheWriteError);
+      }
+    }
+
+    return NextResponse.json(parsed, {
+      headers: { "X-Juzi-Analysis-Cache": "MISS" },
+    });
   } catch (e) {
     return NextResponse.json({ error: String(e.message || e) }, { status: 500 });
   }

@@ -55,6 +55,16 @@ const ROLE_COLORS = {
 };
 const CANVAS_SIZE = 260;
 const EXAMPLE_SENTENCE = "我明天要去图书馆看书。";
+const DAILY_DISCOVERIES = [
+  { title: "พูดว่า “ไม่เป็นไร”", hanzi: "没关系", pinyin: "méi guānxi", thai: "ไม่เป็นไร / ไม่ต้องกังวล", note: "ใช้ตอบเมื่อมีคนขอโทษ หรือบอกว่าไม่เป็นไร", example: "没关系，慢慢来。", exampleThai: "ไม่เป็นไร ค่อย ๆ ทำก็ได้" },
+  { title: "คำที่ใช้บอกความถี่", hanzi: "经常", pinyin: "jīngcháng", thai: "บ่อย ๆ / เป็นประจำ", note: "วางไว้หน้าคำกริยาเพื่อบอกว่าทำสิ่งนั้นบ่อยแค่ไหน", example: "我经常听中文音乐。", exampleThai: "ฉันฟังเพลงจีนบ่อย ๆ" },
+  { title: "ชวนใครสักคนไปด้วยกัน", hanzi: "一起", pinyin: "yìqǐ", thai: "ด้วยกัน", note: "มักวางไว้หน้าคำกริยา เช่น 一起学习 = เรียนด้วยกัน", example: "我们一起学习吧。", exampleThai: "พวกเรามาเรียนด้วยกันเถอะ" },
+  { title: "บอกว่ากำลังทำอะไร", hanzi: "正在", pinyin: "zhèngzài", thai: "กำลัง…อยู่", note: "วางหน้าคำกริยาเพื่อเน้นว่าการกระทำนั้นกำลังเกิดขึ้น", example: "我正在看书。", exampleThai: "ฉันกำลังอ่านหนังสืออยู่" },
+  { title: "บอกความสามารถ", hanzi: "会", pinyin: "huì", thai: "เป็น / สามารถทำได้ (ทักษะ)", note: "ใช้พูดถึงทักษะที่เรียนรู้หรือทำเป็น เช่น 会说中文", example: "我会说一点中文。", exampleThai: "ฉันพูดภาษาจีนได้นิดหน่อย" },
+  { title: "บอกว่าเพิ่งทำเสร็จ", hanzi: "刚刚", pinyin: "gānggāng", thai: "เมื่อกี้ / เพิ่งจะ", note: "ใช้บอกเหตุการณ์ที่เพิ่งเกิดขึ้นไม่นาน", example: "我刚刚到家。", exampleThai: "ฉันเพิ่งถึงบ้านเมื่อกี้" },
+  { title: "ชอบทำอะไร", hanzi: "喜欢", pinyin: "xǐhuan", thai: "ชอบ", note: "ตามด้วยคำนามหรือคำกริยา เช่น 喜欢看电影", example: "我喜欢学习中文。", exampleThai: "ฉันชอบเรียนภาษาจีน" },
+];
+
 const DAILY_SENTENCES = [
   { hanzi: "今天也要加油。", pinyin: "Jīntiān yě yào jiāyóu.", thai: "วันนี้ก็พยายามเข้านะ", note: "也 ใช้เพื่อบอกว่า “ด้วย / เช่นกัน”" },
   { hanzi: "慢慢来，不着急。", pinyin: "Mànmàn lái, bù zháojí.", thai: "ค่อย ๆ ทำ ไม่ต้องรีบ", note: "慢慢 แปลว่า ค่อย ๆ หรืออย่างช้า ๆ" },
@@ -611,6 +621,22 @@ export default function ParseIt() {
   const dueWords = savedWords.filter(isDue);
   const todayDate = todayStr();
   const dailySentence = DAILY_SENTENCES[Math.floor(new Date(todayDate + "T00:00:00").getTime() / 86400000) % DAILY_SENTENCES.length];
+  const dayNumber = Math.floor(new Date(todayDate + "T00:00:00").getTime() / 86400000);
+  const dailyDiscovery = DAILY_DISCOVERIES[((dayNumber % DAILY_DISCOVERIES.length) + DAILY_DISCOVERIES.length) % DAILY_DISCOVERIES.length];
+  const personalVocabulary = [...savedWords]
+    .sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")))
+    .slice(0, 4);
+  const journeyMilestones = [
+    { target: 1, label: "คำแรก", detail: "บันทึกคำศัพท์คำแรกของคุณ" },
+    { target: 10, label: "10 คำ", detail: "สะสมคำศัพท์ให้ครบ 10 คำ" },
+    { target: 30, label: "30 คำ", detail: "สร้างคลังคำศัพท์ 30 คำ" },
+    { target: 50, label: "50 คำ", detail: "ก้าวสู่คลังคำศัพท์ 50 คำ" },
+    { target: 100, label: "100 คำ", detail: "สะสมคำศัพท์ครบ 100 คำ" },
+  ];
+  const nextMilestone = journeyMilestones.find((item) => savedWords.length < item.target) || { target: 100, label: "100 คำ", detail: "คุณผ่านหมุดหมาย 100 คำแล้ว!" };
+  const previousMilestone = [...journeyMilestones].reverse().find((item) => savedWords.length >= item.target);
+  const milestoneStart = previousMilestone?.target || 0;
+  const milestoneProgress = Math.min(100, Math.round(((savedWords.length - milestoneStart) / Math.max(1, nextMilestone.target - milestoneStart)) * 100));
   const hourNow = new Date().getHours();
   const greeting = hourNow < 11 ? "อรุณสวัสดิ์" : hourNow < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
   const weeklyActivity = activity.filter((date) => daysBetween(date, todayDate) >= 0 && daysBetween(date, todayDate) < 7).length;
@@ -900,6 +926,56 @@ export default function ParseIt() {
               <button onClick={() => { setInput(dailySentence.hanzi); setActiveTab("parse"); }} style={{ marginTop: "12px", border: 0, background: "transparent", color: C.seal, padding: "3px 0", fontWeight: 750, fontSize: "12px", cursor: "pointer" }}>ลองแยกประโยคนี้ <ArrowRight size={13} style={{ verticalAlign: "middle" }} /></button>
             </section>
 
+
+            <section style={{ ...cardBox({ padding: "18px", borderRadius: "12px" }), background: "linear-gradient(145deg, #F1F5E9, #FFFCF4)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <div>
+                  <div style={{ fontSize: "12px", color: C.jade, fontWeight: 850, letterSpacing: ".05em" }}>LIVING VOCABULARY</div>
+                  <div style={{ fontSize: "15px", fontWeight: 800, marginTop: "4px" }}>คำศัพท์ของคุณยังมีชีวิตอยู่</div>
+                  <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "3px" }}>กลับมาหยิบคำที่เคยเก็บไว้ แล้วลองใช้ในประโยคใหม่</div>
+                </div>
+                <span style={{ fontSize: "11px", color: C.jade, fontWeight: 750 }}>{savedWords.length} คำ</span>
+              </div>
+              {personalVocabulary.length ? (
+                <>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
+                    {personalVocabulary.map((word) => (
+                      <button key={wordKey(word)} onClick={() => { setInput(word.hanzi); setActiveTab("parse"); }} style={{ border: "1px solid #C9D9C2", background: "rgba(255,255,255,.72)", borderRadius: "9px", padding: "8px 11px", textAlign: "left", cursor: "pointer", color: C.ink }}>
+                        <span style={{ display: "block", fontFamily: "'Noto Serif SC', serif", fontSize: "19px" }}>{word.hanzi}</span>
+                        <span style={{ display: "block", color: C.inkSoft, fontSize: "10px", marginTop: "2px" }}>{word.thai || word.pinyin}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button onClick={() => setShowSaved(true)} style={{ marginTop: "12px", border: 0, background: "transparent", padding: 0, color: C.jade, fontWeight: 750, fontSize: "12px", cursor: "pointer" }}>เปิดคลังคำศัพท์ทั้งหมด <ArrowRight size={13} style={{ verticalAlign: "middle" }} /></button>
+                </>
+              ) : (
+                <div style={{ marginTop: "13px", padding: "12px", background: "rgba(255,255,255,.65)", borderRadius: "9px", fontSize: "12px", color: C.inkSoft, lineHeight: 1.6 }}>
+                  คำแรกของคุณยังรออยู่ ลองแยกประโยคแล้วกดบันทึกคำศัพท์ที่อยากจำไว้
+                  <button onClick={() => setActiveTab("parse")} style={{ display: "block", marginTop: "8px", border: 0, background: "transparent", color: C.jade, padding: 0, fontWeight: 750, cursor: "pointer" }}>ไปแยกประโยค <ArrowRight size={13} style={{ verticalAlign: "middle" }} /></button>
+                </div>
+              )}
+            </section>
+
+            <section style={{ ...cardBox({ padding: "18px", borderRadius: "12px" }), borderLeft: "4px solid " + C.gold }}>
+              <div style={{ fontSize: "11px", color: C.gold, fontWeight: 850, letterSpacing: ".06em" }}>DAILY DISCOVERY · วันนี้ค้นพบอะไรใหม่</div>
+              <div style={{ fontSize: "15px", fontWeight: 800, marginTop: "5px" }}>{dailyDiscovery.title}</div>
+              <div style={{ textAlign: "center", padding: "10px 0 4px" }}>
+                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(27px, 5vw, 34px)", color: C.seal }}>{dailyDiscovery.hanzi}</div>
+                <div style={{ fontSize: "13px", color: C.indigo, marginTop: "3px" }}>{dailyDiscovery.pinyin}</div>
+                <div style={{ fontSize: "13px", marginTop: "3px" }}>{dailyDiscovery.thai}</div>
+              </div>
+              <div style={{ background: "#F7F0DE", padding: "10px 12px", borderRadius: "8px", marginTop: "10px" }}>
+                <div style={{ fontSize: "11px", color: C.inkSoft }}>ลองดูในประโยค</div>
+                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", marginTop: "3px" }}>{dailyDiscovery.example}</div>
+                <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>{dailyDiscovery.exampleThai}</div>
+              </div>
+              <p style={{ fontSize: "12px", color: C.inkSoft, lineHeight: 1.65, margin: "10px 0 0" }}>{dailyDiscovery.note}</p>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" }}>
+                <button onClick={() => speakChinese(dailyDiscovery.example)} style={sealBtnOutline(false, { padding: "8px 11px" })}><Volume2 size={14} /> ฟังเสียง</button>
+                <button onClick={() => { setInput(dailyDiscovery.example); setActiveTab("parse"); }} style={sealBtnFilled({ padding: "8px 11px" })}>ลองแยกประโยค <ArrowRight size={14} /></button>
+              </div>
+            </section>
+
             <section style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "9px" }}>
               <div style={cardBox({ padding: "13px 10px", borderRadius: "10px", textAlign: "center" })}><div style={{ fontSize: "23px", fontWeight: 850, color: C.indigo }}>{savedWords.length}</div><div style={{ fontSize: "10px", color: C.inkSoft }}>คำศัพท์ของฉัน</div></div>
               <div style={cardBox({ padding: "13px 10px", borderRadius: "10px", textAlign: "center" })}><div style={{ fontSize: "23px", fontWeight: 850, color: C.jade }}>{stats.totalSentences || 0}</div><div style={{ fontSize: "10px", color: C.inkSoft }}>ประโยคที่เรียน</div></div>
@@ -924,6 +1000,23 @@ export default function ParseIt() {
                   </div>
                 ))}
               </div>
+            </section>
+            <section style={cardBox({ padding: "18px", borderRadius: "12px" })}>
+              <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
+                <span style={{ width: "34px", height: "34px", display: "grid", placeItems: "center", borderRadius: "10px", background: "#F7F0DE", color: C.gold }}><Sprout size={18} /></span>
+                <div>
+                  <div style={{ fontSize: "14px", fontWeight: 800 }}>เส้นทางการเรียนรู้ของคุณ</div>
+                  <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>{stats.totalSentences || 0} ประโยคที่เรียน · {savedWords.length} คำศัพท์ที่สะสม</div>
+                </div>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "8px", marginTop: "15px", fontSize: "11px" }}>
+                <span style={{ fontWeight: 750, color: C.jade }}>{previousMilestone ? "ผ่านหมุดหมาย " + previousMilestone.label : "เริ่มต้นเส้นทาง"}</span>
+                <span style={{ color: C.inkSoft }}>เป้าหมายถัดไป: {nextMilestone.label}</span>
+              </div>
+              <div style={{ height: "8px", background: "#EEE6D3", borderRadius: "10px", overflow: "hidden", marginTop: "8px" }}>
+                <div style={{ width: milestoneProgress + "%", height: "100%", background: "linear-gradient(90deg, #8EAD83, #C4A45A)", borderRadius: "10px", transition: "width .4s ease" }} />
+              </div>
+              <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px", lineHeight: 1.6 }}>{savedWords.length >= 100 ? "คุณสะสมคำศัพท์ครบ 100 คำแล้ว เยี่ยมมาก!" : nextMilestone.detail + " · อีก " + Math.max(0, nextMilestone.target - savedWords.length) + " คำ"}</div>
             </section>
             {dueWords.length > 0 ? (
               <section style={{ ...cardBox({ padding: "16px", borderRadius: "12px" }), borderLeft: `4px solid ${C.gold}` }}>

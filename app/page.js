@@ -570,13 +570,19 @@ export default function ParseIt() {
   }
 
   // ---- quiz ----
-  function generateQuiz() {
+  function generateQuiz(mode = "all") {
     if (savedWords.length < 4) return;
-    const qCount = Math.min(8, savedWords.length);
-    const order = shuffleArray(savedWords.length).slice(0, qCount);
+    const duePool = savedWords.filter(isDue);
+    const basePool = mode === "due" && duePool.length >= 4
+      ? duePool
+      : mode === "due"
+        ? [...duePool, ...shuffleArray(savedWords.length).map((i) => savedWords[i]).filter((w) => !duePool.some((d) => wordKey(d) === wordKey(w)))]
+        : savedWords;
+    const pool = basePool.slice(0, Math.min(8, basePool.length));
+    const order = shuffleArray(pool.length);
     const questions = order.map((idx) => {
-      const correct = savedWords[idx];
-      const others = savedWords.filter((_, i) => i !== idx);
+      const correct = pool[idx];
+      const others = pool.filter((_, i) => i !== idx);
       const distractorIdx = shuffleArray(others.length).slice(0, 3);
       const distractors = distractorIdx.map((i) => others[i]);
       const optionPool = shuffleArray(4);
@@ -1294,10 +1300,20 @@ export default function ParseIt() {
                 ต้องมีคำศัพท์บันทึกไว้อย่างน้อย 4 คำถึงจะเริ่มควิซได้ (ตอนนี้มี {savedWords.length} คำ)
               </div>
             ) : quizQuestions.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "30px 0" }}>
-                <button onClick={generateQuiz} style={{ ...sealBtnFilled(), padding: "12px 24px", fontSize: "15px" }}>
-                  <HelpCircle size={17} />เริ่มควิซจากคำที่บันทึกไว้
-                </button>
+              <div style={cardBox({ padding: "20px" })}>
+                <div style={{ fontSize: "15px", fontWeight: 800 }}>เลือกชุดคำศัพท์ที่จะฝึก</div>
+                <p style={{ color: C.inkSoft, fontSize: "12px", lineHeight: 1.6, margin: "5px 0 14px" }}>ควิซจะใช้คำศัพท์ที่คุณบันทึกไว้เท่านั้น และให้ความสำคัญกับคำที่ถึงเวลาทบทวน</p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" }}>
+                  <button onClick={() => generateQuiz("due")} style={{ ...sealBtnFilled(), justifyContent: "center", padding: "13px", background: C.jade }}>
+                    <HelpCircle size={16} /> ทบทวนคำที่ควรจำ ({dueWords.length})
+                  </button>
+                  <button onClick={() => generateQuiz("all")} style={{ ...sealBtnOutline(false), justifyContent: "center", padding: "13px" }}>
+                    <BookMarked size={16} /> ฝึกคำศัพท์ทั้งหมด ({savedWords.length})
+                  </button>
+                </div>
+                {dueWords.length < 4 && (
+                  <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "10px" }}>มีคำถึงกำหนดไม่ถึง 4 คำ ระบบจะเติมคำอื่นจากคลังของคุณเพื่อให้เล่นควิซได้ครบ</div>
+                )}
               </div>
             ) : quizIdx >= quizQuestions.length ? (
               <div style={cardBox({ padding: "30px", textAlign: "center" })}>
@@ -1308,6 +1324,10 @@ export default function ParseIt() {
             ) : (
               <div style={cardBox({ padding: "22px" })}>
                 <div style={{ fontSize: "12px", color: C.inkSoft, marginBottom: "14px" }}>ข้อที่ {quizIdx + 1} / {quizQuestions.length} · คะแนน {quizScore}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+                  <span style={{ fontSize: "10px", color: C.jade, fontWeight: 800, letterSpacing: ".04em" }}>FROM YOUR VOCABULARY</span>
+                  <span style={{ fontSize: "10px", color: C.inkSoft }}>{dueWords.some((w) => wordKey(w) === wordKey(quizQuestions[quizIdx].word)) ? "คำที่ควรทบทวน" : "คำจากคลังของคุณ"}</span>
+                </div>
                 <div style={{ textAlign: "center", marginBottom: "20px" }}>
                   {quizQuestions[quizIdx].promptType === "hanzi" ? (
                     <>
@@ -1346,6 +1366,16 @@ export default function ParseIt() {
                   })}
                 </div>
                 {quizSelected !== null && (
+                  <div style={{ background: "#F7F0DE", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left" }}>
+                    <div style={{ fontSize: "12px", fontWeight: 800, color: quizSelected === quizQuestions[quizIdx].correctIndex ? C.jade : C.seal }}>
+                      {quizSelected === quizQuestions[quizIdx].correctIndex ? "ถูกต้องเลย! จำคำนี้ได้แล้ว" : "คำตอบที่ถูกต้องคือ"}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: "9px", flexWrap: "wrap", marginTop: "5px" }}>
+                      <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "23px", color: C.seal }}>{quizQuestions[quizIdx].word.hanzi}</span>
+                      <span style={{ color: C.indigo, fontSize: "12px" }}>{quizQuestions[quizIdx].word.pinyin}</span>
+                      <span style={{ color: C.inkSoft, fontSize: "12px" }}>{quizQuestions[quizIdx].word.thai}</span>
+                    </div>
+                  </div>
                   <div style={{ textAlign: "center", marginTop: "18px" }}>
                     <button onClick={nextQuiz} style={sealBtnFilled()}>
                       {quizIdx + 1 >= quizQuestions.length ? "ดูผลคะแนน" : "ข้อถัดไป"} <ArrowRight size={14} />

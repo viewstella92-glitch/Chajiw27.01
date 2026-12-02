@@ -20,7 +20,7 @@ const PHRASE_FALLBACKS = {
 };
 
 function fallbackCandidates(text) {
-  const normalized = text.toLowerCase().replace(/\\s+/g, " ").trim();
+  const normalized = text.toLowerCase().replace(/\s+/g, " ").trim();
   return PHRASE_FALLBACKS[normalized] || [];
 }
 

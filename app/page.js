@@ -179,8 +179,8 @@ function pillStyle(active) {
     alignItems: "center",
     gap: "6px",
     padding: "7px 13px",
-    borderRadius: "4px",
-    border: `1px solid ${active ? C.sealDeep : C.cardEdge}`,
+    borderRadius: "999px",
+    border: `1px solid ${active ? C.seal : C.cardEdge}`,
     background: active ? C.seal : C.card,
     color: active ? "#FFFFFF" : C.inkSoft,
     fontSize: "13px",
@@ -196,16 +196,15 @@ function tabStyle(active) {
     alignItems: "center",
     gap: "6px",
     padding: "9px 14px",
-    borderRadius: "4px 4px 0 0",
-    border: `1px solid ${C.cardEdge}`,
-    borderBottom: active ? `1px solid ${C.card}` : `1px solid ${C.cardEdge}`,
-    background: active ? C.card : "transparent",
-    color: active ? C.ink : C.inkSoft,
+    borderRadius: "12px",
+    border: `1px solid ${active ? "#C9DFD7" : "transparent"}`,
+    background: active ? "#E7F1ED" : "transparent",
+    color: active ? C.seal : C.inkSoft,
     fontSize: "13px",
     fontWeight: 600,
     cursor: "pointer",
     fontFamily: "'Noto Sans Thai', sans-serif",
-    marginBottom: "-1px",
+    marginBottom: "0",
   };
 }
 
@@ -755,10 +754,10 @@ export default function ParseIt() {
         .juzi-home section:nth-child(3) { animation-delay: .08s; }
         @keyframes juzi-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
         .juzi-scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .juzi-scenario-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 15px; border: 1px solid #DCE7E2; border-radius: 10px; background: rgba(255,252,243,.82); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        .juzi-scenario-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 16px; border: 1px solid #DCE7E2; border-radius: 14px; background: #FFFFFF; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
         .juzi-scenario-card:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(31,65,57,.08); }
         @media (max-width: 420px) { .juzi-scenario-grid { grid-template-columns: 1fr; } }
-        .juzi-header { padding-bottom: 18px; border-bottom: 1px solid rgba(23,107,104,0.16); }
+        .juzi-header { padding-bottom: 22px; border-bottom: 1px solid rgba(23,107,104,0.16); }
         .cj-textarea { transition: border-color .18s ease, box-shadow .18s ease; }
         .cj-textarea:focus { border-color: ${C.seal} !important; box-shadow: 0 0 0 3px rgba(23,107,104,.12); }
         @media (max-width: 640px) {
@@ -1586,11 +1585,11 @@ function BreakdownView({ chars }) {
 }
 
 function cardBox(extra = {}) {
-  return { background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", boxShadow: `0 1px 0 ${C.cardEdge}`, padding: "16px", ...extra };
+  return { background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "16px", boxShadow: "0 8px 28px rgba(31,65,57,.055)", padding: "20px", ...extra };
 }
 function sealBtnFilled(extra = {}) {
-  return { display: "flex", alignItems: "center", gap: "7px", background: C.seal, color: "#FFFFFF", border: "none", borderRadius: "4px", padding: "9px 14px", fontSize: "13px", fontWeight: 600, cursor: "pointer", ...extra };
+  return { display: "flex", alignItems: "center", gap: "7px", background: C.seal, color: "#FFFFFF", border: "none", borderRadius: "12px", padding: "10px 16px", fontSize: "13px", fontWeight: 650, cursor: "pointer", boxShadow: "0 3px 8px rgba(23,107,104,.12)", ...extra };
 }
 function sealBtnOutline(active, extra = {}) {
-  return { display: "flex", alignItems: "center", gap: "7px", background: active ? C.ink : C.card, color: active ? "#FFFFFF" : C.ink, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "9px 14px", fontSize: "13.5px", fontWeight: 600, cursor: "pointer", ...extra };
+  return { display: "flex", alignItems: "center", gap: "7px", background: active ? C.ink : C.card, color: active ? "#FFFFFF" : C.ink, border: `1px solid ${C.cardEdge}`, borderRadius: "12px", padding: "10px 15px", fontSize: "13.5px", fontWeight: 600, cursor: "pointer", ...extra };
 }

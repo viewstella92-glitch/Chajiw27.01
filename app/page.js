@@ -477,7 +477,8 @@ export default function ParseIt() {
         setPatternTag(parsed.patternTag || "");
         setHsk(parsed.hsk || "");
         setWords(Array.isArray(parsed.words) ? parsed.words : []);
-        const cachedPatternLog = loadJSON(PATTERN_LOG_KEY, {});
+        const cachedPatternLogRaw = loadJSON(PATTERN_LOG_KEY, {});
+        const cachedPatternLog = cachedPatternLogRaw && typeof cachedPatternLogRaw === "object" && !Array.isArray(cachedPatternLogRaw) ? cachedPatternLogRaw : {};
         const cachedLogTag = PATTERN_TAGS.includes(parsed.patternTag) ? parsed.patternTag : "อื่นๆ";
         const cachedEntries = Array.isArray(cachedPatternLog[cachedLogTag]) ? cachedPatternLog[cachedLogTag] : [];
         if (!cachedEntries.some((entry) => entry.hanzi === text)) {
@@ -532,7 +533,8 @@ export default function ParseIt() {
       setPatternCounts(nextCounts);
       saveJSON(PATTERNS_KEY, nextCounts);
 
-      const patternLog = loadJSON(PATTERN_LOG_KEY, {});
+      const patternLogRaw = loadJSON(PATTERN_LOG_KEY, {});
+      const patternLog = patternLogRaw && typeof patternLogRaw === "object" && !Array.isArray(patternLogRaw) ? patternLogRaw : {};
       const logTag = PATTERN_TAGS.includes(parsed.patternTag) ? parsed.patternTag : "อื่นๆ";
       const entries = Array.isArray(patternLog[logTag]) ? patternLog[logTag] : [];
       if (!entries.some((e) => e.hanzi === text)) {

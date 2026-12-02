@@ -1,15 +1,12 @@
 {
-  "name": "拆句 江湖 — ตำรับยุทธ์แยกประโยคจีน",
-  "short_name": "拆句",
-  "description": "แยกประโยคภาษาจีนออกเป็นคำ พร้อมพินอิน วรรณยุกต์ คำแปล และไวยากรณ์",
+  "name": "Juzi — Chinese Learning",
+  "short_name": "Juzi",
+  "description": "เรียนภาษาจีนอย่างสนุก ฝึกคำศัพท์ พินอิน การฟัง และไวยากรณ์",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F6F3EC",
-  "theme_color": "#9E2B25",
+  "theme_color": "#C91F35",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/juzi-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

@@ -15,13 +15,19 @@ export default function GrammarScroll() {
 
   useEffect(() => {
     try {
-      setLog(JSON.parse(localStorage.getItem(PATTERN_LOG_KEY)) || {});
+      const raw = JSON.parse(localStorage.getItem(PATTERN_LOG_KEY) || "{}");
+      const safeLog = {};
+      for (const tag of PATTERN_TAGS) {
+        const entries = Array.isArray(raw?.[tag]) ? raw[tag] : [];
+        safeLog[tag] = entries.filter((entry) => entry && typeof entry === "object" && typeof entry.hanzi === "string");
+      }
+      setLog(safeLog);
     } catch {
-      setLog({});
+      setLog(Object.fromEntries(PATTERN_TAGS.map((tag) => [tag, []])));
     }
   }, []);
 
-  if (!log) return null;
+  if (!log) return <div style={{ marginTop: "20px", color: C.inkSoft, fontSize: "13px" }}>กำลังโหลดคัมภีร์ไวยากรณ์…</div>;
 
   const unlockedCount = PATTERN_TAGS.filter((t) => (log[t] || []).length >= UNLOCK_AT).length;
 
@@ -44,7 +50,7 @@ export default function GrammarScroll() {
       </div>
 
       {PATTERN_TAGS.map((tag) => {
-        const entries = log[tag] || [];
+        const entries = Array.isArray(log[tag]) ? log[tag] : [];
         const unlocked = entries.length >= UNLOCK_AT;
         const isOpen = open === tag;
         const latest = entries[entries.length - 1];

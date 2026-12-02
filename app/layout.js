@@ -9,20 +9,20 @@ export const metadata = {
     apple: "/juzi-logo.svg",
   },
   openGraph: {
-    title: "拆句 江湖 — ตำรับยุทธ์แยกประโยคจีน",
-    description: "แยกประโยคภาษาจีนออกเป็นคำ พร้อมพินอิน วรรณยุกต์ คำแปล และไวยากรณ์",
+    title: "Juzi — เรียนภาษาจีนอย่างเป็นระบบ",
+    description: "พื้นที่เรียนภาษาจีนที่ช่วยแยกประโยค สะสมคำศัพท์ และทบทวนอย่างต่อเนื่อง",
     type: "website",
     locale: "th_TH",
   },
   twitter: {
     card: "summary",
-    title: "拆句 江湖 — ตำรับยุทธ์แยกประโยคจีน",
+    title: "Juzi — เรียนภาษาจีนอย่างเป็นระบบ",
     description: "แยกประโยคภาษาจีนออกเป็นคำ พร้อมพินอิน วรรณยุกต์ คำแปล และไวยากรณ์",
   },
 };
 
 export const viewport = {
-  themeColor: "#C91F35",
+  themeColor: "#176B68",
   width: "device-width",
   initialScale: 1,
 };

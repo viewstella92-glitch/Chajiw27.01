@@ -1366,6 +1366,7 @@ export default function ParseIt() {
                   })}
                 </div>
                 {quizSelected !== null && (
+                  <>
                   <div style={{ background: "#F7F0DE", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left" }}>
                     <div style={{ fontSize: "12px", fontWeight: 800, color: quizSelected === quizQuestions[quizIdx].correctIndex ? C.jade : C.seal }}>
                       {quizSelected === quizQuestions[quizIdx].correctIndex ? "ถูกต้องเลย! จำคำนี้ได้แล้ว" : "คำตอบที่ถูกต้องคือ"}
@@ -1381,6 +1382,7 @@ export default function ParseIt() {
                       {quizIdx + 1 >= quizQuestions.length ? "ดูผลคะแนน" : "ข้อถัดไป"} <ArrowRight size={14} />
                     </button>
                   </div>
+                  </>
                 )}
               </div>
             )}

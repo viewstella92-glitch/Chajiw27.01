@@ -19,7 +19,7 @@ const ANALYSIS_VERSION = "seg-v1";
 const MAX_SENTENCE_LENGTH = 2000;
 
 function normalizeSentence(value) {
-  return String(value || "").normalize("NFKC").replace(/\\s+/g, " ").trim();
+  return String(value || "").normalize("NFKC").replace(/\s+/g, " ").trim();
 }
 
 function getCacheClient() {

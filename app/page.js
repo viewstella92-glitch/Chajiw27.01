@@ -568,7 +568,7 @@ export default function ParseIt() {
   async function loadBreakdown(w) {
     const key = wordKey(w);
     if (breakdowns[key]) return;
-    const cacheKey = "parseit-cache:breakdown:" + key;
+    const cacheKey = "parseit-cache:breakdown-v2:" + key;
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -1353,7 +1353,14 @@ export default function ParseIt() {
                             <div style={{ fontSize: "11.5px", color: C.indigo, marginTop: "2px" }}>{c.pinyin}</div>
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: "13.5px", color: C.ink, marginBottom: "6px" }}>{c.meaning}</div>
+                            <div style={{ fontSize: "13.5px", color: C.ink, marginBottom: "8px" }}>{c.meaning}</div>
+                            {(c.radical || c.strokeCount || c.memoryTip) && (
+                              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: "8px", marginBottom: "10px" }}>
+                                {c.radical && <div style={{ background: "#F2F6F3", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#758780", fontWeight: 800 }}>部首 · รากอักษร</div><div style={{ fontSize: "18px", color: "#176B68", marginTop: "3px" }}>{c.radical.hanzi || "—"}</div><div style={{ fontSize: "11px", color: C.inkSoft }}>{c.radical.meaning || "ไม่ระบุ"}</div></div>}
+                                {c.strokeCount && <div style={{ background: "#F2F6F3", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#758780", fontWeight: 800 }}>STROKE COUNT</div><div style={{ fontSize: "18px", color: "#176B68", marginTop: "3px" }}>{c.strokeCount} ขีด</div></div>}
+                              </div>
+                            )}
+                            {c.memoryTip && <div style={{ background: "#FFF8ED", border: "1px solid #F1E6D2", borderRadius: "12px", padding: "11px 13px", marginBottom: "10px" }}><div style={{ fontSize: "10px", color: "#A87943", fontWeight: 800, marginBottom: "4px" }}>MEMORY TIP · เทคนิคช่วยจำ</div><div style={{ fontSize: "12.5px", color: "#675640", lineHeight: 1.7 }}>{c.memoryTip}</div></div>}
                             {Array.isArray(c.components) && c.components.length > 0 ? (
                               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                                 {c.components.map((p, pi) => (

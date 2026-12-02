@@ -1,13 +1,12 @@
 export const metadata = {
-  title: "拆句 江湖 — ตำรับยุทธ์แยกประโยคจีน",
-  description: "แยกประโยคภาษาจีนออกเป็นคำ พร้อมพินอิน วรรณยุกต์ คำแปล และไวยากรณ์",
+  title: "Juzi — Chinese Learning",
+  description: "เรียนภาษาจีนอย่างสนุก ฝึกคำศัพท์ พินอิน การฟัง และไวยากรณ์",
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/juzi-logo.svg", type: "image/svg+xml" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: "/juzi-logo.svg",
   },
   openGraph: {
     title: "拆句 江湖 — ตำรับยุทธ์แยกประโยคจีน",
@@ -23,7 +22,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#9E2B25",
+  themeColor: "#C91F35",
   width: "device-width",
   initialScale: 1,
 };

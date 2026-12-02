@@ -338,6 +338,12 @@ export default function ParseIt() {
       const base = prev.date === t ? prev : { date: t, sentences: 0, newWords: 0, reviews: 0, listening: 0 };
       return { ...base, [field]: (base[field] || 0) + 1 };
     });
+    setActivity((prev) => {
+      if (prev.includes(t)) return prev;
+      const next = [...prev, t];
+      saveJSON(ACTIVITY_KEY, next);
+      return next;
+    });
   }
   function isSaved(w) {
     return savedWords.some((s) => wordKey(s) === wordKey(w));

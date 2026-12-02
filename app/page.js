@@ -202,7 +202,6 @@ function tabStyle(active) {
 export default function ParseIt() {
   const [activeTab, setActiveTab] = useState("parse");
 
-  const [inputMode, setInputMode] = useState("type");
   const [input, setInput] = useState("");
   const [translation, setTranslation] = useState("");
   const [pattern, setPattern] = useState("");
@@ -249,15 +248,6 @@ export default function ParseIt() {
   const [practiceResult, setPracticeResult] = useState(null);
   const [practiceError, setPracticeError] = useState("");
 
-  const canvasRef = useRef(null);
-  const ctxRef = useRef(null);
-  const strokesRef = useRef([]);
-  const currentPointsRef = useRef([]);
-  const drawingRef = useRef(false);
-  const [strokeCount, setStrokeCount] = useState(0);
-  const [recognizing, setRecognizing] = useState(false);
-  const [candidates, setCandidates] = useState([]);
-  const [recognizeError, setRecognizeError] = useState("");
 
   useEffect(() => {
     setSavedWords(loadJSON(STORAGE_KEY, []));
@@ -428,183 +418,6 @@ export default function ParseIt() {
     nextCard();
   }
   const flashWord = flashOpen && flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] : null;
-
-  // ---- canvas (handwriting) ----
-  function drawGrid(ctx) {
-    ctx.save();
-    ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-    ctx.fillStyle = "#FBF6E8";
-    ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-    ctx.strokeStyle = C.cardEdge;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(1, 1, CANVAS_SIZE - 2, CANVAS_SIZE - 2);
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "#E3D6AC";
-    ctx.beginPath();
-    ctx.moveTo(CANVAS_SIZE / 2, 0);
-    ctx.lineTo(CANVAS_SIZE / 2, CANVAS_SIZE);
-    ctx.moveTo(0, CANVAS_SIZE / 2);
-    ctx.lineTo(CANVAS_SIZE, CANVAS_SIZE / 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-  }
-  function drawStrokePath(ctx, points) {
-    if (!points || points.length < 2) return;
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
-    ctx.stroke();
-  }
-  function redrawAll(strokesArr) {
-    const ctx = ctxRef.current;
-    if (!ctx) return;
-    drawGrid(ctx);
-    strokesArr.forEach((s) => drawStrokePath(ctx, s));
-  }
-  useEffect(() => {
-    if (inputMode !== "draw") return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = CANVAS_SIZE * dpr;
-    canvas.height = CANVAS_SIZE * dpr;
-    canvas.style.width = CANVAS_SIZE + "px";
-    canvas.style.height = CANVAS_SIZE + "px";
-    const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = C.ink;
-    ctxRef.current = ctx;
-    redrawAll(strokesRef.current);
-  }, [inputMode, activeTab]);
-
-  function getPos(e) {
-    const canvas = canvasRef.current;
-    const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }
-  function handlePointerDown(e) {
-    e.preventDefault();
-    const canvas = canvasRef.current;
-    try {
-      canvas.setPointerCapture(e.pointerId);
-    } catch (err) {}
-    const { x, y } = getPos(e);
-    drawingRef.current = true;
-    currentPointsRef.current = [{ x, y }];
-    const ctx = ctxRef.current;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-  }
-  function handlePointerMove(e) {
-    if (!drawingRef.current) return;
-    e.preventDefault();
-    const { x, y } = getPos(e);
-    currentPointsRef.current.push({ x, y });
-    const ctx = ctxRef.current;
-    ctx.lineTo(x, y);
-    ctx.stroke();
-  }
-  function handlePointerUp() {
-    if (!drawingRef.current) return;
-    drawingRef.current = false;
-    if (currentPointsRef.current.length > 1) {
-      strokesRef.current = [...strokesRef.current, currentPointsRef.current];
-      setStrokeCount(strokesRef.current.length);
-    }
-    currentPointsRef.current = [];
-  }
-  function undoStroke() {
-    strokesRef.current = strokesRef.current.slice(0, -1);
-    setStrokeCount(strokesRef.current.length);
-    redrawAll(strokesRef.current);
-    setCandidates([]);
-    setRecognizeError("");
-  }
-  function clearCanvas() {
-    strokesRef.current = [];
-    setStrokeCount(0);
-    redrawAll([]);
-    setCandidates([]);
-    setRecognizeError("");
-  }
-  function getStrokesBoundingBox(strokes) {
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    strokes.forEach((s) => s.forEach((p) => {
-      if (p.x < minX) minX = p.x;
-      if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.y > maxY) maxY = p.y;
-    }));
-    return { minX, minY, maxX, maxY };
-  }
-  function buildRecognitionImage() {
-    const strokes = strokesRef.current;
-    if (strokes.length === 0) return null;
-    const { minX, minY, maxX, maxY } = getStrokesBoundingBox(strokes);
-    const pad = 20;
-    const bx0 = minX - pad, by0 = minY - pad, bx1 = maxX + pad, by1 = maxY + pad;
-    const side = Math.max(bx1 - bx0, by1 - by0, 1);
-    const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
-    const half = side / 2;
-    const sx0 = cx - half, sy0 = cy - half;
-    const OUT = 400;
-    const off = document.createElement("canvas");
-    off.width = OUT;
-    off.height = OUT;
-    const octx = off.getContext("2d");
-    octx.fillStyle = "#FFFFFF";
-    octx.fillRect(0, 0, OUT, OUT);
-    octx.lineCap = "round";
-    octx.lineJoin = "round";
-    octx.strokeStyle = "#000000";
-    octx.lineWidth = 16;
-    const scale = OUT / side;
-    strokes.forEach((s) => {
-      if (s.length < 2) return;
-      octx.beginPath();
-      s.forEach((p, i) => {
-        const x = (p.x - sx0) * scale, y = (p.y - sy0) * scale;
-        if (i === 0) octx.moveTo(x, y);
-        else octx.lineTo(x, y);
-      });
-      octx.stroke();
-    });
-    return off.toDataURL("image/png");
-  }
-  async function recognizeCanvas() {
-    if (strokesRef.current.length === 0) return;
-    setRecognizing(true);
-    setRecognizeError("");
-    try {
-      const dataUrl = buildRecognitionImage();
-      if (!dataUrl) return;
-      const base64 = dataUrl.split(",")[1];
-      const res = await fetch("/api/recognize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image: base64 }),
-      });
-      const parsed = await res.json();
-      if (parsed.error) throw new Error(parsed.error);
-      setCandidates(Array.isArray(parsed.candidates) ? parsed.candidates.slice(0, 5) : []);
-    } catch (e) {
-      setRecognizeError("ทายตัวอักษรไม่สำเร็จ ลองวาดใหม่อีกครั้ง");
-    } finally {
-      setRecognizing(false);
-    }
-  }
-  function pickCandidate(c) {
-    setInput((prev) => prev + c.hanzi);
-    clearCanvas();
-  }
-  function backspaceChar() {
-    setInput((prev) => Array.from(prev).slice(0, -1).join(""));
-  }
-  // ---- end canvas ----
 
   async function segment(sentence) {
     const text = sentence.trim();
@@ -896,12 +709,31 @@ export default function ParseIt() {
         .cj-star:hover { transform: scale(1.15); }
         .cj-canvas { touch-action: none; cursor: crosshair; border-radius: 4px; }
         .cj-opt:hover { filter: brightness(1.03); }
+        * { box-sizing: border-box; }
+        button, textarea { -webkit-tap-highlight-color: transparent; }
+        button { touch-action: manipulation; }
+        .juzi-shell { width: 100%; }
+        .juzi-header { padding-bottom: 18px; border-bottom: 1px solid rgba(158,43,37,0.12); }
+        .cj-textarea { transition: border-color .18s ease, box-shadow .18s ease; }
+        .cj-textarea:focus { border-color: #C91F35 !important; box-shadow: 0 0 0 3px rgba(201,31,53,.10); }
+        @media (max-width: 640px) {
+          .juzi-shell { padding-top: 14px !important; padding-bottom: 36px !important; }
+          .juzi-header { align-items: flex-start !important; gap: 10px !important; }
+          .juzi-header h1 { font-size: 24px !important; }
+          .juzi-header > div:last-child { width: 100%; justify-content: flex-start !important; }
+          .cj-textarea { font-size: 20px !important; min-height: 120px !important; }
+          .cj-word { min-width: 0 !important; }
+          .juzi-shell button { min-height: 40px; }
+        }
+        @media (min-width: 641px) and (max-width: 1024px) {
+          .juzi-shell { max-width: 900px !important; padding-left: 24px !important; padding-right: 24px !important; }
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      <div style={{ maxWidth: "820px", margin: "0 auto", padding: "32px 20px 64px" }}>
+      <div className="juzi-shell" style={{ maxWidth: "980px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
         {/* Header */}
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+        <div className="juzi-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
             <img
               src="/juzi-logo.svg"
@@ -1072,79 +904,27 @@ export default function ParseIt() {
         {activeTab === "parse" && (
           <div style={{ marginTop: "20px" }}>
             <div style={cardBox()}>
-              <div style={{ display: "flex", gap: "8px", marginBottom: "14px" }}>
-                <button onClick={() => setInputMode("type")} style={pillStyle(inputMode === "type")}><Type size={14} />พิมพ์</button>
-                <button onClick={() => setInputMode("draw")} style={pillStyle(inputMode === "draw")}><PenLine size={14} />วาด</button>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: C.inkSoft, fontSize: "13px", fontWeight: 600 }}>
+                <Type size={16} color={C.seal} /> พิมพ์ประโยคภาษาจีน
               </div>
-
-              {inputMode === "type" ? (
-                <textarea className="cj-textarea" value={input} onChange={(e) => setInput(e.target.value)} placeholder="พิมพ์ประโยคภาษาจีน เช่น 我明天要去图书馆看书。" rows={2}
-                  style={{ width: "100%", border: "none", outline: "none", resize: "none", fontFamily: "'Noto Serif SC', serif", fontSize: "21px", lineHeight: 1.6, background: "transparent", color: C.ink }} />
-              ) : (
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "10px 12px", marginBottom: "14px", minHeight: "44px" }}>
-                    <div style={{ flex: 1, fontFamily: "'Noto Serif SC', serif", fontSize: "19px", color: input ? C.ink : C.faint, wordBreak: "break-all" }}>
-                      {input || "ประโยคที่กำลังวาดจะขึ้นตรงนี้…"}
-                    </div>
-                    {input && (
-                      <button onClick={backspaceChar} aria-label="ลบตัวอักษรล่าสุด" style={{ background: "none", border: "none", color: C.inkSoft, cursor: "pointer", padding: "4px", display: "flex", flexShrink: 0 }}>
-                        <Delete size={17} />
-                      </button>
-                    )}
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "center" }}>
-                    <canvas ref={canvasRef} className="cj-canvas" onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerLeave={handlePointerUp} />
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "10px", flexWrap: "wrap" }}>
-                    <button onClick={recognizeCanvas} disabled={strokeCount === 0 || recognizing} style={{ display: "flex", alignItems: "center", gap: "6px", background: strokeCount === 0 ? C.faint : C.seal, color: "#F6EFD9", border: "none", borderRadius: "4px", padding: "7px 14px", fontSize: "12.5px", fontWeight: 600, cursor: strokeCount === 0 || recognizing ? "default" : "pointer" }}>
-                      <Sparkles size={13} />ทายตัวอักษร
-                    </button>
-                    <button onClick={undoStroke} disabled={strokeCount === 0} style={{ display: "flex", alignItems: "center", gap: "5px", background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 11px", fontSize: "12.5px", color: strokeCount === 0 ? C.faint : C.inkSoft, cursor: strokeCount === 0 ? "default" : "pointer" }}>
-                      <Undo2 size={13} />ย้อนขีดล่าสุด
-                    </button>
-                    <button onClick={clearCanvas} disabled={strokeCount === 0} style={{ display: "flex", alignItems: "center", gap: "5px", background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 11px", fontSize: "12.5px", color: strokeCount === 0 ? C.faint : C.inkSoft, cursor: strokeCount === 0 ? "default" : "pointer" }}>
-                      <Eraser size={13} />ลบทั้งหมด
-                    </button>
-                  </div>
-                  <div style={{ marginTop: "16px", minHeight: "70px" }}>
-                    {recognizing && (
-                      <div style={{ display: "flex", alignItems: "center", gap: "7px", fontSize: "13px", color: C.inkSoft, justifyContent: "center" }}>
-                        <Loader2 size={14} style={{ animation: "spin 0.9s linear infinite" }} />กำลังทายว่าเขียนตัวไหนอยู่…
-                      </div>
-                    )}
-                    {!recognizing && recognizeError && <div style={{ textAlign: "center", fontSize: "12.5px", color: C.seal }}>{recognizeError}</div>}
-                    {!recognizing && !recognizeError && candidates.length === 0 && (
-                      <div style={{ textAlign: "center", fontSize: "12.5px", color: C.faint }}>
-                        วาดตัวอักษรแล้วกด "ทายตัวอักษร" เพื่อดูตัวเลือก
-                        {strokeCount > 0 && (
-                          <div style={{ marginTop: "4px" }}>
-                            ทายไม่ออก? ลองวาดให้ใหญ่และชัดขึ้น หรือสลับไปโหมด{" "}
-                            <button onClick={() => setInputMode("type")} style={{ background: "none", border: "none", color: C.indigo, textDecoration: "underline", cursor: "pointer", fontSize: "12.5px", padding: 0 }}>พิมพ์</button>{" "}แทนได้เลย
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    {!recognizing && candidates.length > 0 && (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center" }}>
-                        {candidates.map((c, i) => (
-                          <button key={i} onClick={() => pickCandidate(c)} style={{ display: "flex", flexDirection: "column", alignItems: "center", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "8px 12px", cursor: "pointer", minWidth: "64px" }}>
-                            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "22px" }}>{c.hanzi}</span>
-                            <span style={{ fontSize: "11px", color: C.indigo, marginTop: "2px" }}>{c.pinyin}</span>
-                            <span style={{ fontSize: "10px", color: C.inkSoft }}>{c.meaning}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
+              <textarea
+                className="cj-textarea"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="输入中文… เช่น 我明天要去图书馆看书。"
+                rows={3}
+                lang="zh"
+                inputMode="text"
+                enterKeyHint="go"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                style={{ width: "100%", boxSizing: "border-box", border: `1px solid ${C.cardEdge}`, borderRadius: "12px", outline: "none", resize: "vertical", minHeight: "104px", padding: "14px 16px", fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(19px, 3vw, 23px)", lineHeight: 1.7, background: "#FFFCF5", color: C.ink, WebkitAppearance: "none" }}
+              />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "14px", gap: "12px", flexWrap: "wrap" }}>
-                {inputMode === "type" ? (
-                  <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>
+                <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>
                     ลองตัวอย่าง: {EXAMPLE_SENTENCE}
-                  </button>
-                ) : <span />}
+                </button>
                 <button onClick={() => segment(input)} disabled={loading || !input.trim()} style={{ display: "flex", alignItems: "center", gap: "8px", background: !input.trim() ? C.faint : C.indigo, color: "#F6EFD9", border: "none", borderRadius: "4px", padding: "10px 18px", fontSize: "14.5px", fontWeight: 600, cursor: !input.trim() || loading ? "default" : "pointer" }}>
                   {loading ? (<><Loader2 size={16} style={{ animation: "spin 0.9s linear infinite" }} />กำลังแยกคำ</>) : (<>แยกคำ <ArrowRight size={16} /></>)}
                 </button>

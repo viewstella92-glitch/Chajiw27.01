@@ -620,6 +620,26 @@ export default function ParseIt() {
     { label: "ทบทวนคำ", done: dailyStats.date === todayDate ? (dailyStats.reviews || 0) : 0, goal: 10, action: () => startFlashcards(true), detail: "ทบทวนคำศัพท์ 10 คำ" },
   ];
   const completedTasks = dailyTasks.filter((task) => task.done >= task.goal).length;
+
+  const yesterdayDate = formatDateLocal(new Date(new Date(todayDate).getTime() - 86400000));
+  const returnedToday = activity.includes(yesterdayDate) && !activity.includes(todayDate);
+  const todayMessage = completedTasks === 3
+    ? "วันนี้คุณทำครบทุกเป้าหมายแล้ว เก่งมาก! พักได้อย่างภูมิใจเลย"
+    : completedTasks > 0
+      ? "คุณเริ่มต้นไปแล้ว \u2014 อีกนิดเดียวก็ครบเป้าหมายของวันนี้"
+      : returnedToday
+        ? "ดีใจที่กลับมาเรียนด้วยกันอีกครั้ง มาเริ่มจากเรื่องเล็ก ๆ กันนะ"
+        : "ทุกครั้งที่กลับมาเรียน คืออีกก้าวเล็ก ๆ ของคุณ";
+  const weekStrip = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(new Date(todayDate + "T00:00:00").getTime() - (6 - index) * 86400000);
+    const key = formatDateLocal(date);
+    return {
+      key,
+      label: ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."][date.getDay()],
+      active: activity.includes(key),
+      today: key === todayDate,
+    };
+  });
   const filteredSavedWords = savedWords.filter((w) => {
     const q = wordSearch.trim().toLowerCase();
     const textOk = !q || [w.hanzi, w.pinyin, w.thai].some((v) => String(v || "").toLowerCase().includes(q));
@@ -836,6 +856,10 @@ export default function ParseIt() {
                 <div style={{ fontSize: "12px", color: C.gold, fontWeight: 800, letterSpacing: ".08em" }}>{greeting} · JUZI DAILY</div>
                 <h2 style={{ margin: "8px 0 5px", fontSize: "clamp(21px, 4vw, 28px)", lineHeight: 1.35, color: C.ink }}>วันนี้มาเรียนภาษาจีนกันสักนิดนะ</h2>
                 <p style={{ margin: 0, color: C.inkSoft, fontSize: "13px", lineHeight: 1.65 }}>ไม่ต้องใช้เวลานาน แค่เรียนรู้อะไรใหม่ ๆ วันละนิดก็มีความหมาย</p>
+                <div style={{ display: "flex", alignItems: "center", gap: "7px", marginTop: "12px", color: C.jade, fontSize: "12px", fontWeight: 650 }}>
+                  <span aria-hidden="true" style={{ width: "7px", height: "7px", borderRadius: "50%", background: C.jade, boxShadow: "0 0 0 4px rgba(77,125,91,.10)" }} />
+                  {todayMessage}
+                </div>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "16px" }}>
                   <button onClick={() => setActiveTab("parse")} style={sealBtnFilled({ padding: "10px 15px" })}>เริ่มเรียนวันนี้ <ArrowRight size={15} /></button>
                   {dueWords.length > 0 && <button onClick={() => startFlashcards(true)} style={sealBtnOutline(false, { padding: "10px 13px", background: "rgba(255,255,255,.55)" })}>ทบทวน {dueWords.length} คำ</button>}
@@ -880,6 +904,26 @@ export default function ParseIt() {
               <div style={cardBox({ padding: "13px 10px", borderRadius: "10px", textAlign: "center" })}><div style={{ fontSize: "23px", fontWeight: 850, color: C.indigo }}>{savedWords.length}</div><div style={{ fontSize: "10px", color: C.inkSoft }}>คำศัพท์ของฉัน</div></div>
               <div style={cardBox({ padding: "13px 10px", borderRadius: "10px", textAlign: "center" })}><div style={{ fontSize: "23px", fontWeight: 850, color: C.jade }}>{stats.totalSentences || 0}</div><div style={{ fontSize: "10px", color: C.inkSoft }}>ประโยคที่เรียน</div></div>
               <div style={cardBox({ padding: "13px 10px", borderRadius: "10px", textAlign: "center" })}><div style={{ fontSize: "23px", fontWeight: 850, color: C.gold }}>{weeklyActivity}/7</div><div style={{ fontSize: "10px", color: C.inkSoft }}>วันมีการเรียนรู้</div></div>
+            </section>
+
+            <section style={cardBox({ padding: "16px 18px", borderRadius: "12px" })}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <div>
+                  <div style={{ fontSize: "13px", fontWeight: 800 }}>จังหวะการเรียนของคุณ</div>
+                  <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "3px" }}>วันที่มีการเรียนรู้ในช่วง 7 วันที่ผ่านมา</div>
+                </div>
+                <span style={{ fontSize: "11px", color: C.jade, fontWeight: 750 }}>{weeklyActivity} วัน</span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: "7px", marginTop: "14px" }}>
+                {weekStrip.map((day) => (
+                  <div key={day.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "7px" }}>
+                    <span style={{ fontSize: "10px", color: day.today ? C.seal : C.inkSoft, fontWeight: day.today ? 800 : 500 }}>{day.label}</span>
+                    <span title={day.key} style={{ width: "25px", height: "25px", borderRadius: "50%", display: "grid", placeItems: "center", border: day.today ? `2px solid ${C.gold}` : "1px solid transparent", background: day.active ? "#DCEAD9" : "#F4EFDF", color: day.active ? C.jade : C.faint, fontSize: "11px", fontWeight: 800 }}>
+                      {day.active ? <Check size={13} /> : "·"}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </section>
             {dueWords.length > 0 ? (
               <section style={{ ...cardBox({ padding: "16px", borderRadius: "12px" }), borderLeft: `4px solid ${C.gold}` }}>

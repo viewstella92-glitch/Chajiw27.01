@@ -1272,11 +1272,17 @@ export default function ParseIt() {
                             </div>
                             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                               {c.related.map((rw, ri) => (
-                                <div key={ri} style={{ display: "flex", flexDirection: "column", alignItems: "center", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px" }}>
+                                <button
+                                  key={ri}
+                                  type="button"
+                                  onClick={() => openPreview({ hanzi: rw.hanzi, pinyin: rw.pinyin || "", thai: rw.meaning || "" })}
+                                  title={`เปิดข้อมูลคำว่า ${rw.hanzi}`}
+                                  style={{ display: "flex", flexDirection: "column", alignItems: "center", background: previewWord?.hanzi === rw.hanzi ? "#F0E7D1" : "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px", cursor: "pointer", fontFamily: "inherit" }}
+                                >
                                   <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{rw.hanzi}</span>
                                   <span style={{ fontSize: "10px", color: C.indigo }}>{rw.pinyin}</span>
                                   <span style={{ fontSize: "10px", color: C.inkSoft, textAlign: "center" }}>{rw.meaning}</span>
-                                </div>
+                                </button>
                               ))}
                             </div>
                           </div>

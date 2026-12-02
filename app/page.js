@@ -182,7 +182,7 @@ function pillStyle(active) {
     borderRadius: "4px",
     border: `1px solid ${active ? C.sealDeep : C.cardEdge}`,
     background: active ? C.seal : C.card,
-    color: active ? "#F6EFD9" : C.inkSoft,
+    color: active ? "#FFFFFF" : C.inkSoft,
     fontSize: "13px",
     fontWeight: 600,
     cursor: "pointer",
@@ -728,9 +728,9 @@ export default function ParseIt() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "radial-gradient(circle at 50% -10%, rgba(184,145,62,0.12), transparent 38%), linear-gradient(180deg, #F7F0DE 0%, #F2E9D1 100%)", fontFamily: "'Noto Sans Thai', 'Inter', sans-serif", color: C.ink }}>
+    <div style={{ minHeight: "100vh", background: "radial-gradient(circle at 85% 0%, rgba(67,138,115,0.09), transparent 32%), linear-gradient(180deg, #F8FAF8 0%, #F4F7F5 100%)", fontFamily: "'Noto Sans Thai', 'Inter', sans-serif", color: C.ink }}>
       <style>{`
-        body { background: ${C.parchment}; }
+        body { background: #F8FAF8; color: ${C.ink}; }
         .cj-textarea::placeholder { color: ${C.faint}; }
         .cj-word:hover { transform: translateY(-2px); }
         .cj-word { transition: transform 0.15s ease, box-shadow 0.15s ease; }
@@ -741,17 +741,26 @@ export default function ParseIt() {
         button, textarea { -webkit-tap-highlight-color: transparent; }
         button { touch-action: manipulation; }
         .juzi-shell { width: 100%; }
+        .juzi-shell { letter-spacing: -.01em; }
+        .juzi-header h1 { color: ${C.ink} !important; }
+        .juzi-header { padding-bottom: 22px; border-bottom: 1px solid rgba(23,107,104,.14); }
+        .juzi-shell input:focus, .juzi-shell select:focus, .cj-textarea:focus { outline: none; border-color: #176B68 !important; box-shadow: 0 0 0 4px rgba(23,107,104,.10) !important; }
+        .juzi-shell button { transition: transform .16s ease, box-shadow .16s ease, background .16s ease; }
+        .juzi-shell button:hover { transform: translateY(-1px); }
+        .juzi-shell button:focus-visible { outline: 3px solid rgba(23,107,104,.24); outline-offset: 2px; }
+        .juzi-home section { border-radius: 18px !important; box-shadow: 0 8px 28px rgba(31,65,57,.055) !important; }
+        .juzi-scenario-card { border-color: #DCE7E2; border-radius: 14px; background: #FFFFFF; }
         .juzi-home section { animation: juzi-rise .38s ease both; }
         .juzi-home section:nth-child(2) { animation-delay: .04s; }
         .juzi-home section:nth-child(3) { animation-delay: .08s; }
         @keyframes juzi-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
         .juzi-scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .juzi-scenario-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 15px; border: 1px solid #DCCFAF; border-radius: 10px; background: rgba(255,252,243,.82); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
-        .juzi-scenario-card:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(90,65,25,.08); }
+        .juzi-scenario-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; text-align: left; padding: 15px; border: 1px solid #DCE7E2; border-radius: 10px; background: rgba(255,252,243,.82); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+        .juzi-scenario-card:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(31,65,57,.08); }
         @media (max-width: 420px) { .juzi-scenario-grid { grid-template-columns: 1fr; } }
-        .juzi-header { padding-bottom: 18px; border-bottom: 1px solid rgba(158,43,37,0.12); }
+        .juzi-header { padding-bottom: 18px; border-bottom: 1px solid rgba(23,107,104,0.16); }
         .cj-textarea { transition: border-color .18s ease, box-shadow .18s ease; }
-        .cj-textarea:focus { border-color: #C91F35 !important; box-shadow: 0 0 0 3px rgba(201,31,53,.10); }
+        .cj-textarea:focus { border-color: ${C.seal} !important; box-shadow: 0 0 0 3px rgba(23,107,104,.12); }
         @media (max-width: 640px) {
           .juzi-shell { padding-top: 14px !important; padding-bottom: 36px !important; }
           .juzi-header { align-items: flex-start !important; gap: 10px !important; }
@@ -767,7 +776,7 @@ export default function ParseIt() {
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      <div className="juzi-shell" style={{ maxWidth: "980px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
+      <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
         {/* Header */}
         <div className="juzi-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
@@ -776,7 +785,7 @@ export default function ParseIt() {
               alt="Juzi Chinese learning"
               width="58"
               height="58"
-              style={{ width: "58px", height: "58px", borderRadius: "15px", flexShrink: 0, boxShadow: "0 4px 12px rgba(120,20,30,0.18)" }}
+              style={{ width: "58px", height: "58px", borderRadius: "15px", flexShrink: 0, boxShadow: "0 5px 16px rgba(23,107,104,0.16)" }}
             />
             <div>
               <h1 style={{ fontFamily: "'Inter', 'Noto Sans Thai', sans-serif", fontSize: "27px", fontWeight: 800, letterSpacing: "-1px", margin: 0, color: C.seal }}>
@@ -815,9 +824,9 @@ export default function ParseIt() {
                     <div style={{ position: "relative", flex: "1 1 220px" }}>
                       <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: C.faint }} />
                       <input value={wordSearch} onChange={(e) => setWordSearch(e.target.value)} placeholder="ค้นหาคำศัพท์ / pinyin / ความหมาย"
-                        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px 8px 30px", border: "1px solid #D8C99F", borderRadius: 4, background: "#FBF6E8", color: C.ink }} />
+                        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px 8px 30px", border: "1px solid #D5E2DE", borderRadius: 4, background: "#F4F8F6", color: C.ink }} />
                     </div>
-                    <select value={hskFilter} onChange={(e) => setHskFilter(e.target.value)} style={{ border: "1px solid #D8C99F", borderRadius: 4, background: "#FBF6E8", color: C.ink, padding: "8px 10px" }}>
+                    <select value={hskFilter} onChange={(e) => setHskFilter(e.target.value)} style={{ border: "1px solid #D5E2DE", borderRadius: 4, background: "#F4F8F6", color: C.ink, padding: "8px 10px" }}>
                       <option value="all">ทุกระดับ HSK</option>
                       {[1,2,3,4,5,6].map((n) => <option key={n} value={String(n)}>HSK {n}</option>)}
                       <option value="unknown">ยังไม่ระบุ HSK</option>
@@ -853,7 +862,7 @@ export default function ParseIt() {
                         </div>
 
                         {open && (
-                          <div onClick={(e) => e.stopPropagation()} style={{ margin: "0 0 12px", padding: "14px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px" }}>
+                          <div onClick={(e) => e.stopPropagation()} style={{ margin: "0 0 12px", padding: "14px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px" }}>
                             <div style={{ display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
                               <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "30px", fontWeight: 700 }}>{w.hanzi}</span>
                               <span style={{ color: C.indigo, fontSize: "14px" }}>{w.pinyin}</span>
@@ -920,8 +929,8 @@ export default function ParseIt() {
 
         {activeTab === "home" && (
           <div className="juzi-home" style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-            <section style={{ ...cardBox({ padding: "22px", borderRadius: "14px" }), background: "linear-gradient(135deg, #FFF9E9 0%, #F4E7C8 100%)", position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", right: "-18px", top: "-28px", width: "150px", height: "150px", borderRadius: "50%", background: "rgba(184,145,62,.10)" }} />
+            <section style={{ ...cardBox({ padding: "22px", borderRadius: "14px" }), background: "linear-gradient(135deg, #F0F7F5 0%, #E4F0EB 100%)", position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", right: "-18px", top: "-28px", width: "150px", height: "150px", borderRadius: "50%", background: "rgba(67,138,115,.10)" }} />
               <div style={{ position: "relative" }}>
                 <div style={{ fontSize: "12px", color: C.gold, fontWeight: 800, letterSpacing: ".08em" }}>{greeting} · JUZI DAILY</div>
                 <h2 style={{ margin: "8px 0 5px", fontSize: "clamp(21px, 4vw, 28px)", lineHeight: 1.35, color: C.ink }}>วันนี้มาเรียนภาษาจีนกันสักนิดนะ</h2>
@@ -940,7 +949,7 @@ export default function ParseIt() {
             <section style={cardBox({ padding: "18px", borderRadius: "12px" })}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap", marginBottom: "14px" }}>
                 <div><div style={{ fontSize: "15px", fontWeight: 800 }}>เป้าหมายเล็ก ๆ ของวันนี้</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "3px" }}>ทำเท่าที่ไหว ไม่จำเป็นต้องครบทุกข้อ</div></div>
-                <div style={{ borderRadius: "30px", padding: "6px 10px", background: "#F7F0DE", color: C.seal, fontSize: "11px", fontWeight: 800 }}>{completedTasks}/3 สำเร็จ</div>
+                <div style={{ borderRadius: "30px", padding: "6px 10px", background: "#EAF2EF", color: C.seal, fontSize: "11px", fontWeight: 800 }}>{completedTasks}/3 สำเร็จ</div>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: "13px" }}>
                 {dailyTasks.map((task) => {
@@ -948,17 +957,17 @@ export default function ParseIt() {
                   const complete = task.done >= task.goal;
                   return <button key={task.label} onClick={task.action} style={{ display: "block", width: "100%", textAlign: "left", padding: "0", border: 0, background: "transparent", cursor: "pointer", color: C.ink }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
-                      <span style={{ width: "25px", height: "25px", borderRadius: "50%", display: "grid", placeItems: "center", background: complete ? "#DCEAD9" : "#F7F0DE", color: complete ? C.jade : C.gold, flexShrink: 0 }}>{complete ? <Check size={14} /> : <span style={{ fontSize: "11px", fontWeight: 800 }}>{task.done}/{task.goal}</span>}</span>
+                      <span style={{ width: "25px", height: "25px", borderRadius: "50%", display: "grid", placeItems: "center", background: complete ? "#DCEFE8" : "#EAF2EF", color: complete ? C.jade : C.gold, flexShrink: 0 }}>{complete ? <Check size={14} /> : <span style={{ fontSize: "11px", fontWeight: 800 }}>{task.done}/{task.goal}</span>}</span>
                       <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: "13px", fontWeight: 750 }}>{task.label}</span><span style={{ display: "block", fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>{complete ? "ทำสำเร็จแล้ว เยี่ยมมาก!" : task.detail}</span></span>
                       <ArrowRight size={15} color={C.faint} />
                     </div>
-                    <div style={{ height: "5px", background: "#EEE6D3", borderRadius: "9px", overflow: "hidden", margin: "8px 0 0 34px" }}><div style={{ height: "100%", width: progress + "%", background: complete ? C.jade : C.gold, borderRadius: "9px", transition: "width .35s ease" }} /></div>
+                    <div style={{ height: "5px", background: "#E4EEEA", borderRadius: "9px", overflow: "hidden", margin: "8px 0 0 34px" }}><div style={{ height: "100%", width: progress + "%", background: complete ? C.jade : C.gold, borderRadius: "9px", transition: "width .35s ease" }} /></div>
                   </button>;
                 })}
               </div>
             </section>
 
-            <section style={{ ...cardBox({ padding: "20px", borderRadius: "12px" }), background: "linear-gradient(145deg, #FFFCF4, #F7F0DE)" }}>
+            <section style={{ ...cardBox({ padding: "20px", borderRadius: "12px" }), background: "linear-gradient(145deg, #FFFFFF, #F3F8F5)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
                 <div style={{ fontSize: "12px", color: C.gold, fontWeight: 800, letterSpacing: ".06em" }}>ประโยคประจำวัน · 每日一句</div>
                 <button onClick={() => speakChinese(dailySentence.hanzi)} aria-label="ฟังประโยคประจำวัน" style={sealBtnOutline(false, { padding: "7px 10px", borderRadius: "20px" })}><Volume2 size={15} /> ฟังเสียง</button>
@@ -1008,7 +1017,7 @@ export default function ParseIt() {
                 <div style={{ fontSize: "13px", color: C.indigo, marginTop: "3px" }}>{dailyDiscovery.pinyin}</div>
                 <div style={{ fontSize: "13px", marginTop: "3px" }}>{dailyDiscovery.thai}</div>
               </div>
-              <div style={{ background: "#F7F0DE", padding: "10px 12px", borderRadius: "8px", marginTop: "10px" }}>
+              <div style={{ background: "#EAF2EF", padding: "10px 12px", borderRadius: "8px", marginTop: "10px" }}>
                 <div style={{ fontSize: "11px", color: C.inkSoft }}>ลองดูในประโยค</div>
                 <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", marginTop: "3px" }}>{dailyDiscovery.example}</div>
                 <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>{dailyDiscovery.exampleThai}</div>
@@ -1038,7 +1047,7 @@ export default function ParseIt() {
                 {weekStrip.map((day) => (
                   <div key={day.key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "7px" }}>
                     <span style={{ fontSize: "10px", color: day.today ? C.seal : C.inkSoft, fontWeight: day.today ? 800 : 500 }}>{day.label}</span>
-                    <span title={day.key} style={{ width: "25px", height: "25px", borderRadius: "50%", display: "grid", placeItems: "center", border: day.today ? `2px solid ${C.gold}` : "1px solid transparent", background: day.active ? "#DCEAD9" : "#F4EFDF", color: day.active ? C.jade : C.faint, fontSize: "11px", fontWeight: 800 }}>
+                    <span title={day.key} style={{ width: "25px", height: "25px", borderRadius: "50%", display: "grid", placeItems: "center", border: day.today ? `2px solid ${C.gold}` : "1px solid transparent", background: day.active ? "#DCEFE8" : "#F4EFDF", color: day.active ? C.jade : C.faint, fontSize: "11px", fontWeight: 800 }}>
                       {day.active ? <Check size={13} /> : "·"}
                     </span>
                   </div>
@@ -1047,7 +1056,7 @@ export default function ParseIt() {
             </section>
             <section style={cardBox({ padding: "18px", borderRadius: "12px" })}>
               <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
-                <span style={{ width: "34px", height: "34px", display: "grid", placeItems: "center", borderRadius: "10px", background: "#F7F0DE", color: C.gold }}><Sprout size={18} /></span>
+                <span style={{ width: "34px", height: "34px", display: "grid", placeItems: "center", borderRadius: "10px", background: "#EAF2EF", color: C.gold }}><Sprout size={18} /></span>
                 <div>
                   <div style={{ fontSize: "14px", fontWeight: 800 }}>เส้นทางการเรียนรู้ของคุณ</div>
                   <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>{stats.totalSentences || 0} ประโยคที่เรียน · {savedWords.length} คำศัพท์ที่สะสม</div>
@@ -1057,7 +1066,7 @@ export default function ParseIt() {
                 <span style={{ fontWeight: 750, color: C.jade }}>{previousMilestone ? "ผ่านหมุดหมาย " + previousMilestone.label : "เริ่มต้นเส้นทาง"}</span>
                 <span style={{ color: C.inkSoft }}>เป้าหมายถัดไป: {nextMilestone.label}</span>
               </div>
-              <div style={{ height: "8px", background: "#EEE6D3", borderRadius: "10px", overflow: "hidden", marginTop: "8px" }}>
+              <div style={{ height: "8px", background: "#E4EEEA", borderRadius: "10px", overflow: "hidden", marginTop: "8px" }}>
                 <div style={{ width: milestoneProgress + "%", height: "100%", background: "linear-gradient(90deg, #8EAD83, #C4A45A)", borderRadius: "10px", transition: "width .4s ease" }} />
               </div>
               <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px", lineHeight: 1.6 }}>{savedWords.length >= 100 ? "คุณสะสมคำศัพท์ครบ 100 คำแล้ว เยี่ยมมาก!" : nextMilestone.detail + " · อีก " + Math.max(0, nextMilestone.target - savedWords.length) + " คำ"}</div>
@@ -1065,7 +1074,7 @@ export default function ParseIt() {
             {dueWords.length > 0 ? (
               <section style={{ ...cardBox({ padding: "16px", borderRadius: "12px" }), borderLeft: `4px solid ${C.gold}` }}>
                 <div style={{ fontSize: "13px", fontWeight: 800 }}>มีคำศัพท์รอทบทวน {dueWords.length} คำ</div>
-                <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", margin: "10px 0" }}>{dueWords.slice(0, 8).map((w) => <span key={wordKey(w)} style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "17px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "7px", padding: "4px 8px" }}>{w.hanzi}</span>)}</div>
+                <div style={{ display: "flex", gap: "7px", flexWrap: "wrap", margin: "10px 0" }}>{dueWords.slice(0, 8).map((w) => <span key={wordKey(w)} style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "17px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "7px", padding: "4px 8px" }}>{w.hanzi}</span>)}</div>
                 <button onClick={() => startFlashcards(true)} style={sealBtnFilled()}>เริ่มทบทวน <ArrowRight size={14} /></button>
               </section>
             ) : (
@@ -1096,7 +1105,7 @@ export default function ParseIt() {
                 spellCheck={false}
                 style={{ width: "100%", boxSizing: "border-box", border: `1px solid ${C.cardEdge}`, borderRadius: "12px", outline: "none", resize: "vertical", minHeight: "104px", padding: "14px 16px", fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(19px, 3vw, 23px)", lineHeight: 1.7, background: "#FFFCF5", color: C.ink, WebkitAppearance: "none" }}
               />
-              <div style={{ marginTop: "10px", padding: "12px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
+              <div style={{ marginTop: "10px", padding: "12px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
                 <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>พิมพ์ภาษาจีนด้วย Pinyin</div>
                 <input
                   type="text"
@@ -1140,7 +1149,7 @@ export default function ParseIt() {
                 <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>
                     ลองตัวอย่าง: {EXAMPLE_SENTENCE}
                 </button>
-                <button onClick={() => segment(input)} disabled={loading || !input.trim()} style={{ display: "flex", alignItems: "center", gap: "8px", background: !input.trim() ? C.faint : C.indigo, color: "#F6EFD9", border: "none", borderRadius: "4px", padding: "10px 18px", fontSize: "14.5px", fontWeight: 600, cursor: !input.trim() || loading ? "default" : "pointer" }}>
+                <button onClick={() => segment(input)} disabled={loading || !input.trim()} style={{ display: "flex", alignItems: "center", gap: "8px", background: !input.trim() ? C.faint : C.indigo, color: "#FFFFFF", border: "none", borderRadius: "4px", padding: "10px 18px", fontSize: "14.5px", fontWeight: 600, cursor: !input.trim() || loading ? "default" : "pointer" }}>
                   {loading ? (<><Loader2 size={16} style={{ animation: "spin 0.9s linear infinite" }} />กำลังแยกคำ</>) : (<>แยกคำ <ArrowRight size={16} /></>)}
                 </button>
               </div>
@@ -1193,9 +1202,9 @@ export default function ParseIt() {
                         <Star size={14} fill={saved ? C.seal : "none"} color={saved ? C.seal : isActive ? C.faint : C.cardEdge} />
                       </button>
                       <button onClick={() => openPreview(w)} style={{ background: "none", border: "none", cursor: "pointer", width: "100%", padding: "13px 16px 12px", textAlign: "center" }}>
-                        <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "26px", fontWeight: 700, color: isActive ? "#F6EFD9" : C.ink }}>{w.hanzi}</div>
+                        <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "26px", fontWeight: 700, color: isActive ? "#FFFFFF" : C.ink }}>{w.hanzi}</div>
                         <div style={{ display: "flex", justifyContent: "center", margin: "4px 0 2px" }}><ToneMark tone={w.tone} /></div>
-                        <div style={{ fontSize: "15px", fontWeight: 500, color: isActive ? "#F6EFD9" : TONE_COLORS[w.tone] || TONE_COLORS[5] }}>{w.pinyin}</div>
+                        <div style={{ fontSize: "15px", fontWeight: 500, color: isActive ? "#FFFFFF" : TONE_COLORS[w.tone] || TONE_COLORS[5] }}>{w.pinyin}</div>
                         <div style={{ fontSize: "13.5px", marginTop: "4px", color: isActive ? "#D9CBA0" : C.inkSoft }}>{w.thai}</div>
                         {w.pos && <div style={{ fontSize: "10.5px", marginTop: "5px", color: isActive ? C.faint : C.muted }}>{w.pos}</div>}
                         {w.role && <div style={{ fontSize: "10px", marginTop: "3px", fontWeight: 600, color: roleColor }}>{w.role}</div>}
@@ -1244,7 +1253,7 @@ export default function ParseIt() {
                     {activeBreakdown.chars.map((c, ci) => (
                       <div key={ci}>
                         <div style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
-                          <div style={{ flexShrink: 0, width: "56px", textAlign: "center", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "8px 4px" }}>
+                          <div style={{ flexShrink: 0, width: "56px", textAlign: "center", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "8px 4px" }}>
                             <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "24px" }}>{c.hanzi}</div>
                             <div style={{ fontSize: "11.5px", color: C.indigo, marginTop: "2px" }}>{c.pinyin}</div>
                           </div>
@@ -1253,7 +1262,7 @@ export default function ParseIt() {
                             {Array.isArray(c.components) && c.components.length > 0 ? (
                               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                                 {c.components.map((p, pi) => (
-                                  <div key={pi} style={{ display: "flex", alignItems: "baseline", gap: "5px", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "4px 9px", fontSize: "12.5px" }}>
+                                  <div key={pi} style={{ display: "flex", alignItems: "baseline", gap: "5px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "4px 9px", fontSize: "12.5px" }}>
                                     <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{p.hanzi}</span>
                                     <span style={{ color: C.gold }}>{p.pinyin}</span>
                                     <span style={{ color: C.inkSoft }}>· {p.meaning}</span>
@@ -1277,7 +1286,7 @@ export default function ParseIt() {
                                   type="button"
                                   onClick={() => openPreview({ hanzi: rw.hanzi, pinyin: rw.pinyin || "", thai: rw.meaning || "" })}
                                   title={`เปิดข้อมูลคำว่า ${rw.hanzi}`}
-                                  style={{ display: "flex", flexDirection: "column", alignItems: "center", background: previewWord?.hanzi === rw.hanzi ? "#F0E7D1" : "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px", cursor: "pointer", fontFamily: "inherit" }}
+                                  style={{ display: "flex", flexDirection: "column", alignItems: "center", background: previewWord?.hanzi === rw.hanzi ? "#F0E7D1" : "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px", cursor: "pointer", fontFamily: "inherit" }}
                                 >
                                   <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{rw.hanzi}</span>
                                   <span style={{ fontSize: "10px", color: C.indigo }}>{rw.pinyin}</span>
@@ -1343,7 +1352,7 @@ export default function ParseIt() {
               ) : (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                   {dueWords.slice(0, 20).map((w, i) => (
-                    <div key={i} style={{ background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "5px 10px", fontSize: "12.5px", fontFamily: "'Noto Serif SC', serif" }}>{w.hanzi}</div>
+                    <div key={i} style={{ background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "5px 10px", fontSize: "12.5px", fontFamily: "'Noto Serif SC', serif" }}>{w.hanzi}</div>
                   ))}
                 </div>
               )}
@@ -1430,7 +1439,7 @@ export default function ParseIt() {
                     const isCorrect = i === quizQuestions[quizIdx].correctIndex;
                     const isPicked = i === quizSelected;
                     let bg = C.card, border = C.cardEdge, color = C.ink;
-                    if (sel && isCorrect) { bg = "#DCEAD9"; border = C.jade; }
+                    if (sel && isCorrect) { bg = "#DCEFE8"; border = C.jade; }
                     else if (sel && isPicked && !isCorrect) { bg = "#F3DAD6"; border = C.seal; }
                     return (
                       <button key={i} className="cj-opt" onClick={() => answerQuiz(i)} disabled={sel} style={{
@@ -1450,7 +1459,7 @@ export default function ParseIt() {
                 </div>
                 {quizSelected !== null && (
                   <>
-                  <div style={{ background: "#F7F0DE", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left" }}>
+                  <div style={{ background: "#EAF2EF", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left" }}>
                     <div style={{ fontSize: "12px", fontWeight: 800, color: quizSelected === quizQuestions[quizIdx].correctIndex ? C.jade : C.seal }}>
                       {quizSelected === quizQuestions[quizIdx].correctIndex ? "ถูกต้องเลย! จำคำนี้ได้แล้ว" : "คำตอบที่ถูกต้องคือ"}
                     </div>
@@ -1484,7 +1493,7 @@ export default function ParseIt() {
             </div>
             <div onClick={flipFlash} role="button" tabIndex={0}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipFlash(); } }}
-              style={{ minHeight: "300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "24px", cursor: "pointer", userSelect: "none" }}>
+              style={{ minHeight: "300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "24px", cursor: "pointer", userSelect: "none" }}>
               <div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "12px" }}>แตะการ์ดเพื่อ{flashFlipped ? "ซ่อนคำตอบ" : "ดูคำตอบ"}</div>
               <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "64px", fontWeight: 700 }}>{flashWord.hanzi}</div>
               <button
@@ -1536,7 +1545,7 @@ function BreakdownView({ chars }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "12px" }}>
       {chars.map((ch, i) => (
-        <div key={`${ch.hanzi || "char"}-${i}`} style={{ background: "#FBF6E8", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "12px" }}>
+        <div key={`${ch.hanzi || "char"}-${i}`} style={{ background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "12px" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: "9px", flexWrap: "wrap" }}>
             <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "28px", fontWeight: 700 }}>{ch.hanzi}</span>
             <span style={{ color: C.indigo, fontSize: "13px" }}>{ch.pinyin || "-"}</span>
@@ -1580,8 +1589,8 @@ function cardBox(extra = {}) {
   return { background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", boxShadow: `0 1px 0 ${C.cardEdge}`, padding: "16px", ...extra };
 }
 function sealBtnFilled(extra = {}) {
-  return { display: "flex", alignItems: "center", gap: "7px", background: C.seal, color: "#F6EFD9", border: "none", borderRadius: "4px", padding: "9px 14px", fontSize: "13px", fontWeight: 600, cursor: "pointer", ...extra };
+  return { display: "flex", alignItems: "center", gap: "7px", background: C.seal, color: "#FFFFFF", border: "none", borderRadius: "4px", padding: "9px 14px", fontSize: "13px", fontWeight: 600, cursor: "pointer", ...extra };
 }
 function sealBtnOutline(active, extra = {}) {
-  return { display: "flex", alignItems: "center", gap: "7px", background: active ? C.ink : C.card, color: active ? "#F6EFD9" : C.ink, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "9px 14px", fontSize: "13.5px", fontWeight: 600, cursor: "pointer", ...extra };
+  return { display: "flex", alignItems: "center", gap: "7px", background: active ? C.ink : C.card, color: active ? "#FFFFFF" : C.ink, border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "9px 14px", fontSize: "13.5px", fontWeight: 600, cursor: "pointer", ...extra };
 }

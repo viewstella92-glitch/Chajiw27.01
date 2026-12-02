@@ -1,43 +1,52 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
+
+const WORD_CACHE_VERSION = "word-v1";
+
+function getCacheClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
 
 export async function POST(req) {
   try {
-    const { hanzi, pinyin } = await req.json();
-    if (!hanzi) {
-      return NextResponse.json({ error: "missing hanzi" }, { status: 400 });
+    const body = await req.json();
+    const hanzi = typeof body?.hanzi === "string" ? body.hanzi.normalize("NFKC").trim() : "";
+    const pinyin = typeof body?.pinyin === "string" ? body.pinyin.trim() : "";
+    if (!hanzi) return NextResponse.json({ error: "missing hanzi" }, { status: 400 });
+    if (hanzi.length > 32) return NextResponse.json({ error: "word too long" }, { status: 413 });
+
+    const cache = getCacheClient();
+    if (cache) {
+      try {
+        const { data, error } = await cache.from("juzi_word_cache").select("breakdown")
+          .eq("hanzi", hanzi).eq("analysis_version", WORD_CACHE_VERSION).maybeSingle();
+        if (!error && data?.breakdown) return NextResponse.json(data.breakdown, { headers: { "X-Juzi-Word-Cache": "HIT" } });
+      } catch (err) { console.warn("Juzi word cache read failed:", err?.message || err); }
     }
-    const prompt = `สำหรับคำจีนนี้: "${hanzi}" (pinyin รวม: ${pinyin || ""})
 
-ทำ 2 อย่างพร้อมกัน สำหรับตัวอักษรจีนแต่ละตัวในคำนี้ (ทีละตัว):
-
-1) แยกส่วนประกอบของตัวอักษรตัวนั้น:
-   - ตัวอักษรนั้น พินอิน และความหมายของอักษรเดี่ยวนั้น
-   - ส่วนประกอบ (偏旁部首 / ราก) ที่ประกอบกันเป็นอักษรตัวนี้ แต่ละส่วนบอกตัวอักษรของส่วนนั้น พินอินถ้ามีเสียงอ่านเดี่ยว (ถ้าไม่มีให้ใส่ "-") และความหมายของส่วนนั้นๆ
-   - ถ้าอักษรตัวนั้นเป็นอักษรพื้นฐานที่แยกต่อไม่ได้แล้ว ให้ส่ง components เป็น array ว่าง []
-
-2) หาคำจีนอื่นๆ ที่ใช้ตัวอักษรตัวนั้นเป็นส่วนประกอบ (ไม่ใช่คำเดียวกับ "${hanzi}" เอง) มา 4-6 คำต่อตัวอักษร เป็นคำที่ใช้บ่อยในชีวิตประจำวัน
-
-ตอบกลับเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON:
-
-{
-  "chars": [
-    {
-      "hanzi": "ตัวอักษรจีนตัวนี้",
-      "pinyin": "พินอินของอักษรตัวนี้",
-      "meaning": "ความหมายของอักษรเดี่ยวนี้ เป็นภาษาไทย",
-      "components": [
-        { "hanzi": "ส่วนประกอบ", "pinyin": "พินอิน หรือ -", "meaning": "ความหมายของส่วนนี้ เป็นภาษาไทย" }
-      ],
-      "related": [
-        { "hanzi": "คำจีนที่มีตัวอักษรนี้อยู่", "pinyin": "พินอินของคำนั้น", "meaning": "ความหมายสั้นๆ เป็นภาษาไทย" }
-      ]
-    }
-  ]
-}`;
-
+    const prompt = [
+      `สำหรับคำจีนนี้: "${hanzi}" (pinyin รวม: ${pinyin || "ไม่ทราบ"})`,
+      "",
+      "ทำ 2 อย่างพร้อมกัน สำหรับตัวอักษรจีนแต่ละตัวในคำนี้ (ทีละตัว):",
+      "1) แยกส่วนประกอบของตัวอักษร พร้อมพินอินและความหมายไทย ถ้าแยกต่อไม่ได้ให้ components เป็น []",
+      `2) หาคำจีนอื่นที่มีตัวอักษรนี้เป็นส่วนประกอบ 4-6 คำ (ไม่รวม "${hanzi}") พร้อมพินอินและความหมายไทย`,
+      "ตอบ JSON เท่านั้น รูปแบบ:",
+      JSON.stringify({ chars: [{ hanzi: "字", pinyin: "zì", meaning: "ตัวอักษร", components: [{ hanzi: "子", pinyin: "zǐ", meaning: "ลูก" }], related: [{ hanzi: "名字", pinyin: "míngzi", meaning: "ชื่อ" }] }] })
+    ].join("\n");
     const parsed = await callTextLLM(prompt);
-    return NextResponse.json(parsed);
+    if (!parsed || !Array.isArray(parsed.chars)) throw new Error("รูปแบบข้อมูลคำศัพท์ไม่ถูกต้อง");
+
+    if (cache) {
+      try {
+        const { error } = await cache.from("juzi_word_cache").insert({ hanzi, pinyin, breakdown: parsed, analysis_version: WORD_CACHE_VERSION });
+        if (error && error.code !== "23505") console.warn("Juzi word cache write failed:", error.message);
+      } catch (err) { console.warn("Juzi word cache write failed:", err?.message || err); }
+    }
+    return NextResponse.json(parsed, { headers: { "X-Juzi-Word-Cache": "MISS" } });
   } catch (e) {
     return NextResponse.json({ error: String(e.message || e) }, { status: 500 });
   }

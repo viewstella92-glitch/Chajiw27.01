@@ -1072,133 +1072,117 @@ export default function ParseIt() {
         @media (prefers-reduced-motion: reduce) { .juzi-task-row,.juzi-vocab-chip,.juzi-today-progress i b { transition:none !important; } }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* JUZI DESIGN SYSTEM — final art direction */
-        :root { color-scheme: light; }
-        body { background:#FFF8F4 !important; color:#49383D !important; }
-        .juzi-shell { max-width:790px !important; padding:22px 24px 120px !important; color:#49383D !important; }
-        .juzi-header { display:flex !important; align-items:center !important; padding:4px 2px 18px !important; margin-bottom:12px !important; border:0 !important; }
-        .juzi-header img { width:48px !important; height:48px !important; border-radius:16px !important; box-shadow:0 5px 14px rgba(222,119,139,.16) !important; }
-        .juzi-header h1 { color:#49383D !important; font-family:Georgia,'Noto Serif Thai',serif !important; font-size:26px !important; font-style:normal !important; letter-spacing:-.04em !important; }
-        .juzi-header h1 span { color:#A58B8D !important; font:500 11px 'Noto Sans Thai',sans-serif !important; }
-        .juzi-header p { color:#A58B8D !important; font-size:11px !important; }
-        .juzi-header > div:last-child > div { padding:6px 10px; border:1px solid #F2E4E0; border-radius:999px; background:#FFFCFA; }
+        /* JUZI DESIGN SYSTEM — reference-matched art direction */
+        :root { color-scheme: light; --juzi-ink:#38262D; --juzi-muted:#8C777B; --juzi-paper:#FFF8F2; --juzi-card:#FFFEFC; --juzi-line:#F2E4DE; --juzi-pink:#F75876; --juzi-pink-deep:#E74769; --juzi-peach:#FFE9DC; --juzi-lilac:#EEE9F6; --juzi-green:#8EB65D; --juzi-blue:#5797D8; }
+        html,body { background:var(--juzi-paper) !important; color:var(--juzi-ink) !important; }
+        body { font-family:'Noto Sans Thai','Inter',sans-serif !important; }
+        .juzi-shell { width:100% !important; max-width:790px !important; padding:16px 20px 124px !important; color:var(--juzi-ink) !important; font-family:'Noto Sans Thai','Inter',sans-serif !important; letter-spacing:0 !important; }
+        .juzi-header { display:flex !important; align-items:center !important; padding:2px 4px 13px !important; margin:0 0 9px !important; border:0 !important; }
+        .juzi-brand-lockup { display:flex; flex-direction:column; align-items:flex-start; gap:0; }
+        .juzi-wordmark { position:relative; margin:0 !important; color:#3D2930 !important; font:700 37px/1 'Mali','Noto Sans Thai',sans-serif !important; letter-spacing:-2.6px !important; }
+        .juzi-wordmark span { position:absolute; top:-8px; right:-17px; color:#F2B35F; font:700 15px/1 'Mali',sans-serif; transform:rotate(14deg); }
+        .juzi-brand-tagline { margin:4px 0 0 !important; color:#A28B8D !important; font:500 10px/1.4 'Noto Sans Thai',sans-serif !important; }
+        .juzi-header > div:last-child > div { padding:5px 9px !important; border:1px solid var(--juzi-line) !important; border-radius:999px !important; background:#FFFEFC !important; }
         .juzi-header > div:last-child > button { display:none !important; }
-        .juzi-home-v2 { gap:17px !important; margin:4px 0 26px !important; }
-        .juzi-home-v2 section { border:1px solid #F2E2DF !important; border-radius:25px !important; box-shadow:0 8px 26px rgba(115,76,78,.055) !important; }
-        .juzi-welcome-card { min-height:236px !important; padding:26px 25px !important; background:linear-gradient(116deg,#FFF0E8 0%,#FDE5E8 58%,#F3E9F5 100%) !important; }
-        .juzi-welcome-card::before { content:""; position:absolute; width:230px; height:230px; right:-34px; top:-84px; border-radius:50%; background:rgba(255,255,255,.35); }
-        .juzi-welcome-copy { max-width:61% !important; }
-        .juzi-eyebrow { color:#D96E83 !important; font-size:11px !important; font-weight:800 !important; letter-spacing:.02em !important; }
-        .juzi-welcome-card h2 { max-width:340px; margin:12px 0 9px !important; color:#49383D !important; font-size:clamp(25px,5.4vw,34px) !important; font-weight:750 !important; line-height:1.42 !important; letter-spacing:-.04em !important; }
-        .juzi-welcome-card p { max-width:275px; color:#92777C !important; font-size:12.5px !important; line-height:1.8 !important; }
-        .juzi-panda-illustration { z-index:1; right:8px !important; bottom:3px !important; width:43% !important; height:215px !important; display:block !important; font-size:initial !important; filter:none !important; }
-        .juzi-panda-art { display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 8px 10px rgba(131,82,83,.10)); animation:juzi-panda-float 5.5s ease-in-out infinite; }
-        .juzi-panda-spark { position:absolute; display:block; color:#E89AA4; font-size:22px; }
-        .juzi-spark-a { right:10px; top:15px; color:#E9B86C; }
-        .juzi-spark-b { left:5px; bottom:37px; color:#E88D9E; font-size:25px; }
-        @keyframes juzi-panda-float { 0%,100%{transform:translateY(0) rotate(0)} 50%{transform:translateY(-5px) rotate(1deg)} }
+        .juzi-home-v2 { display:flex !important; flex-direction:column !important; gap:15px !important; margin:3px 0 28px !important; }
+        .juzi-home-v2 section { border:1px solid var(--juzi-line) !important; border-radius:25px !important; box-shadow:0 7px 22px rgba(111,72,75,.065) !important; }
+        .juzi-welcome-card { position:relative !important; isolation:isolate; min-height:330px !important; overflow:hidden !important; padding:0 !important; background:linear-gradient(145deg,#FFF0E6 0%,#FCE6E7 57%,#EDEAF7 100%) !important; }
+        .juzi-welcome-card::before { content:""; position:absolute; z-index:-1; width:300px; height:300px; right:-112px; top:-158px; border-radius:50%; background:rgba(255,255,255,.48); }
+        .juzi-welcome-card::after { content:""; position:absolute; z-index:0; left:0; right:0; bottom:0; height:88px; background:linear-gradient(180deg,rgba(255,248,242,0),rgba(255,248,242,.78)); pointer-events:none; }
+        .juzi-welcome-copy { position:static !important; max-width:none !important; }
+        .juzi-eyebrow { position:absolute !important; z-index:3 !important; top:31px !important; right:6% !important; width:42% !important; max-width:178px !important; min-height:100px; display:flex; align-items:center; justify-content:center; padding:15px 17px !important; border:1px solid rgba(255,255,255,.9); border-radius:42% 48% 44% 50% / 42% 45% 52% 50%; background:rgba(255,253,249,.91) !important; box-shadow:0 7px 20px rgba(139,96,93,.09); color:#38262D !important; font:700 15px/1.55 'Mali','Noto Sans Thai',sans-serif !important; letter-spacing:0 !important; text-align:center; }
+        .juzi-panda-illustration { position:absolute !important; z-index:2 !important; left:-2% !important; right:auto !important; bottom:42px !important; width:63% !important; height:67% !important; display:block !important; }
+        .juzi-panda-art { display:block !important; width:100% !important; height:100% !important; object-fit:contain !important; object-position:center bottom !important; filter:drop-shadow(0 8px 11px rgba(105,65,59,.13)) !important; animation:juzi-panda-float 5.8s ease-in-out infinite; }
+        @keyframes juzi-panda-float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+        .juzi-welcome-headline { position:absolute !important; z-index:4 !important; left:0 !important; right:0 !important; bottom:12px !important; width:100% !important; margin:0 !important; color:#38262D !important; font:700 clamp(25px,6.5vw,33px)/1.25 'Mali','Noto Sans Thai',sans-serif !important; letter-spacing:-.7px !important; text-align:center !important; text-shadow:0 1px rgba(255,255,255,.75); }
+        .juzi-welcome-headline::after { content:""; display:block; width:86px; height:5px; margin:5px auto 0; border-radius:99px; background:#F36D80; transform:rotate(-2deg); }
         .juzi-flower { display:none !important; }
-        .juzi-home-compose { padding:20px !important; background:#FFFEFC !important; }
-        .juzi-compose-title { gap:12px !important; margin-bottom:15px !important; }
-        .juzi-compose-title>span { width:42px !important; height:42px !important; border-radius:15px !important; background:#FFF0F1 !important; color:#D96E83 !important; font-size:22px !important; }
-        .juzi-compose-title strong,.juzi-section-heading strong { color:#49383D !important; font-size:15px !important; font-weight:750 !important; }
-        .juzi-compose-title small,.juzi-section-heading span { color:#A58D90 !important; font-size:11px !important; }
-        .juzi-home-textarea { min-height:94px !important; border:1.5px solid #F0DEDA !important; border-radius:17px !important; padding:16px !important; background:#FFFAF8 !important; font-size:23px !important; line-height:1.65 !important; box-shadow:inset 0 2px 5px rgba(121,80,80,.025) !important; }
-        .juzi-home-textarea:focus { border-color:#E99BA8 !important; box-shadow:0 0 0 4px rgba(233,155,168,.13) !important; outline:0 !important; }
-        .juzi-compose-bottom { margin-top:13px !important; color:#A58D90 !important; font-size:11px !important; }
-        .juzi-compose-bottom span button { color:#D96E83 !important; }
-        .juzi-submit,.juzi-review-cta { min-height:48px !important; border-radius:15px !important; padding:0 22px !important; background:linear-gradient(135deg,#E96F89,#F19A9D) !important; box-shadow:0 7px 17px rgba(220,106,132,.19) !important; font-size:13px !important; letter-spacing:.005em; }
-        .juzi-submit:hover,.juzi-review-cta:hover { box-shadow:0 10px 22px rgba(220,106,132,.25) !important; }
-        .juzi-pinyin-inline { border:1px solid #F4E2DF; background:#FFF6F4 !important; }
-        .juzi-pinyin-inline input { border-color:#F0DEDA !important; }
-        .juzi-home-examples { padding:2px 1px !important; }
-        .juzi-section-heading { margin:0 4px 11px !important; }
-        .juzi-example-card { min-height:83px; padding:14px 16px !important; border:1px solid #F0E2DE !important; border-radius:19px !important; background:#FFFEFC !important; box-shadow:0 4px 13px rgba(115,76,78,.035) !important; }
-        .juzi-example-card:hover { border-color:#EABBC0 !important; background:#FFF9F7 !important; transform:translateY(-2px) !important; }
-        .juzi-example-card b { color:#49383D !important; font-size:20px !important; }
-        .juzi-example-card small { color:#A18B8D !important; font-size:11px !important; }
-        .juzi-example-play { width:37px !important; height:37px !important; color:#D96E83 !important; background:#FFF0F1 !important; }
-        .juzi-example-arrow { color:#DDA7AD !important; }
-        .juzi-daily-line { padding:20px !important; border-color:#F1E0D9 !important; background:linear-gradient(125deg,#FFF4E7,#FFF0F1 70%,#F8F0F6) !important; }
-        .juzi-daily-line>strong { color:#49383D !important; font-size:clamp(25px,6vw,31px) !important; }
-        .juzi-daily-line>span { color:#9B7B88 !important; font-size:12px !important; }
-        .juzi-daily-line p { color:#765E64 !important; font-size:13px !important; }
-        .juzi-daily-line>div button { min-height:36px !important; color:#D96E83 !important; background:rgba(255,255,255,.8) !important; }
-        .juzi-review-cta { width:100%; }
-        .juzi-tabs { position:fixed !important; z-index:90 !important; left:50% !important; right:auto !important; top:auto !important; bottom:max(12px,env(safe-area-inset-bottom)) !important; transform:translateX(-50%) !important; width:min(92%,430px) !important; display:flex !important; flex-direction:row !important; gap:4px !important; padding:7px !important; margin:0 !important; border:1px solid #F0DEDA !important; border-radius:22px !important; background:rgba(255,252,250,.94) !important; box-shadow:0 12px 34px rgba(109,73,78,.14) !important; backdrop-filter:blur(18px) !important; }
-        .juzi-tabs button { flex:1 1 25% !important; min-width:0 !important; min-height:54px !important; padding:6px 4px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:4px !important; border:0 !important; border-radius:15px !important; background:transparent !important; color:#A28D91 !important; font-size:10px !important; font-weight:650 !important; }
+        .juzi-home-compose { padding:18px !important; background:var(--juzi-card) !important; }
+        .juzi-compose-title { display:flex !important; gap:11px !important; align-items:center !important; margin-bottom:13px !important; }
+        .juzi-compose-title>span { width:39px !important; height:39px !important; display:grid !important; place-items:center !important; border-radius:50% !important; background:#FFF0F1 !important; color:var(--juzi-pink) !important; font-size:21px !important; }
+        .juzi-compose-title strong,.juzi-section-heading strong { color:var(--juzi-ink) !important; font:700 16px/1.4 'Mali','Noto Sans Thai',sans-serif !important; }
+        .juzi-compose-title small,.juzi-section-heading span { color:#9A8587 !important; font-size:11.5px !important; }
+        .juzi-home-textarea { display:block !important; width:100% !important; min-height:82px !important; padding:14px 15px !important; border:1px solid #F0DFD9 !important; border-radius:19px !important; background:#FFFCFA !important; color:var(--juzi-ink) !important; font:22px/1.6 'Noto Serif SC',serif !important; box-shadow:inset 0 2px 5px rgba(110,72,75,.025) !important; }
+        .juzi-home-textarea:focus { border-color:#F2A0AA !important; box-shadow:0 0 0 4px rgba(247,88,118,.12) !important; outline:0 !important; }
+        .juzi-compose-bottom { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; margin-top:12px !important; color:#9A8587 !important; font-size:11.5px !important; }
+        .juzi-compose-bottom span button { color:var(--juzi-pink-deep) !important; }
+        .juzi-submit,.juzi-review-cta,.juzi-progress-action { min-height:47px !important; border:0 !important; border-radius:999px !important; padding:0 22px !important; color:#fff !important; background:linear-gradient(105deg,#F34F73,#F77D8C) !important; box-shadow:0 6px 15px rgba(231,71,105,.2) !important; font:700 14px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .juzi-submit:disabled { opacity:.45 !important; }
+        .juzi-pinyin-inline { border:1px solid #F3E2DE !important; background:#FFF5F1 !important; }
+        .juzi-pinyin-inline input { border-color:#F0DFD9 !important; }
+        .juzi-home-examples { padding:1px 2px !important; }
+        .juzi-section-heading { display:flex !important; justify-content:space-between !important; align-items:baseline !important; gap:8px !important; margin:0 4px 10px !important; }
+        .juzi-example-card { display:flex !important; align-items:center !important; gap:12px !important; min-height:82px !important; padding:13px 15px !important; border:1px solid var(--juzi-line) !important; border-radius:22px !important; background:#FFFEFC !important; box-shadow:0 4px 14px rgba(115,76,78,.045) !important; }
+        .juzi-example-card b { color:var(--juzi-ink) !important; font:700 20px 'Noto Serif SC',serif !important; }
+        .juzi-example-card small { color:#927D81 !important; font-size:11.5px !important; }
+        .juzi-example-play { width:37px !important; height:37px !important; display:grid !important; place-items:center !important; border-radius:50% !important; color:#E97835 !important; background:#FFE8D1 !important; }
+        .juzi-example-arrow { color:#D8A2A8 !important; }
+        .juzi-daily-line { padding:18px !important; border-color:#F2E2DA !important; border-radius:22px !important; background:linear-gradient(130deg,#FFF3E7,#FFF0F1 72%,#F6EFF7) !important; }
+        .juzi-daily-line>strong { color:var(--juzi-ink) !important; font:700 clamp(25px,6vw,31px) 'Noto Serif SC',serif !important; }
+        .juzi-daily-line>span { color:#947C86 !important; font-size:12px !important; }
+        .juzi-daily-line p { color:#725E64 !important; font-size:13px !important; }
+        .juzi-daily-line>div button { min-height:36px !important; color:var(--juzi-pink-deep) !important; background:rgba(255,255,255,.84) !important; }
+        .juzi-review-cta { width:100% !important; }
+        .juzi-tabs { position:fixed !important; z-index:90 !important; left:50% !important; right:auto !important; top:auto !important; bottom:max(10px,env(safe-area-inset-bottom)) !important; transform:translateX(-50%) !important; width:min(92%,430px) !important; display:flex !important; flex-direction:row !important; gap:3px !important; padding:7px !important; margin:0 !important; border:1px solid #F0DFD9 !important; border-radius:23px !important; background:rgba(255,253,250,.95) !important; box-shadow:0 10px 30px rgba(109,73,78,.14) !important; backdrop-filter:blur(18px) !important; }
+        .juzi-tabs button { flex:1 1 25% !important; min-width:0 !important; min-height:52px !important; padding:5px 3px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:4px !important; border:0 !important; border-radius:15px !important; background:transparent !important; color:#9C898D !important; font:600 10px 'Noto Sans Thai',sans-serif !important; }
         .juzi-tabs button svg { width:19px !important; height:19px !important; stroke-width:1.8 !important; }
-        .juzi-tabs button[aria-current="page"] { color:#D85F7C !important; background:#FFF0F1 !important; box-shadow:none !important; }
+        .juzi-tabs button[aria-current="page"] { color:#E84F70 !important; background:#FFF0F1 !important; }
         .juzi-tabs button[aria-current="page"]::after { display:none !important; }
-        .juzi-tabs button:hover { transform:translateY(-1px) !important; background:#FFF5F3 !important; }
-        .juzi-shell button { font-family:'Noto Sans Thai',sans-serif; }
-        .juzi-shell button:focus-visible { outline:3px solid rgba(221,119,143,.25) !important; outline-offset:2px !important; }
+        .juzi-shell { color:var(--juzi-ink) !important; }
+        .juzi-shell h1,.juzi-shell h2,.juzi-shell h3,.juzi-shell h4 { font-family:'Mali','Noto Sans Thai',sans-serif !important; }
+        .juzi-shell button { font-family:'Noto Sans Thai','Inter',sans-serif !important; }
+        .juzi-shell button:focus-visible { outline:3px solid rgba(247,88,118,.24) !important; outline-offset:2px !important; }
+        .juzi-shell input,.juzi-shell select,.juzi-shell textarea { border-color:#F0DFD9 !important; border-radius:14px !important; color:var(--juzi-ink) !important; font-family:'Noto Sans Thai',sans-serif; }
+        .juzi-shell input:focus,.juzi-shell select:focus,.juzi-shell textarea:focus { border-color:#F2A0AA !important; box-shadow:0 0 0 4px rgba(247,88,118,.11) !important; outline:0 !important; }
         .juzi-parse-view,.juzi-quiz-view,.juzi-progress-view { max-width:790px !important; margin:8px auto 0 !important; }
-        .juzi-parse-input,.juzi-quiz-view>div,.juzi-dashboard-view>div { border:1px solid #F0E2DE !important; border-radius:24px !important; background:#FFFEFC !important; box-shadow:0 8px 25px rgba(115,76,78,.055) !important; }
-        .juzi-shell input,.juzi-shell select,.juzi-shell textarea { border-color:#EFDFDB !important; border-radius:14px !important; color:#49383D !important; }
-        .juzi-shell input:focus,.juzi-shell select:focus,.juzi-shell textarea:focus { border-color:#E99BA8 !important; box-shadow:0 0 0 4px rgba(233,155,168,.12) !important; outline:0 !important; }
-        .juzi-word-studio { border-color:#F0DEDA !important; }
-        .juzi-word-hero { background:linear-gradient(135deg,#F9DDE0,#F8E8DA 55%,#EDE5F2) !important; color:#49383D !important; }
-        .juzi-word-hero [style*="color: rgb(182, 215, 201)"],.juzi-word-hero [style*="#B6D7C9"] { color:#A56D7C !important; }
-        .juzi-word-glyph { background:linear-gradient(145deg,#FFFDF7,#F8DDE0) !important; color:#A14E67 !important; box-shadow:0 12px 28px rgba(161,91,111,.13),inset 0 0 0 5px rgba(255,255,255,.65) !important; }
-        .juzi-word-step { color:#795C63 !important; background:rgba(255,255,255,.55) !important; border-color:rgba(194,145,151,.35) !important; }
-        .juzi-progress-hero { background:linear-gradient(125deg,#F6DEE2,#F8E9DC 60%,#EEE8F4) !important; color:#49383D !important; box-shadow:0 12px 30px rgba(115,76,78,.08) !important; }
-        .juzi-progress-hero h2 { color:#49383D !important; }
-        .juzi-progress-hero p,.juzi-progress-milestone-label { color:#806B70 !important; }
-        .juzi-progress-eyebrow,.juzi-progress-kicker { color:#D36F85 !important; }
-        .juzi-progress-total strong,.juzi-progress-milestone-label strong { color:#C9657E !important; }
-        .juzi-progress-track { background:#F0D5D8 !important; }
-        .juzi-progress-track span { background:linear-gradient(90deg,#E98A9B,#F4C18E) !important; box-shadow:none !important; }
-        .juzi-progress-orbit-ring { border-color:rgba(183,122,141,.28) !important; box-shadow:0 0 0 17px rgba(255,255,255,.2),0 0 0 36px rgba(255,255,255,.14) !important; }
-        .juzi-progress-orbit-core { background:linear-gradient(145deg,#FFFDF5,#F6D8DA) !important; color:#A34E68 !important; box-shadow:0 12px 28px rgba(161,91,111,.12),inset 0 0 0 6px rgba(255,255,255,.65) !important; }
-        .juzi-progress-panel,.juzi-progress-metric { border-color:#F0E2DE !important; box-shadow:0 7px 22px rgba(115,76,78,.045) !important; }
-        .juzi-progress-section-heading h3,.juzi-sentence-panel h3 { color:#49383D !important; }
-        .juzi-progress-action { background:linear-gradient(135deg,#E96F89,#F19A9D) !important; border-radius:13px !important; }
+        .juzi-parse-input,.juzi-quiz-view>div,.juzi-dashboard-view>div { border:1px solid var(--juzi-line) !important; border-radius:23px !important; background:var(--juzi-card) !important; box-shadow:0 7px 22px rgba(115,76,78,.055) !important; }
+        .juzi-word-studio { border-color:var(--juzi-line) !important; }
+        .juzi-word-hero { background:linear-gradient(135deg,#FBE3E5,#FFF0E2 56%,#EEE9F6) !important; color:var(--juzi-ink) !important; }
+        .juzi-word-glyph { color:#A84D67 !important; }
+        .juzi-word-step { color:#795C63 !important; background:rgba(255,255,255,.65) !important; border-color:rgba(194,145,151,.35) !important; }
+        .juzi-progress-hero { background:linear-gradient(125deg,#F8E1E4,#FFF0E2 60%,#EEE9F6) !important; color:var(--juzi-ink) !important; }
+        .juzi-progress-hero h2,.juzi-progress-section-heading h3,.juzi-sentence-panel h3 { color:var(--juzi-ink) !important; }
+        .juzi-progress-eyebrow,.juzi-progress-kicker { color:#D96B82 !important; }
+        .juzi-progress-track { background:#F5DDE0 !important; }
+        .juzi-progress-track span { background:linear-gradient(90deg,#F36A83,#F5B27D) !important; }
+        .juzi-progress-panel,.juzi-progress-metric { border-color:var(--juzi-line) !important; box-shadow:0 6px 20px rgba(115,76,78,.045) !important; }
+        .juzi-practice-empty { border-color:var(--juzi-line) !important; background:#FFFEFC !important; }
+        .juzi-practice-empty h2 { color:var(--juzi-ink) !important; font-family:'Mali','Noto Sans Thai',sans-serif !important; }
+        .juzi-practice-empty button { background:linear-gradient(105deg,#F34F73,#F77D8C) !important; font-family:'Mali','Noto Sans Thai',sans-serif !important; }
+        .juzi-shell .cj-word { border-color:#F0E2DC !important; border-radius:17px !important; background:#FFFEFC !important; box-shadow:0 4px 14px rgba(115,76,78,.045) !important; }
+        .juzi-shell .cj-word button div:first-child { color:var(--juzi-ink); }
+        .juzi-shell .cj-opt { border-radius:16px !important; border-color:#F0E2DC !important; }
         @media(min-width:900px) {
           .juzi-shell { max-width:790px !important; padding-left:24px !important; padding-right:24px !important; }
-          .juzi-panda-illustration { width:42% !important; height:225px !important; }
+          .juzi-welcome-card { min-height:350px !important; }
+          .juzi-panda-illustration { width:57% !important; height:74% !important; }
+          .juzi-eyebrow { top:38px !important; right:8% !important; width:38% !important; }
         }
         @media(max-width:640px) {
-          .juzi-shell { padding:12px 15px 116px !important; }
-          .juzi-header { padding:2px 1px 13px !important; }
-          .juzi-header img { width:43px !important; height:43px !important; }
-          .juzi-header h1 { font-size:23px !important; }
-          .juzi-header p { display:block !important; font-size:10px !important; }
-          .juzi-home-v2 { gap:13px !important; margin-top:3px !important; }
-          .juzi-welcome-card { min-height:214px !important; padding:20px 17px !important; }
-          .juzi-welcome-copy { max-width:66% !important; }
-          .juzi-welcome-card h2 { max-width:100%; font-size:25px !important; }
-          .juzi-welcome-card p { max-width:205px; font-size:11px !important; }
-          .juzi-panda-illustration { right:0 !important; bottom:0 !important; width:43% !important; height:180px !important; }
+          .juzi-shell { padding:11px 13px 116px !important; }
+          .juzi-header { padding:2px 3px 11px !important; }
+          .juzi-wordmark { font-size:34px !important; }
+          .juzi-brand-tagline { font-size:9.5px !important; }
+          .juzi-home-v2 { gap:12px !important; margin-top:2px !important; }
+          .juzi-welcome-card { min-height:306px !important; }
+          .juzi-panda-illustration { left:-4% !important; bottom:42px !important; width:65% !important; height:65% !important; }
+          .juzi-eyebrow { top:25px !important; right:4% !important; width:43% !important; min-height:92px !important; padding:12px 10px !important; font-size:13.5px !important; }
+          .juzi-welcome-headline { bottom:10px !important; font-size:25px !important; }
           .juzi-compose-bottom { align-items:stretch !important; }
           .juzi-submit { width:100% !important; }
           .juzi-example-card { padding:12px !important; gap:10px !important; }
           .juzi-example-card b { font-size:18px !important; }
           .juzi-tabs { width:calc(100% - 24px) !important; bottom:max(8px,env(safe-area-inset-bottom)) !important; }
-          .juzi-tabs button { min-height:51px !important; font-size:10px !important; }
         }
         @media(prefers-reduced-motion:reduce) { .juzi-panda-art { animation:none !important; } }
-      `}</style>
+        `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
         {/* Header */}
         <div className="juzi-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <img
-              src="/juzi-logo.svg"
-              alt="Juzi Chinese learning"
-              width="58"
-              height="58"
-              style={{ width: "58px", height: "58px", borderRadius: "15px", flexShrink: 0, boxShadow: "0 5px 16px rgba(23,107,104,0.16)" }}
-            />
-            <div>
-              <h1 style={{ fontFamily: "'Inter', 'Noto Sans Thai', sans-serif", fontSize: "27px", fontWeight: 800, letterSpacing: "-1px", margin: 0, color: C.seal }}>
-                Juzi <span style={{ color: C.muted, fontWeight: 600, fontSize: "14px", letterSpacing: "0", fontFamily: "'Noto Sans Thai', sans-serif" }}>· พื้นที่เรียนภาษาจีนของคุณ</span>
-              </h1>
-              <p style={{ margin: "4px 0 0", fontSize: "13.5px", color: C.inkSoft }}>
-                เรียนทีละนิด ทบทวนได้ทุกวัน และเห็นพัฒนาการของตัวเอง
-              </p>
-            </div>
+          <div className="juzi-brand-lockup">
+            <h1 className="juzi-wordmark">Juzi<span aria-hidden="true">✿</span></h1>
+            <p className="juzi-brand-tagline">พื้นที่เรียนภาษาจีนของคุณ</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", justifyContent: "flex-end" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: cloudStatus === "online" ? C.jade : C.inkSoft }}>
@@ -1338,39 +1322,15 @@ export default function ParseIt() {
           <div className="juzi-home-v2">
             <section className="juzi-welcome-card">
               <div className="juzi-welcome-copy">
-                <div className="juzi-eyebrow">{greeting} · 每天进步一点</div>
-                <h2>เริ่มต้นวันใหม่<br/>กับภาษาจีน</h2>
-                <p>ค่อย ๆ เรียนรู้วันละนิด ในจังหวะที่เป็นของคุณ</p>
+                <div className="juzi-eyebrow">สวัสดี!<br/>มาเรียนภาษาจีน<br/>กันเถอะ 😊</div>
+                <h2 className="juzi-welcome-headline">เริ่มต้นวันใหม่<br/>กับภาษาจีน</h2>
+                
               </div>
               <div className="juzi-panda-illustration" aria-hidden="true">
-                <svg className="juzi-panda-art" viewBox="0 0 260 220" role="presentation">
-                  <ellipse cx="139" cy="197" rx="88" ry="13" fill="#DDA8A0" opacity=".24"/>
-                  <circle cx="73" cy="55" r="27" fill="#393238"/><circle cx="193" cy="55" r="27" fill="#393238"/>
-                  <path d="M73 145c-3-34 17-58 57-60 42-2 69 23 66 62l-3 28c-2 18-18 28-39 28h-42c-23 0-39-12-39-31z" fill="#FFFDF9"/>
-                  <path d="M67 116c-17 4-26 20-21 37 4 13 17 20 31 15l21-15-9-29zM188 117c18 3 27 19 22 36-4 13-17 20-31 15l-19-15 9-29z" fill="#393238"/>
-                  <path d="M74 55c0-24 21-42 57-42s58 18 58 42v29c0 34-24 59-58 59S74 118 74 84z" fill="#FFFDF9"/>
-                  <ellipse cx="102" cy="76" rx="17" ry="23" transform="rotate(25 102 76)" fill="#393238"/>
-                  <ellipse cx="159" cy="76" rx="17" ry="23" transform="rotate(-25 159 76)" fill="#393238"/>
-                  <ellipse cx="106" cy="76" rx="5" ry="7" fill="#FFFDF9"/><ellipse cx="155" cy="76" rx="5" ry="7" fill="#FFFDF9"/>
-                  <ellipse cx="130" cy="98" rx="8" ry="6" fill="#393238"/>
-                  <path d="M130 104q-8 10-17 2M130 104q8 10 17 2" fill="none" stroke="#393238" strokeWidth="3" strokeLinecap="round"/>
-                  <ellipse cx="89" cy="103" rx="11" ry="6" fill="#F4A4AC" opacity=".8"/><ellipse cx="171" cy="103" rx="11" ry="6" fill="#F4A4AC" opacity=".8"/>
-                  <path d="M93 157q-3 21 15 26h47q18-5 14-26l-14-13h-48z" fill="#FFFDF9"/>
-                  <path d="M91 147q-15 9-18 27M169 147q15 9 18 27" fill="none" stroke="#393238" strokeWidth="15" strokeLinecap="round"/>
-                  <g transform="translate(108 133) rotate(-8)">
-                    <path d="M0 8q20-9 40 0v43q-20-9-40 0z" fill="#F38B9C" stroke="#D96F83" strokeWidth="2"/>
-                    <path d="M40 8q20-9 40 0v43q-20-9-40 0z" fill="#F7B8B5" stroke="#D96F83" strokeWidth="2"/>
-                    <path d="M40 8v43" stroke="#D96F83" strokeWidth="2"/>
-                    <path d="M10 19h20M10 26h17M50 19h19M50 26h16" stroke="#FFF7F0" strokeWidth="2" strokeLinecap="round"/>
-                  </g>
-                  <path d="M98 185q-3 11 13 12h18q7-4 1-12M144 185q-3 11 13 12h18q7-4 1-12" fill="#393238"/>
-                  <g fill="#F2A0AA"><path d="M216 28c-10-12-23 2-11 12-12 10 2 23 12 11 10 12 23-2 11-12 12-10-2-23-12-11z"/><circle cx="217" cy="40" r="3" fill="#F8D57E"/></g>
-                  <path d="M40 94q-12-12-21 0 9 12 21 0z" fill="#F6C77E"/><circle cx="28" cy="94" r="3" fill="#FFFDF9"/>
-                  <path d="M211 153q13-17 26 0-13 17-26 0z" fill="#9FC8A7"/><circle cx="224" cy="153" r="3" fill="#FFFDF9"/>
-                </svg>
-                <span className="juzi-panda-spark juzi-spark-a">✦</span><span className="juzi-panda-spark juzi-spark-b">✿</span>
+                <img className="juzi-panda-art" src="/juzi-panda.webp" alt="" draggable="false" />
+                
               </div>
-              <span className="juzi-flower juzi-flower-one">✿</span><span className="juzi-flower juzi-flower-two">✿</span>
+              
             </section>
 
             <section className="juzi-home-compose">

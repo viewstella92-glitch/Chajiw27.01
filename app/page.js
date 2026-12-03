@@ -404,6 +404,14 @@ export default function ParseIt() {
     persistDeleted(deletedWords.filter((d) => d.key !== key));
     bumpDaily("newWords");
   }
+  function saveAllNewWords() {
+    const freshWords = words.filter((w) => w?.hanzi && !isSaved(w));
+    if (!freshWords.length) return;
+    const stamp = nowIso();
+    const additions = freshWords.map((w) => ({ ...w, reviewCount: 0, lastReviewed: null, savedAt: todayStr(), updatedAt: stamp }));
+    persistSaved([...savedWords, ...additions]);
+    freshWords.forEach(() => bumpDaily("newWords"));
+  }
   function removeSaved(w) {
     const key = wordKey(w);
     persistSaved(savedWords.filter((s) => wordKey(s) !== key));
@@ -1405,6 +1413,7 @@ export default function ParseIt() {
               <div style={{ marginTop: "22px", opacity: revealed ? 1 : 0, transition: "opacity 0.4s ease" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                   <div style={{ fontSize: "17px", fontWeight: 500, paddingLeft: "14px", borderLeft: `3px solid ${C.seal}`, flex: 1 }}>{translation}</div>
+                  {words.length > 0 && <button type="button" onClick={() => { speakChinese(input.trim()); bumpDaily("listening"); }} aria-label="ฟังเสียงทั้งประโยค" style={{ minHeight: 42, display: "inline-flex", alignItems: "center", gap: 7, border: `1px solid ${C.cardEdge}`, borderRadius: 999, padding: "8px 13px", background: "#F4F8F6", color: C.seal, fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Volume2 size={16}/> ฟังทั้งประโยค</button>}
                   {hsk && <span style={{ fontSize: "11px", fontWeight: 700, background: C.gold, color: "#2A2110", padding: "3px 9px", borderRadius: "3px", whiteSpace: "nowrap" }}>HSK {hsk}</span>}
                 </div>
               </div>
@@ -1435,7 +1444,13 @@ export default function ParseIt() {
             )}
 
             {words.length > 0 && (
-              <div style={{ marginTop: "22px", display: "flex", flexWrap: "wrap", gap: "10px" }}>
+              <div style={{ marginTop: "22px" }}>
+                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
+                  <button type="button" onClick={saveAllNewWords} disabled={!words.some((w) => !isSaved(w))} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 16px", border: 0, borderRadius: 12, background: words.some((w) => !isSaved(w)) ? C.seal : "#E8F2EE", color: words.some((w) => !isSaved(w)) ? "#FFFFFF" : C.inkSoft, fontSize: 13, fontWeight: 750, cursor: words.some((w) => !isSaved(w)) ? "pointer" : "default" }}>
+                    <BookMarked size={16}/> {words.some((w) => !isSaved(w)) ? `บันทึกคำใหม่ทั้งหมด · ${words.filter((w) => !isSaved(w)).length} คำ` : "บันทึกคำในประโยคนี้ครบแล้ว"}
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
                 {words.map((w, i) => {
                   const isActive = previewWord && wordKey(previewWord) === wordKey(w);
                   const saved = isSaved(w);
@@ -1456,6 +1471,7 @@ export default function ParseIt() {
                     </div>
                   );
                 })}
+                </div>
               </div>
             )}
 

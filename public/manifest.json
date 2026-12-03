@@ -4,8 +4,8 @@
   "description": "เรียนภาษาจีนอย่างสนุก ฝึกคำศัพท์ พินอิน การฟัง และไวยากรณ์",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F6F3EC",
-  "theme_color": "#C91F35",
+  "background_color": "#FFF8F2",
+  "theme_color": "#F75876",
   "icons": [
     { "src": "/juzi-logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

@@ -30,6 +30,7 @@ import {
   Cloud,
   CloudOff,
   Sprout,
+  User,
 } from "lucide-react";
 import { C, PATTERN_TAGS } from "../lib/theme";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../lib/cloud";
@@ -755,7 +756,7 @@ export default function ParseIt() {
         .juzi-header { border:0 !important; padding:8px 2px 12px !important; }
         .juzi-header img { border-radius:50% !important; box-shadow:none !important; }
         .juzi-header h1 { color:#3A2B32 !important; font-family:Georgia,serif !important; font-style:italic; }
-        .juzi-header p { color:#927C7C !important; }
+        .juzi-header p { color:#927C7C !important; }\n        .juzi-header > div:last-child > button { display:none !important; }
         .juzi-tabs { position:fixed !important; z-index:80; bottom:max(9px,env(safe-area-inset-bottom)) !important; top:auto !important; left:50% !important; transform:translateX(-50%) !important; width:min(94%,560px) !important; display:flex !important; justify-content:space-around; padding:8px 6px !important; border:1px solid #F0DFD7 !important; border-radius:24px !important; background:rgba(255,252,249,.96) !important; box-shadow:0 8px 30px rgba(113,73,72,.15) !important; backdrop-filter:blur(16px); gap:2px !important; }
         .juzi-tabs button { flex:1 1 25%; min-width:0; min-height:52px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; border:0 !important; border-radius:16px !important; color:#8E8585 !important; background:transparent !important; font-size:11px !important; }
         .juzi-tabs button[aria-current="page"] { color:#E94F78 !important; background:#FFF0F1 !important; }
@@ -1222,7 +1223,7 @@ export default function ParseIt() {
         <nav className="juzi-tabs" aria-label="เมนูหลัก">
           <button onClick={() => {setActiveTab("home");setShowSaved(false);}} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><LayoutDashboard size={19}/><span>หน้าแรก</span></button>
           <button onClick={() => {setActiveTab("vocab");setShowSaved(true);}} aria-current={activeTab === "vocab" ? "page" : undefined} style={tabStyle(activeTab === "vocab")}><BookMarked size={19}/><span>คำศัพท์</span></button>
-          <button onClick={() => {setActiveTab("quiz");setShowSaved(false);}} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><Gamepad2 size={19}/><span>ฝึก</span></button>
+          <button onClick={() => {setActiveTab("quiz");setShowSaved(false);}} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><Puzzle size={19}/><span>ฝึก</span></button>
           <button onClick={() => {setActiveTab("dashboard");setShowSaved(false);}} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><User size={19}/><span>ฉัน</span></button>
         </nav>
 

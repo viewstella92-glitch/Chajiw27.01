@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { C, PATTERN_TAGS } from "../lib/theme";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../lib/cloud";
-import GrammarScroll, { PATTERN_LOG_KEY } from "../components/GrammarScroll";
+const PATTERN_LOG_KEY = "parseit:pattern-log";
 
 const TONE_COLORS = { 1: C.seal, 2: C.gold, 3: C.jade, 4: C.indigo, 5: C.muted };
 const TONE_LABELS = {
@@ -683,6 +683,17 @@ export default function ParseIt() {
   const hourNow = new Date().getHours();
   const greeting = hourNow < 11 ? "อรุณสวัสดิ์" : hourNow < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
   const weeklyActivity = activity.filter((date) => daysBetween(date, todayDate) >= 0 && daysBetween(date, todayDate) < 7).length;
+  const currentStreak = (() => {
+    let count = 0;
+    let offset = activity.includes(todayDate) ? 0 : 1;
+    while (offset < 365) {
+      const date = formatDateLocal(new Date(new Date(todayDate + "T00:00:00").getTime() - offset * 86400000));
+      if (!activity.includes(date)) break;
+      count += 1;
+      offset += 1;
+    }
+    return count;
+  })();
   const dailyTasks = [
     { label: "แยกประโยค", done: dailyStats.date === todayDate ? (dailyStats.sentences || 0) : 0, goal: 1, action: () => setActiveTab("parse"), detail: "ลองแยกประโยคจีน 1 ประโยค" },
     { label: "เก็บคำศัพท์", done: dailyStats.date === todayDate ? (dailyStats.newWords || 0) : 0, goal: 5, action: () => setShowSaved(true), detail: "บันทึกคำศัพท์ใหม่ 5 คำ" },
@@ -901,7 +912,71 @@ export default function ParseIt() {
         @media (prefers-reduced-motion: reduce) {
           .juzi-hero-orbit,.juzi-hero-character,.juzi-shell,.juzi-word-studio { animation:none !important; }
         }
-        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Progress dashboard: visual journey, weekly rhythm and learning milestones */
+        .juzi-progress-view { max-width: 1120px; margin: 0 auto; animation: juzi-rise .4s ease both; }
+        .juzi-progress-hero { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:24px; min-height:285px; padding:clamp(24px,4vw,42px); border-radius:30px; color:#fff; background:radial-gradient(circle at 78% 18%,rgba(255,190,139,.22),transparent 24%),radial-gradient(circle at 66% 100%,rgba(133,212,179,.2),transparent 30%),linear-gradient(120deg,#203A52 0%,#315F70 48%,#438E83 100%); box-shadow:0 22px 54px rgba(35,73,91,.18); }
+        .juzi-progress-hero-copy { position:relative; z-index:2; width:min(100%,650px); }
+        .juzi-progress-eyebrow,.juzi-progress-kicker { font-size:10px; font-weight:850; letter-spacing:.15em; color:#80CBB5; }
+        .juzi-progress-hero h2 { margin:10px 0 5px; max-width:570px; font-size:clamp(24px,4vw,35px); line-height:1.35; letter-spacing:-.035em; color:#FFFDF7; }
+        .juzi-progress-hero p { margin:0; color:rgba(245,252,249,.76); font-size:13px; line-height:1.7; }
+        .juzi-progress-total { display:flex; align-items:baseline; gap:11px; margin-top:20px; }
+        .juzi-progress-total strong { font-size:clamp(48px,7vw,66px); line-height:1; letter-spacing:-.06em; color:#FFE2B8; }
+        .juzi-progress-total span { font-size:13px; color:#F1F7F3; }
+        .juzi-progress-milestone { max-width:500px; margin-top:17px; }
+        .juzi-progress-milestone-label { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:11px; color:rgba(255,255,255,.85); }
+        .juzi-progress-milestone-label strong { color:#FFE2B8; }
+        .juzi-progress-track { height:9px; margin-top:8px; overflow:hidden; border-radius:20px; background:rgba(255,255,255,.2); }
+        .juzi-progress-track span { display:block; height:100%; border-radius:20px; background:linear-gradient(90deg,#F6B77C,#FFE5A9); box-shadow:0 0 18px rgba(255,216,158,.45); transition:width .5s ease; }
+        .juzi-progress-milestone small { display:block; margin-top:6px; color:rgba(255,255,255,.68); font-size:10px; }
+        .juzi-progress-orbit { position:relative; flex:0 0 220px; height:220px; display:grid; place-items:center; margin-right:2%; }
+        .juzi-progress-orbit-ring { position:absolute; width:205px; height:205px; border:1px solid rgba(255,255,255,.28); border-radius:50%; box-shadow:0 0 0 17px rgba(255,255,255,.035),0 0 0 36px rgba(255,255,255,.025); animation:juzi-orbit 28s linear infinite; }
+        .juzi-progress-orbit-ring::before,.juzi-progress-orbit-ring::after { content:""; position:absolute; width:13px; height:13px; border-radius:50%; background:#FFC58C; box-shadow:0 0 0 7px rgba(255,197,140,.13); }
+        .juzi-progress-orbit-ring::before { top:18px; left:34px; }.juzi-progress-orbit-ring::after { right:8px; bottom:46px; background:#9EDBC4; }
+        .juzi-progress-orbit-core { display:grid; place-items:center; width:132px; height:132px; border-radius:38px; transform:rotate(-7deg); background:linear-gradient(145deg,#FFF8E8,#F4D9B6); color:#315F65; font:800 76px/1 'Noto Serif SC',serif; box-shadow:0 18px 38px rgba(7,40,37,.25),inset 0 0 0 7px rgba(255,255,255,.48); animation:juzi-float 5s ease-in-out infinite; }
+        .juzi-progress-orbit-dot { position:absolute; display:grid; place-items:center; width:35px; height:35px; border-radius:12px; background:#F39A7A; color:white; font-weight:800; box-shadow:0 7px 18px rgba(0,0,0,.18); }.juzi-progress-orbit-dot.dot-one { top:12px; right:25px; transform:rotate(10deg); }.juzi-progress-orbit-dot.dot-two { bottom:15px; left:14px; background:#9AC8AE; color:#204F4D; transform:rotate(-9deg); }
+        .juzi-progress-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+        .juzi-progress-metric { position:relative; overflow:hidden; min-width:0; display:flex; flex-direction:column; align-items:flex-start; padding:18px; border:1px solid #E2EAE6; border-radius:21px; background:#fff; box-shadow:0 8px 24px rgba(31,65,57,.045); transition:transform .2s ease,box-shadow .2s ease; }
+        .juzi-progress-metric:hover { transform:translateY(-3px); box-shadow:0 14px 30px rgba(31,65,57,.09); }
+        .juzi-progress-metric::after { content:""; position:absolute; width:90px; height:90px; right:-35px; bottom:-42px; border-radius:50%; background:currentColor; opacity:.07; }
+        .juzi-progress-metric-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; margin-bottom:12px; }
+        .juzi-progress-metric strong { font-size:32px; line-height:1; letter-spacing:-.04em; color:#243C45; }
+        .juzi-progress-metric>span:not(.juzi-progress-metric-icon) { margin-top:6px; color:#354E54; font-size:12px; font-weight:800; }
+        .juzi-progress-metric small { margin-top:4px; color:#89999A; font-size:10px; }
+        .metric-violet { color:#8D7BD0; }.metric-violet .juzi-progress-metric-icon { background:#F0EDFF; color:#7869C0; }
+        .metric-mint { color:#55A88C; }.metric-mint .juzi-progress-metric-icon { background:#E5F5ED; color:#438E76; }
+        .metric-peach { color:#E58A6D; }.metric-peach .juzi-progress-metric-icon { background:#FFF0E9; color:#D67D60; }
+        .metric-blue { color:#6796C3; }.metric-blue .juzi-progress-metric-icon { background:#EAF3FB; color:#5C87B2; }
+        .juzi-progress-panel { min-width:0; padding:22px; border:1px solid #E2EAE6; border-radius:24px; background:#fff; box-shadow:0 9px 28px rgba(31,65,57,.05); }
+        .juzi-progress-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:17px; }
+        .juzi-progress-section-heading h3,.juzi-sentence-panel h3 { margin:5px 0 3px; color:#243C45; font-size:18px; letter-spacing:-.02em; }
+        .juzi-progress-section-heading p,.juzi-sentence-panel p { margin:0; color:#879597; font-size:11px; line-height:1.6; }
+        .juzi-week-total { display:flex; align-items:baseline; gap:4px; padding:8px 12px; border-radius:14px; background:#EEF7F2; color:#4C967D; }.juzi-week-total strong { font-size:24px; }.juzi-week-total span { font-size:10px; }
+        .juzi-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:9px; }
+        .juzi-week-day { display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px 5px; border-radius:16px; background:#F7F9F7; color:#91A09D; }
+        .juzi-week-day>span { font-size:10px; font-weight:750; }.juzi-week-day>div { display:grid; place-items:center; width:38px; height:38px; border-radius:14px; background:#E9EFEC; color:#AAB8B2; }
+        .juzi-week-day.is-active { color:#3F9277; background:#EFF8F2; }.juzi-week-day.is-active>div { background:linear-gradient(145deg,#BDE8D3,#78C4A4); color:#246C59; box-shadow:0 5px 12px rgba(83,167,132,.16); }
+        .juzi-week-day.is-today { outline:2px solid #E9B27D; outline-offset:1px; }.juzi-week-day small { font-size:9px; color:#9AA8A4; }.juzi-week-empty { width:7px; height:7px; border-radius:50%; background:#C8D2CD; }
+        .juzi-week-note { display:flex; align-items:center; gap:8px; margin-top:14px; padding:11px 13px; border-radius:13px; background:#FFF8ED; color:#8B7558; font-size:11px; }.juzi-week-spark { color:#E39A5D; font-size:16px; }
+        .juzi-milestone-count { padding:7px 11px; border-radius:20px; background:#F0EDFF; color:#7667B7; font-size:10px; font-weight:800; }
+        .juzi-milestone-road { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; position:relative; }
+        .juzi-milestone-road::before { content:""; position:absolute; left:8%; right:8%; top:20px; height:3px; border-radius:5px; background:#E9EEEB; }
+        .juzi-milestone { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:9px; min-width:0; }
+        .juzi-milestone-node { display:grid; place-items:center; width:42px; height:42px; border:3px solid #fff; border-radius:50%; background:#E8EEEB; color:#96A49E; box-shadow:0 0 0 1px #DDE6E1; font-size:12px; font-weight:850; }
+        .juzi-milestone.is-reached .juzi-milestone-node { background:linear-gradient(145deg,#BFE8D3,#6FBF9D); color:#236C55; box-shadow:0 0 0 1px #9DD6BA,0 5px 14px rgba(84,164,128,.17); }
+        .juzi-milestone.is-current .juzi-milestone-node { background:#FFF0E5; color:#D17F5C; box-shadow:0 0 0 2px #F1B38D,0 0 0 7px #FFF5EE; }
+        .juzi-milestone-copy strong { display:block; color:#344B50; font-size:12px; }.juzi-milestone-copy small { display:block; margin-top:3px; color:#96A29F; font-size:9px; line-height:1.5; }
+        .juzi-progress-bottom { display:grid; grid-template-columns:1.05fr .95fr; gap:14px; }
+        .juzi-review-count { display:grid; place-items:center; min-width:40px; height:40px; border-radius:14px; background:#FFF0E8; color:#D67D60; font-size:19px; font-weight:850; }
+        .juzi-review-words { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 16px; }.juzi-review-words span { display:grid; place-items:center; min-width:43px; height:42px; padding:0 8px; border:1px solid #E3EAE5; border-radius:12px; background:#F7FAF7; color:#315C57; font:700 19px 'Noto Serif SC',serif; }
+        .juzi-progress-action { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:12px; padding:10px 14px; background:#176B67; color:#fff; font-size:11px; font-weight:800; cursor:pointer; box-shadow:0 5px 13px rgba(23,107,103,.16); }
+        .juzi-progress-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:130px; gap:5px; color:#5D9C81; }.juzi-progress-empty>span { font-size:26px; }.juzi-progress-empty strong { color:#49645B; font-size:12px; }.juzi-progress-empty small { color:#9AA7A1; font-size:10px; }
+        .juzi-sentence-panel { background:linear-gradient(145deg,#F5F3FF,#F2FAF6); border-color:#E4E2F2; }.juzi-sentence-panel .juzi-progress-kicker { color:#8A7BC6; }.juzi-sentence-visual { display:flex; gap:7px; margin:18px 0; }.juzi-sentence-visual span { display:grid; place-items:center; width:39px; height:43px; border-radius:12px; background:#fff; color:#4B7770; font:700 21px 'Noto Serif SC',serif; box-shadow:0 4px 12px rgba(65,85,95,.07); transform:rotate(-3deg); }.juzi-sentence-visual span:nth-child(even) { transform:rotate(4deg) translateY(4px); background:#FFF4E9; color:#C47B60; }
+        @media (max-width:850px) { .juzi-progress-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }.juzi-progress-orbit { flex-basis:170px; transform:scale(.82); margin-right:-12px; }.juzi-progress-bottom { grid-template-columns:1fr; } }
+        @media (max-width:600px) { .juzi-progress-hero { min-height:0; padding:22px; }.juzi-progress-orbit { position:absolute; right:-50px; bottom:-45px; width:160px; height:160px; opacity:.18; transform:scale(.8); }.juzi-progress-hero-copy { width:100%; }.juzi-progress-hero h2 { max-width:90%; font-size:24px; }.juzi-progress-total strong { font-size:52px; }.juzi-progress-metrics { gap:9px; }.juzi-progress-metric { padding:14px; border-radius:17px; }.juzi-progress-metric strong { font-size:27px; }.juzi-progress-panel { padding:17px; border-radius:19px; }.juzi-week-days { gap:5px; }.juzi-week-day { padding:9px 2px; border-radius:12px; gap:6px; }.juzi-week-day>div { width:31px; height:31px; border-radius:11px; }.juzi-week-day small { font-size:8px; }.juzi-milestone-road { gap:3px; }.juzi-milestone-node { width:35px; height:35px; }.juzi-milestone-road::before { top:17px; }.juzi-milestone-copy strong { font-size:10px; }.juzi-milestone-copy small { font-size:8px; } }
+        @media (prefers-reduced-motion: reduce) { .juzi-progress-orbit-ring,.juzi-progress-orbit-core { animation:none !important; } }
+
+                @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1051,7 +1126,6 @@ export default function ParseIt() {
           <button onClick={() => setActiveTab("home")} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><LayoutDashboard size={17} /><span>วันนี้</span></button>
           <button onClick={() => setActiveTab("parse")} aria-current={activeTab === "parse" ? "page" : undefined} style={tabStyle(activeTab === "parse")}><Scroll size={17} /><span>แยกประโยค</span></button>
           <button onClick={() => setActiveTab("quiz")} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><HelpCircle size={17} /><span>ฝึกทบทวน</span></button>
-          <button onClick={() => setActiveTab("scroll")} aria-current={activeTab === "scroll" ? "page" : undefined} style={tabStyle(activeTab === "scroll")}><BookMarked size={17} /><span>ไวยากรณ์</span></button>
           <button onClick={() => setActiveTab("dashboard")} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><Target size={17} /><span>ความก้าวหน้า</span></button>
         </nav>
 
@@ -1470,77 +1544,118 @@ export default function ParseIt() {
         )}
 
         {activeTab === "dashboard" && (
-          <div className="juzi-dashboard-view" style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-              <div style={cardBox({ flex: 1, minWidth: "140px", padding: "16px", textAlign: "center" })}>
-                <div style={{ fontSize: "26px", fontWeight: 700, color: C.indigo }}>{savedWords.length}</div>
-                <div style={{ fontSize: "12px", color: C.inkSoft }}>คำศัพท์สะสม</div>
+          <div className="juzi-progress-view" style={{ marginTop: "22px", display: "flex", flexDirection: "column", gap: "18px" }}>
+            <section className="juzi-progress-hero">
+              <div className="juzi-progress-hero-copy">
+                <div className="juzi-progress-eyebrow">YOUR CHINESE JOURNEY · 学习记录</div>
+                <h2>ทุกคำที่เรียน คือความก้าวหน้าของคุณ</h2>
+                <p>ค่อย ๆ สะสมความรู้ แล้วกลับมาดูว่าคุณเดินมาไกลแค่ไหน</p>
+                <div className="juzi-progress-total">
+                  <strong>{savedWords.length}</strong>
+                  <span>คำศัพท์ในคลังของคุณ</span>
+                </div>
+                <div className="juzi-progress-milestone">
+                  <div className="juzi-progress-milestone-label">
+                    <span>เป้าหมายถัดไป · {nextMilestone.label}</span>
+                    <strong>{savedWords.length >= 100 ? "ครบทุกหมุดหมายแล้ว" : `${savedWords.length} / ${nextMilestone.target} คำ`}</strong>
+                  </div>
+                  <div className="juzi-progress-track"><span style={{ width: `${milestoneProgress}%` }} /></div>
+                  <small>{savedWords.length >= 100 ? "คุณสะสมคำศัพท์ครบ 100 คำแล้ว เยี่ยมมาก!" : nextMilestone.detail}</small>
+                </div>
               </div>
-              <div style={cardBox({ flex: 1, minWidth: "140px", padding: "16px", textAlign: "center" })}>
-                <div style={{ fontSize: "26px", fontWeight: 700, color: C.jade }}>{stats.totalSentences || 0}</div>
-                <div style={{ fontSize: "12px", color: C.inkSoft }}>ประโยคที่แยกแล้ว</div>
+              <div className="juzi-progress-orbit" aria-hidden="true">
+                <div className="juzi-progress-orbit-ring" />
+                <div className="juzi-progress-orbit-core">学</div>
+                <span className="juzi-progress-orbit-dot dot-one">✦</span>
+                <span className="juzi-progress-orbit-dot dot-two">中</span>
               </div>
-                          </div>
+            </section>
 
-            <div style={cardBox({ padding: "18px" })}>
-              <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "10px", color: C.ink }}>บันทึกการฝึกฝน (12 สัปดาห์ล่าสุด)</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(14, 1fr)", gap: "3px" }}>
-                {heatDays.map((d) => (
-                  <div key={d} title={d} style={{
-                    aspectRatio: "1", borderRadius: "2px",
-                    background: activity.includes(d) ? C.jade : C.cardEdge,
-                    opacity: activity.includes(d) ? 1 : 0.4,
-                  }} />
+            <section className="juzi-progress-metrics">
+              <article className="juzi-progress-metric metric-violet">
+                <span className="juzi-progress-metric-icon"><BookMarked size={19} /></span>
+                <strong>{savedWords.length}</strong><span>คำศัพท์ที่สะสม</span>
+                <small>คลังคำศัพท์ส่วนตัว</small>
+              </article>
+              <article className="juzi-progress-metric metric-mint">
+                <span className="juzi-progress-metric-icon"><Scroll size={19} /></span>
+                <strong>{stats.totalSentences || 0}</strong><span>ประโยคที่แยกแล้ว</span>
+                <small>ฝึกอ่านและทำความเข้าใจ</small>
+              </article>
+              <article className="juzi-progress-metric metric-peach">
+                <span className="juzi-progress-metric-icon"><Target size={19} /></span>
+                <strong>{dueWords.length}</strong><span>คำที่รอทบทวน</span>
+                <small>{dueWords.length ? "ถึงเวลาทบทวนความจำ" : "ไม่มีคำค้างทบทวน"}</small>
+              </article>
+              <article className="juzi-progress-metric metric-blue">
+                <span className="juzi-progress-metric-icon"><Sprout size={19} /></span>
+                <strong>{currentStreak}</strong><span>วันเรียนต่อเนื่อง</span>
+                <small>วันที่กลับมาเรียนติดกัน</small>
+              </article>
+            </section>
+
+            <section className="juzi-progress-panel juzi-week-panel">
+              <div className="juzi-progress-section-heading">
+                <div><span className="juzi-progress-kicker">THIS WEEK</span><h3>จังหวะการเรียนของคุณ</h3><p>วันที่มีการฝึกฝนในช่วง 7 วันที่ผ่านมา</p></div>
+                <div className="juzi-week-total"><strong>{weeklyActivity}</strong><span>/ 7 วัน</span></div>
+              </div>
+              <div className="juzi-week-days">
+                {weekStrip.map((day) => (
+                  <div key={day.key} className={`juzi-week-day ${day.active ? "is-active" : ""} ${day.today ? "is-today" : ""}`}>
+                    <span>{day.label}</span>
+                    <div>{day.active ? <Check size={17} /> : <span className="juzi-week-empty" />}</div>
+                    <small>{day.today ? "วันนี้" : day.active ? "เรียนแล้ว" : "—"}</small>
+                  </div>
                 ))}
               </div>
-            </div>
-
-            <div style={cardBox({ padding: "18px" })}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
-                <div style={{ fontSize: "13px", fontWeight: 600, color: C.ink }}>คำที่ครบกำหนดทบทวน ({dueWords.length})</div>
-                {dueWords.length > 0 && (
-                  <button onClick={() => startFlashcards(true)} style={sealBtnFilled()}>
-                    <GraduationCap size={14} />ทบทวนเลย
-                  </button>
-                )}
+              <div className="juzi-week-note">
+                <span className="juzi-week-spark">✦</span>
+                {weeklyActivity >= 5 ? "สัปดาห์นี้คุณกลับมาเรียนได้สม่ำเสมอมาก!" : weeklyActivity > 0 ? "ทุกวันที่ได้กลับมาเรียน ล้วนมีความหมาย" : "เริ่มต้นวันแรกของสัปดาห์ได้ด้วยการเรียนสั้น ๆ สักหนึ่งเรื่อง"}
               </div>
-              {dueWords.length === 0 ? (
-                <div style={{ fontSize: "12.5px", color: C.faint }}>ไม่มีคำที่ครบกำหนด เยี่ยมมาก!</div>
-              ) : (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                  {dueWords.slice(0, 20).map((w, i) => (
-                    <div key={i} style={{ background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "5px 10px", fontSize: "12.5px", fontFamily: "'Noto Serif SC', serif" }}>{w.hanzi}</div>
-                  ))}
-                </div>
-              )}
-            </div>
+            </section>
 
-            <div style={cardBox({ padding: "18px" })}>
-              <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "12px", color: C.ink }}>สถิติรูปแบบไวยากรณ์ที่เจอบ่อย</div>
-              {Object.keys(patternCounts).length === 0 ? (
-                <div style={{ fontSize: "12.5px", color: C.faint }}>ยังไม่มีข้อมูล ลองแยกคำสักประโยคก่อน</div>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {Object.entries(patternCounts).sort((a, b) => b[1] - a[1]).map(([tag, count]) => {
-                    const max = Math.max(...Object.values(patternCounts));
-                    return (
-                      <div key={tag}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px", color: C.inkSoft, marginBottom: "2px" }}>
-                          <span>{tag}</span><span>{count}</span>
-                        </div>
-                        <div style={{ height: "7px", background: C.cardEdge, borderRadius: "4px", overflow: "hidden" }}>
-                          <div style={{ width: `${(count / max) * 100}%`, height: "100%", background: C.indigo }} />
-                        </div>
-                      </div>
-                    );
-                  })}
+            <section className="juzi-progress-panel juzi-journey-panel">
+              <div className="juzi-progress-section-heading">
+                <div><span className="juzi-progress-kicker">MILESTONES</span><h3>หมุดหมายการเรียนรู้</h3><p>สะสมคำศัพท์ทีละขั้น แล้วปลดล็อกเป้าหมายถัดไป</p></div>
+                <span className="juzi-milestone-count">{journeyMilestones.filter((m) => savedWords.length >= m.target).length} / {journeyMilestones.length} สำเร็จ</span>
+              </div>
+              <div className="juzi-milestone-road">
+                {journeyMilestones.map((item, index) => {
+                  const reached = savedWords.length >= item.target;
+                  const current = !reached && item.target === nextMilestone.target;
+                  return (
+                    <div key={item.target} className={`juzi-milestone ${reached ? "is-reached" : ""} ${current ? "is-current" : ""}`}>
+                      <div className="juzi-milestone-node">{reached ? <Check size={16} /> : <span>{index + 1}</span>}</div>
+                      <div className="juzi-milestone-copy"><strong>{item.label}</strong><small>{reached ? "ผ่านแล้ว" : current ? "เป้าหมายถัดไป" : item.detail}</small></div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="juzi-progress-bottom">
+              <div className="juzi-progress-panel juzi-review-panel">
+                <div className="juzi-progress-section-heading">
+                  <div><span className="juzi-progress-kicker">KEEP IT FRESH</span><h3>ทบทวนเพื่อไม่ให้ลืม</h3><p>คำศัพท์ที่ถึงเวลานำกลับมาฝึกอีกครั้ง</p></div>
+                  <span className="juzi-review-count">{dueWords.length}</span>
                 </div>
-              )}
-            </div>
+                {dueWords.length ? (
+                  <>
+                    <div className="juzi-review-words">{dueWords.slice(0, 8).map((word) => <span key={wordKey(word)}>{word.hanzi}</span>)}</div>
+                    <button onClick={() => startFlashcards(true)} className="juzi-progress-action"><GraduationCap size={16} /> เริ่มทบทวน <ArrowRight size={15} /></button>
+                  </>
+                ) : <div className="juzi-progress-empty"><span>🌿</span><strong>ไม่มีคำค้างทบทวน</strong><small>คุณจัดการคลังคำศัพท์ได้ดีมาก</small></div>}
+              </div>
+              <div className="juzi-progress-panel juzi-sentence-panel">
+                <span className="juzi-progress-kicker">A LITTLE MORE EACH DAY</span>
+                <h3>เรียนต่ออีกนิดไหม?</h3>
+                <p>ลองแยกประโยคใหม่เพื่อเพิ่มประสบการณ์อ่านภาษาจีนของคุณ</p>
+                <div className="juzi-sentence-visual" aria-hidden="true"><span>我</span><span>喜</span><span>欢</span><span>学</span><span>习</span></div>
+                <button onClick={() => setActiveTab("parse")} className="juzi-progress-action">ไปแยกประโยค <ArrowRight size={15} /></button>
+              </div>
+            </section>
           </div>
         )}
-
-        {activeTab === "scroll" && <div className="juzi-grammar-view"><GrammarScroll /></div>}
 
         {activeTab === "quiz" && (
           <div className="juzi-quiz-view" style={{ marginTop: "20px" }}>

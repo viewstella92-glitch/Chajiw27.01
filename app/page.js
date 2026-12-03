@@ -1161,7 +1161,7 @@ export default function ParseIt() {
                   const complete = task.done >= task.goal;
                   return <button key={task.label} onClick={task.action} style={{ display: "block", width: "100%", textAlign: "left", padding: "0", border: 0, background: "transparent", cursor: "pointer", color: C.ink }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                      <span style={{ width: "30px", height: "30px", borderRadius: "11px", display: "grid", placeItems: "center", background: complete ? "#DCEFE8" : ["#E9EDFF","#FCEBDD","#E7F3EC"][index], color: complete ? C.jade : [C.indigo,C.coral,C.jade][index], flexShrink: 0, fontSize: "11px", fontWeight: 850 }}>{complete ? <Check size={15} /> : String(index + 1).padStart(2,"0")}</span>
+                      <span style={{ width: "30px", height: "30px", borderRadius: "11px", display: "grid", placeItems: "center", background: complete ? "#DCEFE8" : ["#E9EDFF","#FCEBDD","#E7F3EC"][index], color: complete ? C.jade : [C.indigo,C.gold,C.jade][index], flexShrink: 0, fontSize: "11px", fontWeight: 850 }}>{complete ? <Check size={15} /> : String(index + 1).padStart(2,"0")}</span>
                       <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: "block", fontSize: "13px", fontWeight: 750 }}>{task.label}</span><span style={{ display: "block", fontSize: "11px", color: C.inkSoft, marginTop: "3px" }}>{complete ? "เรียบร้อยแล้ว" : task.detail}</span></span>
                       <ArrowRight size={15} color={C.faint} />
                     </div>
@@ -1174,7 +1174,7 @@ export default function ParseIt() {
             <section className="juzi-home-panel juzi-sentence-card" style={{ ...cardBox({ padding: "22px", borderRadius: "22px", minWidth: 0 }), background: "linear-gradient(150deg,#FFFDF7 0%,#F2F7F3 100%)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
                 <div>
-                  <div style={{ fontSize: "10px", color: C.coral, fontWeight: 850, letterSpacing: ".12em" }}>A SENTENCE TO TAKE WITH YOU</div>
+                  <div style={{ fontSize: "10px", color: C.gold, fontWeight: 850, letterSpacing: ".12em" }}>A SENTENCE TO TAKE WITH YOU</div>
                   <h3 style={{ fontSize: "19px", margin: "5px 0 0", letterSpacing: "-.02em" }}>ประโยควันนี้</h3>
                 </div>
                 <button onClick={() => speakChinese(dailySentence.hanzi)} aria-label="ฟังประโยคประจำวัน" style={sealBtnOutline(false, { padding: "8px 11px", borderRadius: "20px" })}><Volume2 size={15} /> ฟังเสียง</button>
@@ -1201,7 +1201,7 @@ export default function ParseIt() {
               <div className="juzi-home-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: "10px" }}>
                 <div style={{ background: "#F0F3FF", borderRadius: "15px", padding: "14px 12px" }}><div style={{ fontSize: "25px", fontWeight: 850, color: C.indigo }}>{savedWords.length}</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>คำศัพท์ที่บันทึก</div></div>
                 <div style={{ background: "#EAF5EF", borderRadius: "15px", padding: "14px 12px" }}><div style={{ fontSize: "25px", fontWeight: 850, color: C.jade }}>{stats.totalSentences || 0}</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>ประโยคที่แยกแล้ว</div></div>
-                <div style={{ background: "#FFF2E8", borderRadius: "15px", padding: "14px 12px" }}><div style={{ fontSize: "25px", fontWeight: 850, color: C.coral }}>{weeklyActivity}/7</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>วันที่ได้เรียนในสัปดาห์นี้</div></div>
+                <div style={{ background: "#FFF2E8", borderRadius: "15px", padding: "14px 12px" }}><div style={{ fontSize: "25px", fontWeight: 850, color: C.gold }}>{weeklyActivity}/7</div><div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "2px" }}>วันที่ได้เรียนในสัปดาห์นี้</div></div>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginTop: "20px" }}>
                 <div style={{ fontSize: "13px", fontWeight: 800 }}>จังหวะการเรียนของคุณ</div>
@@ -1223,7 +1223,7 @@ export default function ParseIt() {
                   <div style={{ fontSize: "13px", fontWeight: 850, color: C.ink }}>ถึงเวลาทบทวนคำศัพท์แล้ว</div>
                   <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "4px" }}>มี {dueWords.length} คำที่กลับมาทบทวนได้ในวันนี้</div>
                 </div>
-                <button onClick={() => startFlashcards(true)} style={sealBtnFilled({ padding: "10px 15px", background: C.coral })}>เริ่มทบทวน <ArrowRight size={14} /></button>
+                <button onClick={() => startFlashcards(true)} style={sealBtnFilled({ padding: "10px 15px", background: C.gold })}>เริ่มทบทวน <ArrowRight size={14} /></button>
               </section>
             )}
           </div>

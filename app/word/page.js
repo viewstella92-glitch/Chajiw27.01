@@ -198,7 +198,6 @@ export default function WordLearningPage() {
         @media(max-width:720px){.word-page{padding:14px 12px 50px}.word-hero{padding:22px;border-radius:22px}.word-glyph{min-width:88px;height:96px;font-size:56px;border-radius:22px}.content-grid{grid-template-columns:1fr}.panel{padding:17px}.worksheet-grid{grid-template-columns:1fr}.practice-boxes{gap:4px}.practice-cell .guide{font-size:54px}}
         @page{size:A4 portrait;margin:12mm}
         @media print{body{background:#fff!important}.word-page{max-width:none;padding:0}.back-button,.word-hero,.content-grid,.worksheet-toolbar button,.review-bar,.screen-only{display:none!important}.worksheet-panel{margin:0;padding:0;border:0;box-shadow:none}.worksheet-panel h2{font-size:16pt}.worksheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8mm 6mm}.practice-character{padding:5mm;border:1px solid #777}.practice-boxes{gap:2mm}.practice-cell{border:1px solid #777}.practice-cell:before,.practice-cell:after{border-color:#bbb}.practice-cell .guide{color:#e5e5e5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.practice-note{color:#555}}
-      `}
         /* Juzi Word Studio refresh: clearer hierarchy, calmer rhythm, safer overflow */
         body{font-family:'Noto Sans Thai',Inter,sans-serif!important;font-size:15px;line-height:1.75;color:#243B3D}
         .word-page{max-width:1040px;padding:22px 28px 72px}

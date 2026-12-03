@@ -39,6 +39,7 @@ export default function WordLearningPage() {
   const [queue, setQueue] = useState([]);
   const [queueIndex, setQueueIndex] = useState(0);
   const [rated, setRated] = useState(false);
+  const [rating, setRating] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -93,7 +94,8 @@ export default function WordLearningPage() {
   const isSaved = savedWords.some((item) => word && wordKey(item) === wordKey(word));
 
   async function rateReview(remembered) {
-    if (!word || mode !== "review" || rated) return;
+    if (!word || mode !== "review" || rated || rating) return;
+    setRating(true);
     const now = new Date();
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
     let baseWords = savedWords;
@@ -135,6 +137,7 @@ export default function WordLearningPage() {
       } catch (err) { console.warn("Juzi review cloud save failed:", err?.message || err); }
     }
     setRated(true);
+    setRating(false);
   }
 
   function goToQueue(nextIndex) {
@@ -262,7 +265,7 @@ export default function WordLearningPage() {
 
       {mode === "review" && <section className="review-bar">
         <div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#6E8580",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div>
-        {!rated ? <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="soft-button" onClick={() => rateReview(false)}><RotateCcw size={15}/> ยังจำไม่ได้</button><button className="primary-button" onClick={() => rateReview(true)}><Check size={15}/> จำได้</button></div> : <div style={{display:"flex",gap:8}}><button className="soft-button" onClick={() => goToQueue(queueIndex-1)}><ChevronLeft size={15}/> ก่อนหน้า</button><button className="primary-button" onClick={() => goToQueue(queueIndex+1)}>คำถัดไป <ChevronRight size={15}/></button></div>}
+        {!rated ? <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="soft-button" disabled={rating} onClick={() => rateReview(false)}><RotateCcw size={15}/> {rating ? "กำลังบันทึก…" : "ยังจำไม่ได้"}</button><button className="primary-button" disabled={rating} onClick={() => rateReview(true)}><Check size={15}/> {rating ? "กำลังบันทึก…" : "จำได้"}</button></div> : <div style={{display:"flex",gap:8}}><button className="soft-button" onClick={() => goToQueue(queueIndex-1)}><ChevronLeft size={15}/> ก่อนหน้า</button><button className="primary-button" onClick={() => goToQueue(queueIndex+1)}>คำถัดไป <ChevronRight size={15}/></button></div>}
       </section>}
     </main>
   );

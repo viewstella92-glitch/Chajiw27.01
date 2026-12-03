@@ -22,7 +22,7 @@ export async function POST(req) {
     const cache = getCacheClient();
     if (cache) {
       try {
-        const { data, error } = await cache.from("juzi_word_cache").select("breakdown")
+        const { data, error } = await cache.from("juzi_word_insights_cache").select("breakdown")
           .eq("hanzi", hanzi).eq("analysis_version", WORD_CACHE_VERSION).maybeSingle();
         if (!error && data?.breakdown) return NextResponse.json(data.breakdown, { headers: { "X-Juzi-Word-Cache": "HIT" } });
       } catch (err) { console.warn("Juzi word cache read failed:", err?.message || err); }
@@ -72,7 +72,7 @@ export async function POST(req) {
 
     if (cache) {
       try {
-        const { error } = await cache.from("juzi_word_cache").insert({ hanzi, pinyin, breakdown: parsed, analysis_version: WORD_CACHE_VERSION });
+        const { error } = await cache.from("juzi_word_insights_cache").insert({ hanzi, pinyin, breakdown: parsed, analysis_version: WORD_CACHE_VERSION });
         if (error && error.code !== "23505") console.warn("Juzi word cache write failed:", error.message);
       } catch (err) { console.warn("Juzi word cache write failed:", err?.message || err); }
     }

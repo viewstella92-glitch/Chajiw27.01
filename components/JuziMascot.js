@@ -6,7 +6,7 @@ import {
   Headphones, Sparkles, CircleHelp,
 } from "lucide-react";
 
-const POSES: Record<string, { Icon: LucideIcon; label: string; tint: string }> = {
+const POSES = {
   home: { Icon: House, label: "หน้าแรก", tint: "#FDE6E9" },
   analyze: { Icon: ScanSearch, label: "แกะประโยค", tint: "#FCE9D9" },
   vocabulary: { Icon: BookOpen, label: "คลังคำศัพท์", tint: "#F8E8D7" },

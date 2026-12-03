@@ -5,7 +5,7 @@ function speak(text){if(!("speechSynthesis" in window)||!text)return;window.spee
 export default function WordWritingPage(){
  const [word,setWord]=useState({hanzi:"",pinyin:"",thai:""}),[activeIndex,setActiveIndex]=useState(0),[strokeData,setStrokeData]=useState(null),[strokeError,setStrokeError]=useState(""),[loading,setLoading]=useState(false),[visibleStrokes,setVisibleStrokes]=useState(0),[playing,setPlaying]=useState(false),[showGuide,setShowGuide]=useState(true);
  const canvasRef=useRef(null),drawing=useRef(false);
- const chars=useMemo(()=>Array.from(word.hanzi||""),[word.hanzi]),currentChar=chars[activeIndex]||"",pinyinParts=useMemo(()=>word.pinyin.trim().split(/\\s+/).filter(Boolean),[word.pinyin]);
+ const chars=useMemo(()=>Array.from(word.hanzi||""),[word.hanzi]),currentChar=chars[activeIndex]||"",pinyinParts=useMemo(()=>word.pinyin.trim().split(/\s+/).filter(Boolean),[word.pinyin]);
  useEffect(()=>{const p=new URLSearchParams(window.location.search);setWord({hanzi:p.get("hanzi")||"",pinyin:p.get("pinyin")||"",thai:p.get("thai")||""});},[]);
  useEffect(()=>{if(!currentChar)return;let cancelled=false;setLoading(true);setStrokeError("");setStrokeData(null);setVisibleStrokes(0);setPlaying(false);
  fetch("https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/"+encodeURIComponent(currentChar)+".json").then(r=>{if(!r.ok)throw new Error("ไม่มีข้อมูลลำดับขีดของตัวอักษรนี้");return r.json();}).then(d=>{if(!cancelled){setStrokeData(d);setVisibleStrokes(0);}}).catch(e=>{if(!cancelled)setStrokeError(e.message||"โหลดลำดับขีดไม่สำเร็จ");}).finally(()=>{if(!cancelled)setLoading(false);});

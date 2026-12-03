@@ -852,6 +852,55 @@ export default function ParseIt() {
           .juzi-shell *, .juzi-shell *::before, .juzi-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
         }
 
+        /* Juzi playful learning identity */
+        .juzi-shell { animation: juzi-page-in .55s cubic-bezier(.2,.7,.2,1) both; }
+        @keyframes juzi-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .juzi-home > section { position: relative; overflow: hidden; border-radius: 24px !important; border: 1px solid rgba(207,224,218,.9) !important; box-shadow: 0 12px 34px rgba(35,73,67,.07) !important; transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease; }
+        .juzi-home > section:not(:first-child):hover { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(35,73,67,.12) !important; border-color: rgba(95,165,145,.55) !important; }
+        .juzi-home > section:nth-child(2)::before, .juzi-home > section:nth-child(3)::before, .juzi-home > section:nth-child(4)::before, .juzi-home > section:nth-child(5)::before { content:""; position:absolute; left:20px; right:20px; top:0; height:3px; border-radius:0 0 8px 8px; background:linear-gradient(90deg,#62B6A1,#A4C96D,#FF9B7A,#9A8CE0); opacity:.9; }
+        .juzi-home > section:first-child { min-height: 270px; border: 0 !important; border-radius: 30px !important; background: radial-gradient(circle at 82% 28%,rgba(255,255,255,.17),transparent 22%), radial-gradient(circle at 70% 100%,rgba(255,174,133,.2),transparent 28%), linear-gradient(118deg,#153C3B 0%,#176B67 54%,#4A9B83 100%) !important; box-shadow: 0 22px 54px rgba(21,83,74,.22) !important; color:#fff !important; }
+        .juzi-home > section:first-child h2 { color:#FFFDF6 !important; font-size:clamp(25px,4vw,36px) !important; letter-spacing:-.035em; }
+        .juzi-home > section:first-child p { color:rgba(248,255,250,.78) !important; }
+        .juzi-home > section:first-child .juzi-hero-copy { position:relative; z-index:2; max-width:66%; }
+        .juzi-hero-art { position:absolute; right:5%; top:50%; transform:translateY(-50%); width:250px; height:230px; display:grid; place-items:center; pointer-events:none; }
+        .juzi-hero-orbit { position:absolute; width:205px; height:205px; border:1px solid rgba(255,255,255,.26); border-radius:50%; animation:juzi-orbit 24s linear infinite; }
+        .juzi-hero-orbit::before,.juzi-hero-orbit::after { content:""; position:absolute; width:13px; height:13px; border-radius:50%; background:#FFC58C; box-shadow:0 0 0 7px rgba(255,197,140,.13); }
+        .juzi-hero-orbit::before { top:20px; left:26px; }
+        .juzi-hero-orbit::after { right:12px; bottom:36px; width:8px; height:8px; background:#A8D9C1; }
+        .juzi-hero-character { position:relative; display:grid; place-items:center; width:142px; height:142px; border-radius:38px; transform:rotate(-7deg); background:linear-gradient(145deg,#FFF9E9,#F7DDB9); color:#1A5B55; font:800 76px/1 'Noto Serif SC',serif; box-shadow:0 18px 38px rgba(7,40,37,.25),inset 0 0 0 7px rgba(255,255,255,.48); animation:juzi-float 4.8s ease-in-out infinite; }
+        .juzi-hero-sticker { position:absolute; right:5px; bottom:25px; padding:8px 12px; border-radius:14px; background:#FF987E; color:#fff; font-size:11px; font-weight:800; transform:rotate(7deg); box-shadow:0 8px 20px rgba(15,55,49,.2); }
+        @keyframes juzi-float { 0%,100%{transform:translateY(0) rotate(-7deg)} 50%{transform:translateY(-10px) rotate(-3deg)} }
+        @keyframes juzi-orbit { to { transform:rotate(360deg); } }
+        .juzi-tabs { border-color:rgba(193,218,209,.9) !important; background:rgba(255,255,255,.88) !important; box-shadow:0 14px 38px rgba(28,65,59,.12) !important; }
+        .juzi-tabs button { transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease !important; }
+        .juzi-tabs button:hover { background:#F0F7F3 !important; transform:translateX(3px) !important; }
+        .juzi-tabs button[aria-current="page"] { background:linear-gradient(135deg,#DDF2E9,#E8E9FF) !important; color:#176B67 !important; box-shadow:inset 3px 0 0 #48A58E,0 5px 14px rgba(43,113,96,.08); }
+        .juzi-word-studio { animation:juzi-studio-in .42s cubic-bezier(.2,.8,.2,1) both; border-radius:30px !important; }
+        @keyframes juzi-studio-in { from { opacity:0; transform:translateY(14px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+        .juzi-word-hero { min-height:270px; background:radial-gradient(circle at 84% 22%,rgba(255,198,144,.24),transparent 22%),radial-gradient(circle at 70% 100%,rgba(148,213,184,.22),transparent 30%),linear-gradient(125deg,#142F35 0%,#176B67 56%,#438E79 100%) !important; }
+        .juzi-word-glyph { display:inline-flex; align-items:center; justify-content:center; min-width:120px; min-height:132px; padding:10px 18px; border-radius:32px; background:linear-gradient(145deg,#FFF9EB,#F6DDB9); color:#185B55; box-shadow:0 18px 38px rgba(0,0,0,.2),inset 0 0 0 6px rgba(255,255,255,.42); transform:rotate(-4deg); animation:juzi-float 5s ease-in-out infinite; }
+        .juzi-word-step { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:13px; padding:8px 12px; font-size:11px; transition:background .2s ease,transform .2s ease; }
+        .juzi-word-step:hover { background:rgba(255,255,255,.22); transform:translateY(-2px); }
+        .juzi-word-studio button { transition:transform .18s ease,box-shadow .18s ease,background .18s ease !important; }
+        .juzi-word-studio button:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(23,75,66,.12); }
+        .juzi-word-studio [data-learning-panel] { border-radius:20px !important; }
+        .juzi-home button { transition:transform .18s ease,box-shadow .18s ease,filter .18s ease !important; }
+        .juzi-home button:hover { filter:saturate(1.08); }
+        .juzi-home button:active,.juzi-word-studio button:active { transform:scale(.98) !important; }
+        @media (max-width: 760px) {
+          .juzi-home > section:first-child { min-height:250px; }
+          .juzi-home > section:first-child .juzi-hero-copy { max-width:100%; padding-right:0; }
+          .juzi-hero-art { width:116px; height:120px; right:10px; top:auto; bottom:4px; transform:none; opacity:.28; }
+          .juzi-hero-orbit { width:108px; height:108px; }
+          .juzi-hero-character { width:78px; height:78px; min-height:78px; min-width:78px; border-radius:24px; font-size:43px; }
+          .juzi-hero-sticker { display:none; }
+          .juzi-home > section:first-child h2 { max-width:88%; }
+          .juzi-word-glyph { min-width:82px; min-height:90px; font-size:62px !important; border-radius:24px; }
+          .juzi-word-hero { min-height:230px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .juzi-hero-orbit,.juzi-hero-character,.juzi-shell,.juzi-word-studio { animation:none !important; }
+        }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
@@ -1008,9 +1057,13 @@ export default function ParseIt() {
 
         {activeTab === "home" && (
           <div className="juzi-home" style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
-            <section style={{ ...cardBox({ padding: "22px", borderRadius: "14px" }), background: "linear-gradient(135deg, #F0F7F5 0%, #E4F0EB 100%)", position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", right: "-18px", top: "-28px", width: "150px", height: "150px", borderRadius: "50%", background: "rgba(67,138,115,.10)" }} />
-              <div style={{ position: "relative" }}>
+            <section className="juzi-home-hero" style={{ ...cardBox({ padding: "clamp(22px,3.5vw,38px)", borderRadius: "30px" }), position: "relative", overflow: "hidden" }}>
+              <div className="juzi-hero-art" aria-hidden="true">
+                <div className="juzi-hero-orbit" />
+                <div className="juzi-hero-character">学</div>
+                <div className="juzi-hero-sticker">每天进步一点 ✦</div>
+              </div>
+              <div className="juzi-hero-copy">
                 <div style={{ fontSize: "12px", color: C.gold, fontWeight: 800, letterSpacing: ".08em" }}>{greeting} · JUZI DAILY</div>
                 <h2 style={{ margin: "8px 0 5px", fontSize: "clamp(21px, 4vw, 28px)", lineHeight: 1.35, color: C.ink }}>วันนี้มาเรียนภาษาจีนกันสักนิดนะ</h2>
                 <p style={{ margin: 0, color: C.inkSoft, fontSize: "13px", lineHeight: 1.65 }}>ไม่ต้องใช้เวลานาน แค่เรียนรู้อะไรใหม่ ๆ วันละนิดก็มีความหมาย</p>
@@ -1306,19 +1359,19 @@ export default function ParseIt() {
 
             {previewWord && (
               <div className="juzi-word-studio" style={{ marginTop: "26px", overflow: "hidden", borderRadius: "26px", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 24px 70px rgba(24,57,51,.12)" }}>
-                <div style={{ position: "relative", overflow: "hidden", padding: "clamp(22px,4vw,42px)", background: "radial-gradient(circle at 82% 18%, rgba(124,188,165,.32), transparent 28%), linear-gradient(125deg,#142F2D 0%,#205B54 58%,#347C6B 100%)", color: "#F9F8F1" }}>
+                <div className="juzi-word-hero" style={{ position: "relative", overflow: "hidden", padding: "clamp(22px,4vw,42px)", color: "#F9F8F1" }}>
                   <div style={{ position: "absolute", right: "-18px", bottom: "-78px", fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(180px,30vw,300px)", lineHeight: 1, color: "rgba(255,255,255,.055)", pointerEvents: "none" }}>{previewWord.hanzi?.[0]}</div>
                   <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px", flexWrap: "wrap" }}>
-                    <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>WORD LEARNING STUDIO</div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap", marginTop: "12px" }}>
-                        <span style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
+                    <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>✦ WORD LEARNING STUDIO · 字词探索</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "22px", flexWrap: "wrap", marginTop: "16px" }}>
+                        <span className="juzi-word-glyph" style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
                         <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai}</div>{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
                       </div>
                     </div>
                     <button onClick={() => speakChinese(previewWord.hanzi)} style={{ border: "1px solid rgba(255,255,255,.28)", background: "rgba(255,255,255,.12)", color: "white", borderRadius: "16px", padding: "12px 16px", display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}><Volume2 size={17}/> ฟังเสียง</button>
                   </div>
                   <div style={{ position: "relative", marginTop: "24px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    {["① เข้าใจความหมาย","② แกะโครงสร้าง","③ ฝึกเขียนและจำ"].map((label)=><span key={label} style={{ background: "rgba(255,255,255,.12)", border: "1px solid rgba(255,255,255,.18)", borderRadius: "99px", padding: "6px 11px", fontSize: "11px" }}>{label}</span>)}
+                    {["01 · เข้าใจความหมาย","02 · แกะโครงสร้าง","03 · ฝึกเขียนและจำ"].map((label)=><span key={label} className="juzi-word-step">{label}</span>)}
                   </div>
                 </div>
                 <div style={{ padding: "clamp(16px,3vw,30px)" }}>

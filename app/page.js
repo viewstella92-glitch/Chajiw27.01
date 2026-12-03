@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import JuziMascot from "../components/JuziMascot";
 import {
   Loader2,
   ArrowRight,
@@ -1311,10 +1312,10 @@ export default function ParseIt() {
 
         {/* Tabs */}
         <nav className="juzi-tabs" aria-label="เมนูหลัก">
-          <button onClick={() => {setActiveTab("home");setShowSaved(false);}} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><LayoutDashboard size={19}/><span>หน้าแรก</span></button>
-          <button onClick={() => {setActiveTab("vocab");setShowSaved(true);}} aria-current={activeTab === "vocab" ? "page" : undefined} style={tabStyle(activeTab === "vocab")}><BookMarked size={19}/><span>คำศัพท์</span></button>
-          <button onClick={() => {setActiveTab("quiz");setShowSaved(false);}} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><Puzzle size={19}/><span>ฝึก</span></button>
-          <button onClick={() => {setActiveTab("dashboard");setShowSaved(false);}} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><User size={19}/><span>ฉัน</span></button>
+          <button onClick={() => {setActiveTab("home");setShowSaved(false);}} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><JuziMascot pose="home" size={25}/><span>หน้าแรก</span></button>
+          <button onClick={() => {setActiveTab("vocab");setShowSaved(true);}} aria-current={activeTab === "vocab" ? "page" : undefined} style={tabStyle(activeTab === "vocab")}><JuziMascot pose="vocabulary" size={25}/><span>คำศัพท์</span></button>
+          <button onClick={() => {setActiveTab("quiz");setShowSaved(false);}} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><JuziMascot pose="practice" size={25}/><span>ฝึก</span></button>
+          <button onClick={() => {setActiveTab("dashboard");setShowSaved(false);}} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><JuziMascot pose="progress" size={25}/><span>ฉัน</span></button>
         </nav>
 
         {activeTab === "home" && (

@@ -690,7 +690,6 @@ export default function ParseIt() {
   const milestoneStart = previousMilestone?.target || 0;
   const milestoneProgress = savedWords.length >= 100 ? 100 : Math.min(100, Math.round(((savedWords.length - milestoneStart) / Math.max(1, nextMilestone.target - milestoneStart)) * 100));
   const hourNow = new Date().getHours();
-  const greeting = hourNow < 11 ? "อรุณสวัสดิ์" : hourNow < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น";
   const weeklyActivity = activity.filter((date) => daysBetween(date, todayDate) >= 0 && daysBetween(date, todayDate) < 7).length;
   const currentStreak = (() => {
     let count = 0;
@@ -748,7 +747,7 @@ export default function ParseIt() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #FFF9F3 0%, #FFF4EA 100%)", fontFamily: "'Noto Sans Thai', 'Inter', sans-serif", color: C.ink }}>
+    <div style={{ minHeight: "100vh", background: "linear-gradient(180deg, #FFF8F2 0%, #FFF1E8 100%)", fontFamily: "'Noto Sans Thai', 'Inter', sans-serif", color: C.ink }}>
       <style>{`
 
         /* Juzi warm illustrated mobile-first identity */

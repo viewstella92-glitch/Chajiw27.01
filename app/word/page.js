@@ -198,7 +198,81 @@ export default function WordLearningPage() {
         @media(max-width:720px){.word-page{padding:14px 12px 50px}.word-hero{padding:22px;border-radius:22px}.word-glyph{min-width:88px;height:96px;font-size:56px;border-radius:22px}.content-grid{grid-template-columns:1fr}.panel{padding:17px}.worksheet-grid{grid-template-columns:1fr}.practice-boxes{gap:4px}.practice-cell .guide{font-size:54px}}
         @page{size:A4 portrait;margin:12mm}
         @media print{body{background:#fff!important}.word-page{max-width:none;padding:0}.back-button,.word-hero,.content-grid,.worksheet-toolbar button,.review-bar,.screen-only{display:none!important}.worksheet-panel{margin:0;padding:0;border:0;box-shadow:none}.worksheet-panel h2{font-size:16pt}.worksheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8mm 6mm}.practice-character{padding:5mm;border:1px solid #777}.practice-boxes{gap:2mm}.practice-cell{border:1px solid #777}.practice-cell:before,.practice-cell:after{border-color:#bbb}.practice-cell .guide{color:#e5e5e5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.practice-note{color:#555}}
-      `}</style>
+      `}
+        /* Juzi Word Studio refresh: clearer hierarchy, calmer rhythm, safer overflow */
+        body{font-family:'Noto Sans Thai',Inter,sans-serif!important;font-size:15px;line-height:1.75;color:#243B3D}
+        .word-page{max-width:1040px;padding:22px 28px 72px}
+        .word-page button{font-family:'Noto Sans Thai',Inter,sans-serif}
+        .word-page h2{font-family:'Noto Sans Thai',sans-serif;font-size:18px!important;font-weight:700;letter-spacing:-.025em;line-height:1.45}
+        .back-button,.soft-button,.primary-button{font-size:13px;min-height:42px;border-radius:12px}
+        .word-hero{margin-top:14px;padding:28px 32px;border-radius:25px;box-shadow:0 16px 36px rgba(28,75,73,.12)}
+        .eyebrow{font-size:10px;letter-spacing:.12em}
+        .word-title{gap:22px}
+        .word-glyph{font-family:'Noto Serif SC',serif;font-size:70px;width:116px;min-width:116px;height:116px;border-radius:24px;transform:none}
+        .word-title>div:last-child>div:nth-child(2){font-family:'Noto Sans Thai',sans-serif;font-size:27px!important;line-height:1.4;letter-spacing:-.03em}
+        .word-pinyin{font-size:17px;line-height:1.5}
+        .word-meaning{font-size:15px;line-height:1.65}
+        .content-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:14px;margin-top:14px;align-items:start}
+        .panel{padding:20px;border-radius:19px;box-shadow:0 5px 20px rgba(34,67,58,.035)}
+        .panel-sub{font-size:12px;line-height:1.75;margin-bottom:13px}
+        .char-list{gap:9px}
+        .char-card{padding:13px;border-radius:14px}
+        .char-large,.component-chip strong,.related-chip strong,.practice-head strong,.example-hanzi,.insight-chip strong{font-family:'Noto Serif SC',serif}
+        .char-meta{font-size:12px;line-height:1.8}
+        .section-label{font-size:11px;letter-spacing:0;margin-top:11px}
+        .component-chip,.related-chip{max-width:100%;min-width:0}
+        .related-chip small{overflow-wrap:anywhere;line-height:1.5}
+        .tip-box{font-size:12px;line-height:1.8}
+        .word-insight-panel{margin-top:14px}
+        .insight-intro{align-items:center}
+        .insight-highlight{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+        .insight-box{min-width:0;padding:13px;border-radius:14px}
+        .insight-copy{font-size:13px;line-height:1.85;overflow-wrap:anywhere}
+        .insight-tabs{margin:15px 0 10px;gap:6px}
+        .insight-tab{font-size:12px;padding:8px 12px}
+        .example-card{padding:13px;border-radius:13px}
+        .example-hanzi{font-size:21px;line-height:1.55}
+        .example-pinyin,.example-meaning{font-size:12px;line-height:1.75}
+        .insight-chip{max-width:100%;min-width:0;overflow-wrap:anywhere}
+        .insight-chip span{min-width:0}
+        .insight-chip small{line-height:1.55;overflow-wrap:anywhere}
+        .worksheet-panel{margin-top:14px;padding:17px 20px}
+        .worksheet-toolbar{align-items:center}
+        .worksheet-panel .panel-sub{max-width:570px}
+        .review-bar{margin-top:14px}
+        .practice-note{font-size:10px;line-height:1.7}
+        @media(max-width:760px){
+          .word-page{padding:13px 13px 48px}
+          .word-hero{padding:20px;border-radius:20px}
+          .word-glyph{width:86px;min-width:86px;height:92px;font-size:53px;border-radius:19px}
+          .word-title{gap:15px;flex-wrap:nowrap;align-items:center}
+          .word-title>div:last-child{min-width:0}
+          .word-title>div:last-child>div:nth-child(2){font-size:23px!important;overflow-wrap:anywhere}
+          .word-pinyin{font-size:15px}
+          .word-meaning{font-size:14px}
+          .content-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+          .panel{padding:16px;border-radius:17px}
+          .insight-highlight{grid-template-columns:minmax(0,1fr)}
+          .insight-intro{align-items:flex-start}
+          .insight-badge{white-space:normal}
+          .worksheet-panel{padding:16px}
+          .worksheet-toolbar{align-items:flex-start}
+          .worksheet-toolbar .primary-button{width:100%}
+          .hero-actions{gap:7px}
+          .hero-actions button{flex:1 1 auto}
+          .review-bar{align-items:flex-start}
+        }
+        @media(max-width:380px){
+          .word-title{gap:11px}
+          .word-glyph{width:72px;min-width:72px;height:78px;font-size:45px}
+          .word-title>div:last-child>div:nth-child(2){font-size:20px!important}
+          .hero-actions button{width:100%}
+          .insight-tabs{display:grid;grid-template-columns:1fr}
+          .insight-tab{text-align:center}
+        }
+        @media(prefers-reduced-motion:reduce){.related-chip{transition:none}.related-chip:hover{transform:none}}
+
+      </style>
 
       <button className="back-button" onClick={() => window.location.href = "/"}><ArrowLeft size={16}/> กลับคลังคำศัพท์</button>
       <section className="word-hero">

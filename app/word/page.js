@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Volume2, Printer, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle } from "lucide-react";
+import { ArrowLeft, Volume2, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle, Maximize2 } from "lucide-react";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 
 const SAVED_KEY = "parseit:saved-words";
@@ -203,7 +203,7 @@ export default function WordLearningPage() {
         </div>
         <div className="hero-actions">
           <button className="soft-button" onClick={() => speak(word.hanzi)}><Volume2 size={15}/> ฟังการออกเสียง</button>
-          <button className="soft-button" onClick={() => window.print()}><Printer size={15}/> พิมพ์ใบฝึก A4</button>
+          <button className="soft-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><PenLine size={15}/> เปิดพื้นที่ฝึกเขียน</button>
         </div>
       </section>
 
@@ -255,17 +255,11 @@ export default function WordLearningPage() {
 
       <section className="panel worksheet-panel">
         <div className="worksheet-toolbar">
-          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>กระดาษฝึกเขียน · 书写练习</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>แยกตัวอักษรทีละตัว มีช่องตารางให้คัดและเขียนจากความจำ</p></div>
-          <button className="primary-button" onClick={() => window.print()}><Printer size={15}/> พิมพ์กระดาษ A4</button>
+          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>พร้อมฝึกเขียนคำนี้หรือยัง?</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>เปิดกระดานฝึกเขียนเต็มหน้า มีพื้นที่ขนาดใหญ่ แยกทีละตัวอักษร พร้อมลำดับขีดเป็นแนวทาง</p></div>
+          <button className="primary-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><Maximize2 size={15}/> ฝึกเขียนเต็มหน้า</button>
         </div>
-        <div className="worksheet-grid">
-          {characters.map((char,index)=><article className="practice-character" key={char+index}>
-            <div className="practice-head"><strong>{char}</strong><span>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || ""} · ตัวที่ {index+1} จาก {characters.length}</span></div>
-            <div className="practice-boxes">
-              {[0,1,2,3].map((cell)=><div className="practice-cell" key={cell}>{cell===0?<span className="guide">{char}</span>:null}<span className="cell-number">{cell===0?"ตัวอย่าง":cell}</span></div>)}
-            </div>
-            <div className="practice-note">ช่องแรกเป็นแบบจางสำหรับดูรูปทรง · ช่องถัดไปลองเขียนด้วยตัวเอง</div>
-          </article>)}
+        <div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:14}}>
+          {characters.map((char,index)=><div key={char+index} style={{padding:"10px 15px",borderRadius:13,background:"#F4F8F5",border:"1px solid #DCE8E1",textAlign:"center",minWidth:76}}><div style={{font:"30px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:10,color:"#728A82"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
         </div>
       </section>
 

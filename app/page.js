@@ -595,8 +595,8 @@ export default function ParseIt() {
   }
   function openPreview(w) {
     if (!w?.hanzi) return;
-    const params = new URLSearchParams({ hanzi: w.hanzi, pinyin: w.pinyin || "", thai: w.thai || "" });
-    window.location.href = "/word?" + params.toString();
+    setPreviewWord(w);
+    loadBreakdown(w);
   }
 
   // ---- quiz ----
@@ -608,7 +608,9 @@ export default function ParseIt() {
       : mode === "due"
         ? [...duePool, ...shuffleArray(savedWords.length).map((i) => savedWords[i]).filter((w) => !duePool.some((d) => wordKey(d) === wordKey(w)))]
         : savedWords;
-    const pool = basePool.slice(0, Math.min(8, basePool.length));
+    const pool = shuffleArray(basePool.length)
+      .slice(0, Math.min(8, basePool.length))
+      .map((i) => basePool[i]);
     const order = shuffleArray(pool.length);
     const questions = order.map((idx) => {
       const correct = pool[idx];
@@ -634,7 +636,10 @@ export default function ParseIt() {
   function answerQuiz(i) {
     if (quizSelected !== null) return;
     setQuizSelected(i);
-    if (i === quizQuestions[quizIdx].correctIndex) setQuizScore((s) => s + 1);
+    if (i === quizQuestions[quizIdx].correctIndex) {
+      setQuizScore((s) => s + 1);
+      markReviewed(quizQuestions[quizIdx].word);
+    }
   }
   function nextQuiz() {
     setQuizSelected(null);
@@ -1073,7 +1078,11 @@ export default function ParseIt() {
                       <div key={k + i} style={{ borderBottom: `1px solid ${C.cardEdge}` }}>
                         <div
                           className="cj-word"
-                          onClick={() => openPreview(w)}
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={open}
+                          onClick={() => toggleExpand(w)}
+                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleExpand(w); } }}
                           style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 4px", cursor: "pointer", flexWrap: "wrap" }}
                         >
                           <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", minWidth: "44px" }}>{w.hanzi}</div>
@@ -1324,6 +1333,12 @@ export default function ParseIt() {
                 className="cj-textarea"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (input.trim() && !loading) segment(input);
+                  }
+                }}
                 placeholder="输入中文… เช่น 我明天要去图书馆看书。"
                 rows={3}
                 lang="zh"
@@ -1455,7 +1470,11 @@ export default function ParseIt() {
             )}
 
             {previewWord && (
-              <div className="juzi-word-studio" style={{ marginTop: "26px", overflow: "hidden", borderRadius: "26px", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 24px 70px rgba(24,57,51,.12)" }}>
+              <div className="juzi-word-sheet-backdrop" onClick={() => setPreviewWord(null)} style={{ position: "fixed", inset: 0, zIndex: 1200, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0", background: "rgba(19,39,38,.48)", backdropFilter: "blur(3px)" }}>
+              <div className="juzi-word-studio" role="dialog" aria-modal="true" aria-label={`รายละเอียดคำศัพท์ ${previewWord.hanzi}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "min(100%, 760px)", maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", borderRadius: "24px 24px 0 0", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 -18px 60px rgba(24,57,51,.2)", paddingBottom: "max(18px, env(safe-area-inset-bottom))" }}>
+                <div style={{ position: "sticky", top: 0, zIndex: 5, display: "flex", justifyContent: "flex-end", padding: "10px 14px 0", background: "#FFFFFF" }}>
+                  <button type="button" onClick={() => setPreviewWord(null)} aria-label="ปิดรายละเอียดคำศัพท์" style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #DCE7E2", background: "#F4F8F6", color: C.ink, display: "grid", placeItems: "center", cursor: "pointer" }}><X size={18}/></button>
+                </div>
                 <div className="juzi-word-hero" style={{ position: "relative", overflow: "hidden", padding: "clamp(22px,4vw,42px)", color: "#F9F8F1" }}>
                   <div style={{ position: "absolute", right: "-18px", bottom: "-78px", fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(180px,30vw,300px)", lineHeight: 1, color: "rgba(255,255,255,.055)", pointerEvents: "none" }}>{previewWord.hanzi?.[0]}</div>
                   <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px", flexWrap: "wrap" }}>
@@ -1555,6 +1574,7 @@ export default function ParseIt() {
                 )}
                 {activeBreakdown?.status === "done" && <WritingPractice hanzi={previewWord.hanzi} />}
                 </div>
+              </div>
               </div>
             )}
 

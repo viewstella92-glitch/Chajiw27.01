@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Volume2, Printer, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle } from "lucide-react";
+import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 
 const SAVED_KEY = "parseit:saved-words";
 const QUEUE_KEY = "parseit:review-queue";
@@ -91,23 +92,46 @@ export default function WordLearningPage() {
   const pinyinParts = useMemo(() => splitPinyin(word?.pinyin, characters.length), [word?.pinyin, characters.length]);
   const isSaved = savedWords.some((item) => word && wordKey(item) === wordKey(word));
 
-  function rateReview(remembered) {
-    if (!word || mode !== "review") return;
+  async function rateReview(remembered) {
+    if (!word || mode !== "review" || rated) return;
     const now = new Date();
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
-    const updated = savedWords.map((item) => wordKey(item) === wordKey(word)
+    let baseWords = savedWords;
+    let cloudPayload = null;
+    if (cloudEnabled) {
+      try {
+        cloudPayload = await loadCloudData();
+        if (Array.isArray(cloudPayload?.savedWords)) {
+          const cloudWord = cloudPayload.savedWords.find((item) => wordKey(item) === wordKey(word));
+          const localWord = savedWords.find((item) => wordKey(item) === wordKey(word));
+          if (cloudWord && localWord) {
+            baseWords = savedWords.map((item) => wordKey(item) === wordKey(word)
+              ? { ...item, reviewCount: Math.max(item.reviewCount || 0, cloudWord.reviewCount || 0), lastReviewed: [item.lastReviewed, cloudWord.lastReviewed].filter(Boolean).sort().at(-1) || null }
+              : item);
+          }
+        }
+      } catch (err) { console.warn("Juzi review cloud read failed:", err?.message || err); }
+    }
+    const updated = baseWords.map((item) => wordKey(item) === wordKey(word)
       ? { ...item, reviewCount: remembered ? (item.reviewCount || 0) + 1 : 0, lastReviewed: today, updatedAt: now.toISOString() }
       : item);
     setSavedWords(updated);
+    let nextStats = { date: today, sentences: 0, newWords: 0, reviews: 0, listening: 0 };
+    let nextActivity = readJSON("parseit:activity", []);
     try {
       localStorage.setItem(SAVED_KEY, JSON.stringify(updated));
-      const statsKey = "parseit:daily-stats";
-      const previousStats = readJSON(statsKey, { date: today, sentences: 0, newWords: 0, reviews: 0, listening: 0 });
-      const baseStats = previousStats.date === today ? previousStats : { date: today, sentences: 0, newWords: 0, reviews: 0, listening: 0 };
-      localStorage.setItem(statsKey, JSON.stringify({ ...baseStats, reviews: (baseStats.reviews || 0) + 1 }));
-      const activity = readJSON("parseit:activity", []);
-      if (!activity.includes(today)) localStorage.setItem("parseit:activity", JSON.stringify([...activity, today]));
+      const previousStats = readJSON("parseit:daily-stats", nextStats);
+      const baseStats = previousStats.date === today ? previousStats : nextStats;
+      nextStats = { ...baseStats, reviews: (baseStats.reviews || 0) + 1 };
+      if (!nextActivity.includes(today)) nextActivity = [...nextActivity, today];
+      localStorage.setItem("parseit:daily-stats", JSON.stringify(nextStats));
+      localStorage.setItem("parseit:activity", JSON.stringify(nextActivity));
     } catch {}
+    if (cloudEnabled) {
+      try {
+        await saveCloudData({ ...(cloudPayload || {}), savedWords: updated, dailyStats: nextStats, activity: nextActivity });
+      } catch (err) { console.warn("Juzi review cloud save failed:", err?.message || err); }
+    }
     setRated(true);
   }
 

@@ -1,0 +1,235 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Volume2, Printer, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle } from "lucide-react";
+
+const SAVED_KEY = "parseit:saved-words";
+const QUEUE_KEY = "parseit:review-queue";
+const BREAKDOWN_PREFIX = "parseit-cache:breakdown-v2:";
+
+function wordKey(word) {
+  return `${word.hanzi}__${word.pinyin || ""}`;
+}
+function speak(text) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "zh-CN";
+  utterance.rate = 0.78;
+  window.speechSynthesis.speak(utterance);
+}
+function readJSON(key, fallback) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+}
+function splitPinyin(value, count) {
+  const parts = String(value || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === count) return parts;
+  if (count === 1) return [value || ""];
+  return Array.from({ length: count }, (_, i) => parts[i] || (i === 0 ? value || "" : ""));
+}
+
+export default function WordLearningPage() {
+  const [word, setWord] = useState(null);
+  const [savedWords, setSavedWords] = useState([]);
+  const [breakdown, setBreakdown] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [mode, setMode] = useState("learn");
+  const [queue, setQueue] = useState([]);
+  const [queueIndex, setQueueIndex] = useState(0);
+  const [rated, setRated] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const reviewMode = params.get("mode") === "review";
+    const saved = readJSON(SAVED_KEY, []);
+    const reviewQueue = reviewMode ? readJSON(QUEUE_KEY, []) : [];
+    const index = Math.max(0, Number(params.get("index") || 0));
+    const selected = reviewMode
+      ? saved.find((item) => item.hanzi === reviewQueue[index]?.hanzi && (item.pinyin || "") === (reviewQueue[index]?.pinyin || "")) || reviewQueue[index]
+      : { hanzi: params.get("hanzi") || "", pinyin: params.get("pinyin") || "", thai: params.get("thai") || "" };
+    setSavedWords(saved);
+    setMode(reviewMode ? "review" : "learn");
+    setQueue(reviewQueue);
+    setQueueIndex(index);
+    setWord(selected?.hanzi ? selected : null);
+  }, []);
+
+  useEffect(() => {
+    if (!word?.hanzi) return;
+    let cancelled = false;
+    setLoading(true);
+    setError("");
+    setBreakdown(null);
+    const key = `${word.hanzi}__${word.pinyin || ""}`;
+    const cached = readJSON(BREAKDOWN_PREFIX + key, null);
+    if (cached) {
+      setBreakdown({ chars: cached });
+      setLoading(false);
+      return;
+    }
+    fetch("/api/breakdown", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hanzi: word.hanzi, pinyin: word.pinyin || "" }),
+    })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || data.error) throw new Error(data.error || "โหลดข้อมูลคำศัพท์ไม่สำเร็จ");
+        if (!Array.isArray(data.chars)) throw new Error("ข้อมูลแยกตัวอักษรไม่สมบูรณ์");
+        if (!cancelled) {
+          setBreakdown(data);
+          try { localStorage.setItem(BREAKDOWN_PREFIX + key, JSON.stringify(data.chars)); } catch {}
+        }
+      })
+      .catch((err) => { if (!cancelled) setError(err.message || "เกิดข้อผิดพลาด"); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [word?.hanzi, word?.pinyin]);
+
+  const characters = useMemo(() => Array.from(word?.hanzi || ""), [word?.hanzi]);
+  const pinyinParts = useMemo(() => splitPinyin(word?.pinyin, characters.length), [word?.pinyin, characters.length]);
+  const isSaved = savedWords.some((item) => word && wordKey(item) === wordKey(word));
+
+  function rateReview(remembered) {
+    if (!word || mode !== "review") return;
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    const updated = savedWords.map((item) => wordKey(item) === wordKey(word)
+      ? { ...item, reviewCount: remembered ? (item.reviewCount || 0) + 1 : 0, lastReviewed: today, updatedAt: now.toISOString() }
+      : item);
+    setSavedWords(updated);
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(updated)); } catch {}
+    setRated(true);
+  }
+
+  function goToQueue(nextIndex) {
+    if (nextIndex < 0 || nextIndex >= queue.length) {
+      window.location.href = "/";
+      return;
+    }
+    window.location.href = "/word?mode=review&index=" + nextIndex;
+  }
+
+  if (!word) {
+    return <main className="word-page"><button className="back-button" onClick={() => window.location.href = "/"}><ArrowLeft size={17}/> กลับหน้าหลัก</button><p>ไม่พบคำศัพท์ที่ต้องการเปิด</p></main>;
+  }
+
+  return (
+    <main className="word-page">
+      <style>{`
+        *{box-sizing:border-box} body{margin:0;background:#F5F8F5;color:#20343A;font-family:Inter,'Noto Sans Thai',sans-serif}
+        .word-page{max-width:1120px;margin:0 auto;padding:26px 24px 80px}
+        .back-button,.soft-button,.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:10px 15px;font:700 13px inherit;cursor:pointer}
+        .back-button,.soft-button{background:#fff;border:1px solid #DCE8E4;color:#35545A}
+        .primary-button{background:#176B67;border:1px solid #176B67;color:#fff}
+        .word-hero{margin-top:18px;padding:32px;border-radius:28px;color:#fff;background:radial-gradient(circle at 84% 18%,rgba(255,190,139,.25),transparent 24%),linear-gradient(120deg,#203A52,#176B67 65%,#559A84);box-shadow:0 20px 50px rgba(28,75,73,.16)}
+        .eyebrow{font-size:10px;letter-spacing:.16em;font-weight:850;color:#A9DDC8}.word-title{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+        .word-glyph{font:700 76px 'Noto Serif SC',serif;min-width:126px;height:136px;display:grid;place-items:center;border-radius:30px;background:linear-gradient(145deg,#FFF9E9,#F4DDBB);color:#1D5B56;box-shadow:0 15px 30px #153d3d66;transform:rotate(-4deg)}
+        .word-pinyin{font-size:19px;color:#C6E5D9;margin-top:7px}.word-meaning{font-size:17px;margin-top:5px;color:#fff}.hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}
+        .content-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.panel{background:#fff;border:1px solid #E0EAE5;border-radius:22px;padding:22px;box-shadow:0 9px 28px rgba(34,67,58,.045);min-width:0}
+        .panel h2{font-size:17px;margin:0 0 5px;color:#24434A}.panel-sub{font-size:11px;color:#899A98;margin:0 0 16px;line-height:1.6}.char-list{display:grid;gap:12px}
+        .char-card{border:1px solid #E3ECE7;border-radius:17px;padding:15px;background:linear-gradient(145deg,#FCFDFC,#F5F9F6)}
+        .char-head{display:flex;align-items:center;gap:12px}.char-large{font:700 40px 'Noto Serif SC',serif;color:#176B67}.char-meta{font-size:12px;color:#60777A;line-height:1.7}.tag{display:inline-block;margin:7px 5px 0 0;padding:5px 8px;border-radius:9px;background:#EAF4EF;color:#3D806A;font-size:10px}
+        .component-row,.related-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.component-chip,.related-chip{border:1px solid #E1EAE5;border-radius:11px;background:#fff;padding:8px 10px}.component-chip strong,.related-chip strong{font:700 20px 'Noto Serif SC',serif;color:#315D57}.component-chip small,.related-chip small{display:block;color:#7D9290;font-size:10px;margin-top:3px}
+        .tip-box{margin-top:11px;border-radius:13px;padding:11px 12px;background:#FFF5E9;color:#866447;font-size:12px;line-height:1.7}.section-label{font-size:10px;letter-spacing:.08em;font-weight:850;color:#7C9C8E;margin-top:13px}
+        .worksheet-panel{margin-top:18px}.worksheet-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.worksheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+        .practice-character{border:1px solid #DDE8E2;border-radius:15px;padding:12px;background:#FBFDFB;break-inside:avoid}.practice-head{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}.practice-head strong{font:700 25px 'Noto Serif SC',serif;color:#176B67}.practice-head span{font-size:11px;color:#6D8582}
+        .practice-boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.practice-cell{aspect-ratio:1;border:1px solid #B9C9C0;border-radius:3px;position:relative;display:grid;place-items:center;background:#fff;overflow:hidden}
+        .practice-cell:before,.practice-cell:after{content:"";position:absolute;pointer-events:none}.practice-cell:before{left:50%;top:0;bottom:0;border-left:1px dashed #D7E1DB}.practice-cell:after{top:50%;left:0;right:0;border-top:1px dashed #D7E1DB}
+        .practice-cell .guide{font:60px 'Noto Serif SC',serif;color:#DCE5DF;z-index:1}.practice-cell .cell-number{position:absolute;top:3px;left:4px;color:#A5B4AC;font-size:8px}
+        .practice-note{font-size:10px;color:#8A9A94;margin-top:8px}.review-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:15px 18px;border-radius:18px;background:#EEF6F1;border:1px solid #D9E9DF}
+        .loading{padding:22px;border-radius:16px;background:#F4F8F5;color:#6E8580;font-size:13px}.error{padding:14px;border-radius:14px;background:#FFF0ED;color:#A65B4C;font-size:12px}
+        @media(max-width:720px){.word-page{padding:14px 12px 50px}.word-hero{padding:22px;border-radius:22px}.word-glyph{min-width:88px;height:96px;font-size:56px;border-radius:22px}.content-grid{grid-template-columns:1fr}.panel{padding:17px}.worksheet-grid{grid-template-columns:1fr}.practice-boxes{gap:4px}.practice-cell .guide{font-size:54px}}
+        @page{size:A4 portrait;margin:12mm}
+        @media print{body{background:#fff!important}.word-page{max-width:none;padding:0}.back-button,.word-hero,.content-grid,.worksheet-toolbar button,.review-bar,.screen-only{display:none!important}.worksheet-panel{margin:0;padding:0;border:0;box-shadow:none}.worksheet-panel h2{font-size:16pt}.worksheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8mm 6mm}.practice-character{padding:5mm;border:1px solid #777}.practice-boxes{gap:2mm}.practice-cell{border:1px solid #777}.practice-cell:before,.practice-cell:after{border-color:#bbb}.practice-cell .guide{color:#e5e5e5!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.practice-note{color:#555}}
+      `}</style>
+
+      <button className="back-button" onClick={() => window.location.href = "/"}><ArrowLeft size={16}/> กลับคลังคำศัพท์</button>
+      <section className="word-hero">
+        <div className="eyebrow">{mode === "review" ? "REVIEW SESSION · 复习" : "WORD LEARNING STUDIO · 字词探索"}</div>
+        <div className="word-title" style={{marginTop:16}}>
+          <div className="word-glyph">{word.hanzi}</div>
+          <div>
+            <div style={{fontSize:12,color:"#B7DCCD"}}>คำศัพท์ที่กำลังเรียน</div>
+            <div style={{fontSize:25,fontWeight:850,marginTop:4}}>{word.hanzi}</div>
+            <div className="word-pinyin">{word.pinyin || "ยังไม่มี Pinyin"}</div>
+            <div className="word-meaning">{word.thai || "ยังไม่มีคำแปล"}</div>
+            <div style={{fontSize:11,color:"#C8E0D7",marginTop:8}}>{word.pos ? "词性 · "+word.pos : ""}{word.hsk ? "   ·   HSK "+word.hsk : ""}</div>
+          </div>
+        </div>
+        <div className="hero-actions">
+          <button className="soft-button" onClick={() => speak(word.hanzi)}><Volume2 size={15}/> ฟังการออกเสียง</button>
+          <button className="soft-button" onClick={() => window.print()}><Printer size={15}/> พิมพ์ใบฝึก A4</button>
+        </div>
+      </section>
+
+      <div className="content-grid">
+        <section className="panel">
+          <h2><Puzzle size={17} style={{verticalAlign:"-3px",marginRight:7}}/>รากคำและส่วนประกอบ</h2>
+          <p className="panel-sub">ดูว่าแต่ละตัวอักษรประกอบด้วยอะไร และมีส่วนช่วยสื่อความหมายอย่างไร</p>
+          {loading && <div className="loading">กำลังเตรียมข้อมูลตัวอักษร…</div>}
+          {error && <div className="error">{error}<button className="soft-button" style={{marginTop:10}} onClick={() => window.location.reload()}>ลองอีกครั้ง</button></div>}
+          {!loading && !error && (
+            <div className="char-list">
+              {(breakdown?.chars || []).map((char, index) => (
+                <article className="char-card" key={char.hanzi + index}>
+                  <div className="char-head">
+                    <div className="char-large">{char.hanzi || characters[index]}</div>
+                    <div className="char-meta"><strong>{char.pinyin || pinyinParts[index] || ""}</strong><br/>{char.meaning || ""}<br/>{char.strokeCount ? char.strokeCount + " ขีด" : "ยังไม่มีจำนวนขีดที่ยืนยัน"}</div>
+                  </div>
+                  {char.radical && <div><span className="tag">部首 · {char.radical.hanzi} {char.radical.meaning || ""}</span></div>}
+                  {char.components?.length > 0 && <>
+                    <div className="section-label">ส่วนประกอบของตัวอักษร</div>
+                    <div className="component-row">{char.components.map((part,i)=><div className="component-chip" key={part.hanzi+i}><strong>{part.hanzi}</strong><small>{part.pinyin || ""} {part.meaning || ""}</small></div>)}</div>
+                  </>}
+                  {char.related?.length > 0 && <>
+                    <div className="section-label">พบตัวอักษรนี้ในคำอื่น</div>
+                    <div className="related-row">{char.related.map((item,i)=><div className="related-chip" key={item.hanzi+i}><strong>{item.hanzi}</strong><small>{item.pinyin || ""} · {item.meaning || ""}</small></div>)}</div>
+                  </>}
+                  {char.memoryTip && <div className="tip-box"><strong>ทิปช่วยจำ</strong><br/>{char.memoryTip}</div>}
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="practice-note">หมายเหตุ: ข้อมูลราก部首/ส่วนประกอบเป็นคำอธิบายเพื่อการเรียนรู้ ควรตรวจสอบกับพจนานุกรมเมื่อใช้เป็นข้อมูลอ้างอิงทางวิชาการ</p>
+        </section>
+
+        <section className="panel">
+          <h2><BookOpen size={17} style={{verticalAlign:"-3px",marginRight:7}}/>จำคำนี้ให้ได้มากกว่าแค่คำแปล</h2>
+          <p className="panel-sub">ฝึกเชื่อมโยงเสียง รูปตัวอักษร และความหมาย</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9}}>
+            <div style={{padding:13,borderRadius:14,background:"#F1F6F2"}}><div style={{fontSize:10,color:"#79918A"}}>จำนวนตัวอักษร</div><strong style={{fontSize:24,color:"#176B67"}}>{characters.length}</strong></div>
+            <div style={{padding:13,borderRadius:14,background:"#FFF5E9"}}><div style={{fontSize:10,color:"#A18465"}}>จำนวนพยางค์</div><strong style={{fontSize:24,color:"#C47B60"}}>{pinyinParts.filter(Boolean).length || characters.length}</strong></div>
+          </div>
+          <div style={{marginTop:15,fontSize:11,color:"#7D9290",fontWeight:800}}>แยกฝึกทีละพยางค์</div>
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
+            {characters.map((char,index)=><div key={char+index} style={{flex:"1 1 72px",padding:"13px 8px",borderRadius:14,textAlign:"center",background:"#F5F8F5",border:"1px solid #E1EAE5"}}><div style={{font:"32px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:11,color:"#718A85"}}>{pinyinParts[index] || "—"}</div></div>)}
+          </div>
+          <div className="tip-box" style={{marginTop:16}}><strong>วิธีฝึกจำ 3 รอบ</strong><br/>1. มองตัวอักษรและอ่านออกเสียง<br/>2. ปิดคำแปลแล้วนึกความหมาย<br/>3. เขียนจากความจำก่อนดูตัวอย่าง</div>
+        </section>
+      </div>
+
+      <section className="panel worksheet-panel">
+        <div className="worksheet-toolbar">
+          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>กระดาษฝึกเขียน · 书写练习</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>แยกตัวอักษรทีละตัว มีช่องตารางให้คัดและเขียนจากความจำ</p></div>
+          <button className="primary-button" onClick={() => window.print()}><Printer size={15}/> พิมพ์กระดาษ A4</button>
+        </div>
+        <div className="worksheet-grid">
+          {characters.map((char,index)=><article className="practice-character" key={char+index}>
+            <div className="practice-head"><strong>{char}</strong><span>{pinyinParts[index] || ""} · ตัวที่ {index+1} จาก {characters.length}</span></div>
+            <div className="practice-boxes">
+              {[0,1,2,3].map((cell)=><div className="practice-cell" key={cell}>{cell===0?<span className="guide">{char}</span>:null}<span className="cell-number">{cell===0?"ตัวอย่าง":cell}</span></div>)}
+            </div>
+            <div className="practice-note">ช่องแรกเป็นแบบจางสำหรับดูรูปทรง · ช่องถัดไปลองเขียนด้วยตัวเอง</div>
+          </article>)}
+        </div>
+      </section>
+
+      {mode === "review" && <section className="review-bar">
+        <div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#6E8580",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div>
+        {!rated ? <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="soft-button" onClick={() => rateReview(false)}><RotateCcw size={15}/> ยังจำไม่ได้</button><button className="primary-button" onClick={() => rateReview(true)}><Check size={15}/> จำได้</button></div> : <div style={{display:"flex",gap:8}}><button className="soft-button" onClick={() => goToQueue(queueIndex-1)}><ChevronLeft size={15}/> ก่อนหน้า</button><button className="primary-button" onClick={() => goToQueue(queueIndex+1)}>คำถัดไป <ChevronRight size={15}/></button></div>}
+      </section>}
+    </main>
+  );
+}

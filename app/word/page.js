@@ -6,7 +6,7 @@ import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 
 const SAVED_KEY = "parseit:saved-words";
 const QUEUE_KEY = "parseit:review-queue";
-const BREAKDOWN_PREFIX = "parseit-cache:breakdown-v2:";
+const BREAKDOWN_PREFIX = "parseit-cache:breakdown-v3:";
 
 function wordKey(word) {
   return `${word.hanzi}__${word.pinyin || ""}`;
@@ -68,7 +68,7 @@ export default function WordLearningPage() {
     const key = `${word.hanzi}__${word.pinyin || ""}`;
     const cached = readJSON(BREAKDOWN_PREFIX + key, null);
     if (cached) {
-      setBreakdown({ chars: cached });
+      setBreakdown(Array.isArray(cached) ? { chars: cached } : cached);
       setLoading(false);
       return;
     }
@@ -83,7 +83,7 @@ export default function WordLearningPage() {
         if (!Array.isArray(data.chars)) throw new Error("ข้อมูลแยกตัวอักษรไม่สมบูรณ์");
         if (!cancelled) {
           setBreakdown(data);
-          try { localStorage.setItem(BREAKDOWN_PREFIX + key, JSON.stringify(data.chars)); } catch {}
+          try { localStorage.setItem(BREAKDOWN_PREFIX + key, JSON.stringify(data)); } catch {}
         }
       })
       .catch((err) => { if (!cancelled) setError(err.message || "เกิดข้อผิดพลาด"); })

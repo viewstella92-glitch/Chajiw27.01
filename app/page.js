@@ -800,7 +800,7 @@ export default function ParseIt() {
         .juzi-daily-line>span { display:block; color:#8C7AA4; font-size:13px; margin-top:4px; }
         .juzi-daily-line p { margin:5px 0 0; color:#6F5B60; font-size:14px; }
         .juzi-review-cta { width:100%; min-height:50px; }
-        .juzi-parse-view,.juzi-quiz-view { margin-top:14px !important; }
+        .juzi-parse-view,.juzi-quiz-view { margin-top:14px !important; }\n        .juzi-practice-empty { padding:30px 20px; text-align:center; border:1px solid #F0E1D8; border-radius:24px; background:#FFFCF9; box-shadow:0 8px 24px rgba(135,91,77,.07); }\n        .juzi-practice-empty h2 { margin:8px 0 5px; color:#44353A; font-size:22px; }\n        .juzi-practice-empty p { max-width:340px; margin:0 auto 12px; color:#927C7C; font-size:13px; line-height:1.65; }\n        .juzi-practice-count { color:#E45B7C; font-weight:800; font-size:13px; margin:12px 0; }\n        .juzi-practice-empty button { display:inline-flex; align-items:center; gap:8px; min-height:46px; padding:0 18px; border:0; border-radius:999px; color:white; background:linear-gradient(100deg,#F05A7B,#F17C8D); font-weight:800; }
         .juzi-parse-input,.juzi-quiz-view>div,.juzi-dashboard-view>div { border:1px solid #F0E1D8 !important; border-radius:24px !important; background:#FFFCF9 !important; box-shadow:0 8px 24px rgba(135,91,77,.07) !important; }
         .juzi-shell button { min-height:42px; }
         .juzi-shell input,.juzi-shell select { min-height:42px; border-radius:13px !important; }
@@ -1655,8 +1655,12 @@ export default function ParseIt() {
         {activeTab === "quiz" && (
           <div className="juzi-quiz-view" style={{ marginTop: "20px" }}>
             {savedWords.length < 4 ? (
-              <div style={{ textAlign: "center", color: C.faint, fontSize: "13.5px", padding: "40px 0", border: `1px dashed ${C.cardEdge}`, borderRadius: "4px" }}>
-                ต้องมีคำศัพท์บันทึกไว้อย่างน้อย 4 คำถึงจะเริ่มควิซได้ (ตอนนี้มี {savedWords.length} คำ)
+              <div className="juzi-practice-empty">
+                <div style={{fontSize:42}}>🎮</div>
+                <h2>มาเริ่มฝึกกันเถอะ</h2>
+                <p>บันทึกคำศัพท์อย่างน้อย 4 คำ แล้วกลับมาฝึกด้วยแฟลชการ์ดและควิซได้เลย</p>
+                <div className="juzi-practice-count">ตอนนี้มี {savedWords.length} / 4 คำ</div>
+                <button type="button" onClick={()=>{setActiveTab("home");setShowSaved(false);}}>ไปแกะประโยคเพื่อเก็บคำศัพท์ <ArrowRight size={16}/></button>
               </div>
             ) : quizQuestions.length === 0 ? (
               <div style={cardBox({ padding: "20px" })}>

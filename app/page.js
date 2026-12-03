@@ -423,10 +423,9 @@ export default function ParseIt() {
     const pool = dueOnly ? savedWords.filter(isDue) : savedWords;
     if (pool.length === 0) return;
     const order = shuffleArray(pool.length).map((i) => savedWords.indexOf(pool[i]));
-    setFlashOrder(order);
-    setFlashIdx(0);
-    setFlashFlipped(false);
-    setFlashOpen(true);
+    const queue = order.map((index) => ({ hanzi: savedWords[index].hanzi, pinyin: savedWords[index].pinyin || "" }));
+    saveJSON("parseit:review-queue", queue);
+    window.location.href = "/word?mode=review&index=0";
   }
   function shuffleFlash() {
     setFlashOrder(shuffleArray(savedWords.length));
@@ -595,14 +594,9 @@ export default function ParseIt() {
     }
   }
   function openPreview(w) {
-    const key = wordKey(w);
-    const isSame = previewWord && wordKey(previewWord) === key;
-    if (isSame) {
-      setPreviewWord(null);
-      return;
-    }
-    setPreviewWord(w);
-    if (!breakdowns[key]) loadBreakdown(w);
+    if (!w?.hanzi) return;
+    const params = new URLSearchParams({ hanzi: w.hanzi, pinyin: w.pinyin || "", thai: w.thai || "" });
+    window.location.href = "/word?" + params.toString();
   }
 
   // ---- quiz ----
@@ -1050,7 +1044,7 @@ export default function ParseIt() {
                       <div key={k + i} style={{ borderBottom: `1px solid ${C.cardEdge}` }}>
                         <div
                           className="cj-word"
-                          onClick={() => toggleExpand(w)}
+                          onClick={() => openPreview(w)}
                           style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 4px", cursor: "pointer", flexWrap: "wrap" }}
                         >
                           <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", minWidth: "44px" }}>{w.hanzi}</div>
@@ -1199,7 +1193,7 @@ export default function ParseIt() {
                 <>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "14px" }}>
                     {personalVocabulary.map((word) => (
-                      <button key={wordKey(word)} onClick={() => { setInput(word.hanzi); setActiveTab("parse"); }} style={{ border: "1px solid #C9D9C2", background: "rgba(255,255,255,.72)", borderRadius: "9px", padding: "8px 11px", textAlign: "left", cursor: "pointer", color: C.ink }}>
+                      <button key={wordKey(word)} onClick={() => openPreview(word)} style={{ border: "1px solid #C9D9C2", background: "rgba(255,255,255,.72)", borderRadius: "9px", padding: "8px 11px", textAlign: "left", cursor: "pointer", color: C.ink }}>
                         <span style={{ display: "block", fontFamily: "'Noto Serif SC', serif", fontSize: "19px" }}>{word.hanzi}</span>
                         <span style={{ display: "block", color: C.inkSoft, fontSize: "10px", marginTop: "2px" }}>{word.thai || word.pinyin}</span>
                       </button>

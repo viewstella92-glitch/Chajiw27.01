@@ -98,9 +98,11 @@ export default function WordLearningPage() {
     const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
     let baseWords = savedWords;
     let cloudPayload = null;
+    let cloudReadSucceeded = !cloudEnabled;
     if (cloudEnabled) {
       try {
         cloudPayload = await loadCloudData();
+        cloudReadSucceeded = true;
         if (Array.isArray(cloudPayload?.savedWords)) {
           const cloudWord = cloudPayload.savedWords.find((item) => wordKey(item) === wordKey(word));
           const localWord = savedWords.find((item) => wordKey(item) === wordKey(word));
@@ -127,7 +129,7 @@ export default function WordLearningPage() {
       localStorage.setItem("parseit:daily-stats", JSON.stringify(nextStats));
       localStorage.setItem("parseit:activity", JSON.stringify(nextActivity));
     } catch {}
-    if (cloudEnabled) {
+    if (cloudEnabled && cloudReadSucceeded) {
       try {
         await saveCloudData({ ...(cloudPayload || {}), savedWords: updated, dailyStats: nextStats, activity: nextActivity });
       } catch (err) { console.warn("Juzi review cloud save failed:", err?.message || err); }

@@ -2,17 +2,17 @@
 
 import React from "react";
 import {
-  House, ScanSearch, BookOpen, Layers3, PencilLine, ChartNoAxesColumnIncreasing,
+  House, Search, BookOpen, Layers, PencilLine, BarChart3,
   Headphones, Sparkles, CircleHelp,
 } from "lucide-react";
 
 const POSES = {
   home: { Icon: House, label: "หน้าแรก", tint: "#FDE6E9" },
-  analyze: { Icon: ScanSearch, label: "แกะประโยค", tint: "#FCE9D9" },
+  analyze: { Icon: Search, label: "แกะประโยค", tint: "#FCE9D9" },
   vocabulary: { Icon: BookOpen, label: "คลังคำศัพท์", tint: "#F8E8D7" },
-  review: { Icon: Layers3, label: "ทบทวน", tint: "#EDE8F8" },
+  review: { Icon: Layers, label: "ทบทวน", tint: "#EDE8F8" },
   practice: { Icon: PencilLine, label: "แบบฝึกหัด", tint: "#E6EFFB" },
-  progress: { Icon: ChartNoAxesColumnIncreasing, label: "ความก้าวหน้า", tint: "#EAF1DF" },
+  progress: { Icon: BarChart3, label: "ความก้าวหน้า", tint: "#EAF1DF" },
   listening: { Icon: Headphones, label: "ฟัง", tint: "#E5F1F3" },
   success: { Icon: Sparkles, label: "สำเร็จ", tint: "#FFF0CF" },
   empty: { Icon: CircleHelp, label: "ยังไม่มีข้อมูล", tint: "#F2EAF0" },

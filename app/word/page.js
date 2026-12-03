@@ -31,6 +31,7 @@ function splitPinyin(value, count) {
 
 export default function WordLearningPage() {
   const [word, setWord] = useState(null);
+  const [paramsReady, setParamsReady] = useState(false);
   const [savedWords, setSavedWords] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +58,7 @@ export default function WordLearningPage() {
     setQueue(reviewQueue);
     setQueueIndex(index);
     setWord(selected?.hanzi ? selected : null);
+    setParamsReady(true);
   }, []);
 
   useEffect(() => {
@@ -95,6 +97,9 @@ export default function WordLearningPage() {
   const pinyinParts = useMemo(() => splitPinyin(word?.pinyin, characters.length), [word?.pinyin, characters.length]);
   const isSaved = savedWords.some((item) => word && wordKey(item) === wordKey(word));
   const wordInfo = breakdown?.wordInfo || {};
+  const wordExamples = Array.isArray(wordInfo.examples) ? wordInfo.examples : [];
+  const wordCollocations = Array.isArray(wordInfo.collocations) ? wordInfo.collocations : [];
+  const wordSimilarWords = Array.isArray(wordInfo.similarWords) ? wordInfo.similarWords : [];
 
   async function rateReview(remembered) {
     if (!word || mode !== "review" || rated || rating) return;
@@ -155,6 +160,10 @@ export default function WordLearningPage() {
       return;
     }
     window.location.href = "/word?mode=review&index=" + nextIndex;
+  }
+
+  if (!paramsReady) {
+    return <main className="word-page"><p className="loading">กำลังเปิดหน้าคำศัพท์…</p></main>;
   }
 
   if (!word) {
@@ -276,30 +285,30 @@ export default function WordLearningPage() {
           <button className={"insight-tab "+(infoTab==="similar"?"active":"")} onClick={()=>setInfoTab("similar")}>คำใกล้เคียง</button>
         </div>
         {infoTab==="examples" && <div>
-          {(wordInfo.examples||[]).map((ex,i)=><article className="example-card" key={ex.hanzi+i}>
+          {wordExamples.map((ex,i)=><article className="example-card" key={ex.hanzi+i}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
               <div><div className="example-hanzi">{ex.hanzi}</div><div className="example-pinyin">{ex.pinyin}</div></div>
               <div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button className="insight-mini-btn" onClick={()=>speak(ex.hanzi)}>ฟังเสียง</button><button className="insight-mini-btn" onClick={()=>setRevealedExamples(v=>({...v,[i]:!v[i]}))}>{revealedExamples[i]?"ซ่อนคำแปล":"ดูคำแปล"}</button></div>
             </div>
             {revealedExamples[i] && <div className="example-meaning">{ex.meaning}</div>}
           </article>)}
-          {!wordInfo.examples?.length && <div className="insight-empty">ยังไม่มีตัวอย่างประโยคสำหรับคำนี้</div>}
+          {!wordExamples.length && <div className="insight-empty">ยังไม่มีตัวอย่างประโยคสำหรับคำนี้</div>}
         </div>}
         {infoTab==="collocations" && <div className="insight-list">
-          {(wordInfo.collocations||[]).map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>speak(item.hanzi)}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><Volume2 size={13}/></button>)}
-          {!wordInfo.collocations?.length && <div className="insight-empty">ยังไม่มีรายการคำที่ใช้ร่วมกัน</div>}
+          {wordCollocations.map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>speak(item.hanzi)}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><Volume2 size={13}/></button>)}
+          {!wordCollocations.length && <div className="insight-empty">ยังไม่มีรายการคำที่ใช้ร่วมกัน</div>}
         </div>}
         {infoTab==="similar" && <div className="insight-list">
-          {(wordInfo.similarWords||[]).map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>{window.location.href="/word?"+new URLSearchParams({hanzi:item.hanzi,pinyin:item.pinyin||"",thai:item.meaning||""}).toString();}}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><ChevronRight size={13}/></button>)}
-          {!wordInfo.similarWords?.length && <div className="insight-empty">ยังไม่มีคำใกล้เคียง</div>}
+          {wordSimilarWords.map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>{window.location.href="/word?"+new URLSearchParams({hanzi:item.hanzi,pinyin:item.pinyin||"",thai:item.meaning||""}).toString();}}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><ChevronRight size={13}/></button>)}
+          {!wordSimilarWords.length && <div className="insight-empty">ยังไม่มีคำใกล้เคียง</div>}
         </div>}
         <p className="practice-note">ข้อมูลคำอธิบายและตัวอย่างสร้างขึ้นเพื่อช่วยเรียนภาษา ควรตรวจสอบที่มาทางประวัติศาสตร์กับพจนานุกรมที่เชื่อถือได้ก่อนนำไปใช้อ้างอิง</p>
       </section>
 
       <section className="panel worksheet-panel">
         <div className="worksheet-toolbar">
-          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>พร้อมฝึกเขียนคำนี้หรือยัง?</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>เปิดกระดานเปิดห้องเขียนอักษร มีพื้นที่ขนาดใหญ่ แยกทีละตัวอักษร พร้อมลำดับขีดเป็นแนวทาง</p></div>
-          <button className="primary-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><Maximize2 size={15}/> ฝึกเขียนเต็มหน้า</button>
+          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>พร้อมฝึกเขียนคำนี้หรือยัง?</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>เปิดห้องเขียนอักษร มีพื้นที่ขนาดใหญ่ แยกทีละตัวอักษร พร้อมลำดับขีดเป็นแนวทาง</p></div>
+          <button className="primary-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><Maximize2 size={15}/> เปิดห้องเขียนอักษร</button>
         </div>
         <div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:14}}>
           {characters.map((char,index)=><div key={char+index} style={{padding:"10px 15px",borderRadius:13,background:"#F4F8F5",border:"1px solid #DCE8E1",textAlign:"center",minWidth:76}}><div style={{font:"30px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:10,color:"#728A82"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}

@@ -99,7 +99,15 @@ export default function WordLearningPage() {
       ? { ...item, reviewCount: remembered ? (item.reviewCount || 0) + 1 : 0, lastReviewed: today, updatedAt: now.toISOString() }
       : item);
     setSavedWords(updated);
-    try { localStorage.setItem(SAVED_KEY, JSON.stringify(updated)); } catch {}
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify(updated));
+      const statsKey = "parseit:daily-stats";
+      const previousStats = readJSON(statsKey, { date: today, sentences: 0, newWords: 0, reviews: 0, listening: 0 });
+      const baseStats = previousStats.date === today ? previousStats : { date: today, sentences: 0, newWords: 0, reviews: 0, listening: 0 };
+      localStorage.setItem(statsKey, JSON.stringify({ ...baseStats, reviews: (baseStats.reviews || 0) + 1 }));
+      const activity = readJSON("parseit:activity", []);
+      if (!activity.includes(today)) localStorage.setItem("parseit:activity", JSON.stringify([...activity, today]));
+    } catch {}
     setRated(true);
   }
 
@@ -204,7 +212,7 @@ export default function WordLearningPage() {
           </div>
           <div style={{marginTop:15,fontSize:11,color:"#7D9290",fontWeight:800}}>แยกฝึกทีละพยางค์</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
-            {characters.map((char,index)=><div key={char+index} style={{flex:"1 1 72px",padding:"13px 8px",borderRadius:14,textAlign:"center",background:"#F5F8F5",border:"1px solid #E1EAE5"}}><div style={{font:"32px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:11,color:"#718A85"}}>{pinyinParts[index] || "—"}</div></div>)}
+            {characters.map((char,index)=><div key={char+index} style={{flex:"1 1 72px",padding:"13px 8px",borderRadius:14,textAlign:"center",background:"#F5F8F5",border:"1px solid #E1EAE5"}}><div style={{font:"32px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:11,color:"#718A85"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
           </div>
           <div className="tip-box" style={{marginTop:16}}><strong>วิธีฝึกจำ 3 รอบ</strong><br/>1. มองตัวอักษรและอ่านออกเสียง<br/>2. ปิดคำแปลแล้วนึกความหมาย<br/>3. เขียนจากความจำก่อนดูตัวอย่าง</div>
         </section>
@@ -217,7 +225,7 @@ export default function WordLearningPage() {
         </div>
         <div className="worksheet-grid">
           {characters.map((char,index)=><article className="practice-character" key={char+index}>
-            <div className="practice-head"><strong>{char}</strong><span>{pinyinParts[index] || ""} · ตัวที่ {index+1} จาก {characters.length}</span></div>
+            <div className="practice-head"><strong>{char}</strong><span>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || ""} · ตัวที่ {index+1} จาก {characters.length}</span></div>
             <div className="practice-boxes">
               {[0,1,2,3].map((cell)=><div className="practice-cell" key={cell}>{cell===0?<span className="guide">{char}</span>:null}<span className="cell-number">{cell===0?"ตัวอย่าง":cell}</span></div>)}
             </div>

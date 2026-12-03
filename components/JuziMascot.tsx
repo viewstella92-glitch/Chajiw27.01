@@ -28,7 +28,7 @@ type Props = {
 export default function JuziMascot({ pose = "home", size = 28, className = "", decorative = true }: Props) {
   const item = POSES[pose] || POSES.home;
   const Badge = item.Icon;
-  const badgeSize = Math.max(11, Math.round(size * 0.39);
+  const badgeSize = Math.max(11, Math.round(size * 0.39));
 
   return (
     <span

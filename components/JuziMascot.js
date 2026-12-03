@@ -2,12 +2,12 @@
 
 import React from "react";
 import {
-  House, Search, BookOpen, Layers, PencilLine, BarChart3,
+  Home, Search, BookOpen, Layers, PencilLine, BarChart3,
   Headphones, Sparkles, CircleHelp,
 } from "lucide-react";
 
 const POSES = {
-  home: { Icon: House, label: "หน้าแรก", tint: "#FDE6E9" },
+  home: { Icon: Home, label: "หน้าแรก", tint: "#FDE6E9" },
   analyze: { Icon: Search, label: "แกะประโยค", tint: "#FCE9D9" },
   vocabulary: { Icon: BookOpen, label: "คลังคำศัพท์", tint: "#F8E8D7" },
   review: { Icon: Layers, label: "ทบทวน", tint: "#EDE8F8" },

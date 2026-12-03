@@ -270,7 +270,7 @@ export default function WordLearningPage() {
           .insight-tab{text-align:center}
         }
         @media(prefers-reduced-motion:reduce){.related-chip{transition:none}.related-chip:hover{transform:none}}
-
+      `}
       </style>
 
       <button className="back-button" onClick={() => window.location.href = "/"}><ArrowLeft size={16}/> กลับคลังคำศัพท์</button>

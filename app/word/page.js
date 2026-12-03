@@ -106,10 +106,16 @@ export default function WordLearningPage() {
         cloudPayload = await loadCloudData();
         cloudReadSucceeded = true;
         if (Array.isArray(cloudPayload?.savedWords)) {
-          const cloudWord = cloudPayload.savedWords.find((item) => wordKey(item) === wordKey(word));
+          const cloudWords = cloudPayload.savedWords;
+          const merged = [...cloudWords];
+          for (const localItem of savedWords) {
+            if (!merged.some((item) => wordKey(item) === wordKey(localItem))) merged.push(localItem);
+          }
+          baseWords = merged;
+          const cloudWord = cloudWords.find((item) => wordKey(item) === wordKey(word));
           const localWord = savedWords.find((item) => wordKey(item) === wordKey(word));
           if (cloudWord && localWord) {
-            baseWords = savedWords.map((item) => wordKey(item) === wordKey(word)
+            baseWords = baseWords.map((item) => wordKey(item) === wordKey(word)
               ? { ...item, reviewCount: Math.max(item.reviewCount || 0, cloudWord.reviewCount || 0), lastReviewed: [item.lastReviewed, cloudWord.lastReviewed].filter(Boolean).sort().at(-1) || null }
               : item);
           }

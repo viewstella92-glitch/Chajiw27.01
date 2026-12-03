@@ -128,7 +128,7 @@ export default function WordLearningPage() {
       <style>{`
         *{box-sizing:border-box} body{margin:0;background:#F5F8F5;color:#20343A;font-family:Inter,'Noto Sans Thai',sans-serif}
         .word-page{max-width:1120px;margin:0 auto;padding:26px 24px 80px}
-        .back-button,.soft-button,.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:10px 15px;font:700 13px inherit;cursor:pointer}
+        .back-button,.soft-button,.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;padding:10px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
         .back-button,.soft-button{background:#fff;border:1px solid #DCE8E4;color:#35545A}
         .primary-button{background:#176B67;border:1px solid #176B67;color:#fff}
         .word-hero{margin-top:18px;padding:32px;border-radius:28px;color:#fff;background:radial-gradient(circle at 84% 18%,rgba(255,190,139,.25),transparent 24%),linear-gradient(120deg,#203A52,#176B67 65%,#559A84);box-shadow:0 20px 50px rgba(28,75,73,.16)}

@@ -40,6 +40,8 @@ export default function WordLearningPage() {
   const [queueIndex, setQueueIndex] = useState(0);
   const [rated, setRated] = useState(false);
   const [rating, setRating] = useState(false);
+  const [infoTab, setInfoTab] = useState("examples");
+  const [revealedExamples, setRevealedExamples] = useState({});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -92,6 +94,7 @@ export default function WordLearningPage() {
   const characters = useMemo(() => Array.from(word?.hanzi || ""), [word?.hanzi]);
   const pinyinParts = useMemo(() => splitPinyin(word?.pinyin, characters.length), [word?.pinyin, characters.length]);
   const isSaved = savedWords.some((item) => word && wordKey(item) === wordKey(word));
+  const wordInfo = breakdown?.wordInfo || {};
 
   async function rateReview(remembered) {
     if (!word || mode !== "review" || rated || rating) return;
@@ -181,7 +184,7 @@ export default function WordLearningPage() {
         .practice-boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.practice-cell{aspect-ratio:1;border:1px solid #B9C9C0;border-radius:3px;position:relative;display:grid;place-items:center;background:#fff;overflow:hidden}
         .practice-cell:before,.practice-cell:after{content:"";position:absolute;pointer-events:none}.practice-cell:before{left:50%;top:0;bottom:0;border-left:1px dashed #D7E1DB}.practice-cell:after{top:50%;left:0;right:0;border-top:1px dashed #D7E1DB}
         .practice-cell .guide{font:60px 'Noto Serif SC',serif;color:#DCE5DF;z-index:1}.practice-cell .cell-number{position:absolute;top:3px;left:4px;color:#A5B4AC;font-size:8px}
-        .practice-note{font-size:10px;color:#8A9A94;margin-top:8px}.review-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:15px 18px;border-radius:18px;background:#EEF6F1;border:1px solid #D9E9DF}
+        .practice-note{font-size:10px;color:#8A9A94;margin-top:8px}.word-insight-panel{margin-top:18px;position:relative;overflow:hidden}.word-insight-panel:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#EAF5EF;right:-70px;top:-85px;pointer-events:none}.insight-intro{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.insight-badge{padding:7px 10px;border-radius:999px;background:#FDF1E8;color:#A56C4E;font-size:10px;font-weight:800}.insight-highlight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;position:relative}.insight-box{padding:15px;border-radius:16px;background:#F4F8F5;border:1px solid #E5EEE8}.insight-box.origin{background:#FFF7EF;border-color:#F4E5D5}.insight-label{font-size:10px;font-weight:850;color:#7B9589;letter-spacing:.04em;margin-bottom:6px}.insight-copy{font-size:13px;line-height:1.8;color:#405C58}.insight-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:19px 0 12px}.insight-tab{border:1px solid #E0EAE4;background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:11px;font-weight:750;color:#6C8279;cursor:pointer}.insight-tab.active{background:#176B67;border-color:#176B67;color:#fff}.example-card{padding:14px;border:1px solid #E2ECE6;border-radius:15px;background:#FCFDFC;margin-top:9px}.example-hanzi{font:600 22px "Noto Serif SC",serif;color:#244E49;line-height:1.5}.example-pinyin{font-size:11px;color:#769087;margin-top:3px}.example-meaning{font-size:12px;color:#4C6961;margin-top:8px;padding-top:8px;border-top:1px dashed #DCE8E0}.insight-mini-btn{border:0;background:#EAF4EE;color:#31735D;border-radius:10px;padding:7px 10px;font:inherit;font-size:10px;font-weight:800;cursor:pointer}.insight-list{display:flex;gap:8px;flex-wrap:wrap}.insight-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #E0EAE4;background:#F8FBF8;border-radius:12px;padding:9px 11px;color:#345A51;font:inherit;cursor:pointer}.insight-chip strong{font:700 18px "Noto Serif SC",serif}.insight-chip small{display:block;font-size:10px;color:#82968D}.insight-empty{padding:14px;border-radius:13px;background:#F5F8F5;color:#84958E;font-size:12px;line-height:1.7}.review-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:15px 18px;border-radius:18px;background:#EEF6F1;border:1px solid #D9E9DF}
         .loading{padding:22px;border-radius:16px;background:#F4F8F5;color:#6E8580;font-size:13px}.error{padding:14px;border-radius:14px;background:#FFF0ED;color:#A65B4C;font-size:12px}
         @media(max-width:720px){.word-page{padding:14px 12px 50px}.word-hero{padding:22px;border-radius:22px}.word-glyph{min-width:88px;height:96px;font-size:56px;border-radius:22px}.content-grid{grid-template-columns:1fr}.panel{padding:17px}.worksheet-grid{grid-template-columns:1fr}.practice-boxes{gap:4px}.practice-cell .guide{font-size:54px}}
         @page{size:A4 portrait;margin:12mm}
@@ -203,7 +206,7 @@ export default function WordLearningPage() {
         </div>
         <div className="hero-actions">
           <button className="soft-button" onClick={() => speak(word.hanzi)}><Volume2 size={15}/> ฟังการออกเสียง</button>
-          <button className="soft-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><PenLine size={15}/> เปิดพื้นที่ฝึกเขียน</button>
+          <button className="soft-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><PenLine size={15}/> เขียนทีละขีด</button>
         </div>
       </section>
 
@@ -253,9 +256,49 @@ export default function WordLearningPage() {
         </section>
       </div>
 
+      <section className="panel word-insight-panel">
+        <div className="insight-intro">
+          <div>
+            <h2><BookOpen size={17} style={{verticalAlign:"-3px",marginRight:7}}/>ใช้คำนี้ให้เป็นธรรมชาติ</h2>
+            <p className="panel-sub" style={{marginTop:6}}>เข้าใจทั้งนัยของคำ บริบท และวิธีนำไปใช้จริง ไม่ใช่แค่จำคำแปล</p>
+          </div>
+          <span className="insight-badge">REAL-LIFE CHINESE · 实用表达</span>
+        </div>
+        <div className="insight-highlight">
+          <article className="insight-box"><div className="insight-label">ความหมายและนัยของคำ</div><div className="insight-copy">{wordInfo.meaningNuance || "กำลังเตรียมคำอธิบายความหมายเชิงลึก…"}</div></article>
+          <article className="insight-box"><div className="insight-label">โครงสร้างและวิธีประกอบคำ</div><div className="insight-copy">{wordInfo.formation || "ดูความสัมพันธ์ของตัวอักษรแต่ละตัวด้านบน"}</div></article>
+          {wordInfo.usage && <article className="insight-box"><div className="insight-label">ใช้ในสถานการณ์ไหน</div><div className="insight-copy">{wordInfo.usage}</div></article>}
+          {wordInfo.origin && <article className="insight-box origin"><div className="insight-label">ที่มาของคำ · 词源</div><div className="insight-copy">{wordInfo.origin}</div></article>}
+        </div>
+        <div className="insight-tabs">
+          <button className={"insight-tab "+(infoTab==="examples"?"active":"")} onClick={()=>setInfoTab("examples")}>ตัวอย่างประโยค</button>
+          <button className={"insight-tab "+(infoTab==="collocations"?"active":"")} onClick={()=>setInfoTab("collocations")}>คำที่ใช้ร่วมกัน</button>
+          <button className={"insight-tab "+(infoTab==="similar"?"active":"")} onClick={()=>setInfoTab("similar")}>คำใกล้เคียง</button>
+        </div>
+        {infoTab==="examples" && <div>
+          {(wordInfo.examples||[]).map((ex,i)=><article className="example-card" key={ex.hanzi+i}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8}}>
+              <div><div className="example-hanzi">{ex.hanzi}</div><div className="example-pinyin">{ex.pinyin}</div></div>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button className="insight-mini-btn" onClick={()=>speak(ex.hanzi)}>ฟังเสียง</button><button className="insight-mini-btn" onClick={()=>setRevealedExamples(v=>({...v,[i]:!v[i]}))}>{revealedExamples[i]?"ซ่อนคำแปล":"ดูคำแปล"}</button></div>
+            </div>
+            {revealedExamples[i] && <div className="example-meaning">{ex.meaning}</div>}
+          </article>)}
+          {!wordInfo.examples?.length && <div className="insight-empty">ยังไม่มีตัวอย่างประโยคสำหรับคำนี้</div>}
+        </div>}
+        {infoTab==="collocations" && <div className="insight-list">
+          {(wordInfo.collocations||[]).map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>speak(item.hanzi)}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><Volume2 size={13}/></button>)}
+          {!wordInfo.collocations?.length && <div className="insight-empty">ยังไม่มีรายการคำที่ใช้ร่วมกัน</div>}
+        </div>}
+        {infoTab==="similar" && <div className="insight-list">
+          {(wordInfo.similarWords||[]).map((item,i)=><button className="insight-chip" key={item.hanzi+i} onClick={()=>{window.location.href="/word?"+new URLSearchParams({hanzi:item.hanzi,pinyin:item.pinyin||"",thai:item.meaning||""}).toString();}}><strong>{item.hanzi}</strong><span><small>{item.pinyin}</small><small>{item.meaning}</small></span><ChevronRight size={13}/></button>)}
+          {!wordInfo.similarWords?.length && <div className="insight-empty">ยังไม่มีคำใกล้เคียง</div>}
+        </div>}
+        <p className="practice-note">ข้อมูลคำอธิบายและตัวอย่างสร้างขึ้นเพื่อช่วยเรียนภาษา ควรตรวจสอบที่มาทางประวัติศาสตร์กับพจนานุกรมที่เชื่อถือได้ก่อนนำไปใช้อ้างอิง</p>
+      </section>
+
       <section className="panel worksheet-panel">
         <div className="worksheet-toolbar">
-          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>พร้อมฝึกเขียนคำนี้หรือยัง?</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>เปิดกระดานฝึกเขียนเต็มหน้า มีพื้นที่ขนาดใหญ่ แยกทีละตัวอักษร พร้อมลำดับขีดเป็นแนวทาง</p></div>
+          <div><h2><PenLine size={17} style={{verticalAlign:"-3px",marginRight:7}}/>พร้อมฝึกเขียนคำนี้หรือยัง?</h2><p className="panel-sub" style={{margin:"5px 0 0"}}>เปิดกระดานเปิดห้องเขียนอักษร มีพื้นที่ขนาดใหญ่ แยกทีละตัวอักษร พร้อมลำดับขีดเป็นแนวทาง</p></div>
           <button className="primary-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><Maximize2 size={15}/> ฝึกเขียนเต็มหน้า</button>
         </div>
         <div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:14}}>

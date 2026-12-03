@@ -139,7 +139,7 @@ export default function WordLearningPage() {
         .panel h2{font-size:17px;margin:0 0 5px;color:#24434A}.panel-sub{font-size:11px;color:#899A98;margin:0 0 16px;line-height:1.6}.char-list{display:grid;gap:12px}
         .char-card{border:1px solid #E3ECE7;border-radius:17px;padding:15px;background:linear-gradient(145deg,#FCFDFC,#F5F9F6)}
         .char-head{display:flex;align-items:center;gap:12px}.char-large{font:700 40px 'Noto Serif SC',serif;color:#176B67}.char-meta{font-size:12px;color:#60777A;line-height:1.7}.tag{display:inline-block;margin:7px 5px 0 0;padding:5px 8px;border-radius:9px;background:#EAF4EF;color:#3D806A;font-size:10px}
-        .component-row,.related-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.component-chip,.related-chip{border:1px solid #E1EAE5;border-radius:11px;background:#fff;padding:8px 10px}.component-chip strong,.related-chip strong{font:700 20px 'Noto Serif SC',serif;color:#315D57}.component-chip small,.related-chip small{display:block;color:#7D9290;font-size:10px;margin-top:3px}
+        .component-row,.related-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.component-chip,.related-chip{border:1px solid #E1EAE5;border-radius:11px;background:#fff;padding:8px 10px}.related-chip{cursor:pointer;text-align:left;font:inherit;transition:transform .16s ease,border-color .16s ease,background .16s ease}.related-chip:hover{transform:translateY(-2px);border-color:#8AB9A5;background:#F5FAF6}.component-chip strong,.related-chip strong{font:700 20px 'Noto Serif SC',serif;color:#315D57}.component-chip small,.related-chip small{display:block;color:#7D9290;font-size:10px;margin-top:3px}
         .tip-box{margin-top:11px;border-radius:13px;padding:11px 12px;background:#FFF5E9;color:#866447;font-size:12px;line-height:1.7}.section-label{font-size:10px;letter-spacing:.08em;font-weight:850;color:#7C9C8E;margin-top:13px}
         .worksheet-panel{margin-top:18px}.worksheet-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.worksheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
         .practice-character{border:1px solid #DDE8E2;border-radius:15px;padding:12px;background:#FBFDFB;break-inside:avoid}.practice-head{display:flex;align-items:baseline;gap:9px;margin-bottom:9px}.practice-head strong{font:700 25px 'Noto Serif SC',serif;color:#176B67}.practice-head span{font-size:11px;color:#6D8582}
@@ -193,7 +193,7 @@ export default function WordLearningPage() {
                   </>}
                   {char.related?.length > 0 && <>
                     <div className="section-label">พบตัวอักษรนี้ในคำอื่น</div>
-                    <div className="related-row">{char.related.map((item,i)=><div className="related-chip" key={item.hanzi+i}><strong>{item.hanzi}</strong><small>{item.pinyin || ""} · {item.meaning || ""}</small></div>)}</div>
+                    <div className="related-row">{char.related.map((item,i)=><button type="button" className="related-chip" key={item.hanzi+i} onClick={() => { window.location.href = "/word?" + new URLSearchParams({ hanzi: item.hanzi, pinyin: item.pinyin || "", thai: item.meaning || "" }).toString(); }} aria-label={"เปิดข้อมูลคำว่า " + item.hanzi}><strong>{item.hanzi}</strong><small>{item.pinyin || ""} · {item.meaning || ""}</small></button>)}</div>
                   </>}
                   {char.memoryTip && <div className="tip-box"><strong>ทิปช่วยจำ</strong><br/>{char.memoryTip}</div>}
                 </article>

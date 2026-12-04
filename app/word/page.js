@@ -271,6 +271,38 @@ export default function WordLearningPage() {
           .insight-tab{text-align:center}
         }
         @media(prefers-reduced-motion:reduce){.related-chip{transition:none}.related-chip:hover{transform:none}}
+
+        /* Juzi pastel theme (matches the main app) */
+        body{background:#FFF8F2!important;color:#38262D!important}
+        .word-page{max-width:520px!important;padding:16px 14px 60px!important}
+        .back-button,.soft-button{background:#fff!important;border:1px solid #F3E4DE!important;color:#5E4A50!important;border-radius:999px!important}
+        .primary-button{background:linear-gradient(105deg,#F34F73,#F77D8C)!important;border:0!important;color:#fff!important;border-radius:999px!important;box-shadow:0 8px 18px rgba(243,79,115,.25)}
+        .word-hero{background:linear-gradient(145deg,#FFF0E6 0%,#FCE6E7 57%,#EDEAF7 100%)!important;color:#38262D!important;box-shadow:0 10px 26px rgba(138,85,90,.10)!important;border-radius:28px!important;padding:22px!important}
+        .word-hero *{color:#38262D}
+        .eyebrow{color:#E66B83!important}
+        .word-glyph{width:auto!important;min-width:104px!important;padding:0 16px!important;white-space:nowrap!important;font-size:clamp(44px,13vw,64px)!important;transform:none!important;background:#fff!important;color:#38262D!important;box-shadow:0 10px 22px rgba(138,85,90,.14)!important;border-radius:24px!important}
+        .word-pinyin{color:#5E4A50!important}.word-meaning{color:#38262D!important}
+        .content-grid{grid-template-columns:1fr!important}
+        .panel{background:#fff!important;border:1px solid #F3E4DE!important;border-radius:24px!important;box-shadow:0 8px 22px rgba(138,85,90,.06)!important}
+        .panel h2{color:#38262D!important;font-family:'Mali','Noto Sans Thai',sans-serif!important}
+        .panel-sub,.char-meta,.practice-note,.section-label{color:#8C777B!important}
+        .char-card,.practice-character,.example-card{background:#FFF8F5!important;border-color:#F3E4DE!important;border-radius:18px!important}
+        .char-large,.practice-head strong,.component-chip strong,.related-chip strong,.example-hanzi,.insight-chip strong{color:#38262D!important}
+        .tag{background:#FFE8EC!important;color:#E04166!important}
+        .component-chip,.related-chip,.insight-chip{border-color:#F3E4DE!important;background:#fff!important;border-radius:14px!important}
+        .related-chip:hover{border-color:#F7B8C3!important;background:#FFF4F5!important}
+        .tip-box,.insight-box.origin{background:#FFF5EC!important;color:#7A5A44!important}
+        .insight-box{background:#FBF6F3!important;border-color:#F2E8E3!important}
+        .insight-label{color:#E66B83!important}.insight-copy,.example-meaning{color:#4A383E!important}
+        .insight-tab{border-color:#F0DFD9!important;color:#8C777B!important}
+        .insight-tab.active{background:#FFE3E8!important;border-color:#F7B8C3!important;color:#E04166!important}
+        .insight-mini-btn{background:#FFE8EC!important;color:#E04166!important;border-radius:999px!important}
+        .insight-badge{background:#EEEAF8!important;color:#6F5E98!important}
+        .word-insight-panel:before{background:#FFEFF1!important}
+        .review-bar{background:#fff!important;border:1px solid #F3E4DE!important;border-radius:22px!important;box-shadow:0 8px 22px rgba(138,85,90,.06)}
+        .loading{background:#FFF5EC!important;color:#8C777B!important}
+        .practice-cell{border-color:#E8CFD4!important}.practice-cell:before,.practice-cell:after{border-color:#F3E1E4!important}.practice-cell .guide{color:#F2DDE1!important}
+        @media print{body{background:#fff!important}.practice-cell{border-color:#777!important}.practice-cell .guide{color:#e5e5e5!important}}
       `}
       </style>
 
@@ -280,11 +312,11 @@ export default function WordLearningPage() {
         <div className="word-title" style={{marginTop:16}}>
           <div className="word-glyph">{word.hanzi}</div>
           <div>
-            <div style={{fontSize:12,color:"#B7DCCD"}}>คำศัพท์ที่กำลังเรียน</div>
+            <div style={{fontSize:12,color:"#E66B83"}}>คำศัพท์ที่กำลังเรียน</div>
             <div style={{fontSize:25,fontWeight:850,marginTop:4}}>{word.hanzi}</div>
             <div className="word-pinyin">{word.pinyin || "ยังไม่มี Pinyin"}</div>
             <div className="word-meaning">{word.thai || "ยังไม่มีคำแปล"}</div>
-            <div style={{fontSize:11,color:"#C8E0D7",marginTop:8}}>{word.pos ? "词性 · "+word.pos : ""}{word.hsk ? "   ·   HSK "+word.hsk : ""}</div>
+            <div style={{fontSize:11,color:"#8C777B",marginTop:8}}>{word.pos ? "词性 · "+word.pos : ""}{word.hsk ? "   ·   HSK "+word.hsk : ""}</div>
           </div>
         </div>
         <div className="hero-actions">
@@ -328,12 +360,12 @@ export default function WordLearningPage() {
           <h2><BookOpen size={17} style={{verticalAlign:"-3px",marginRight:7}}/>จำคำนี้ให้ได้มากกว่าแค่คำแปล</h2>
           <p className="panel-sub">ฝึกเชื่อมโยงเสียง รูปตัวอักษร และความหมาย</p>
           <div style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:9}}>
-            <div style={{padding:13,borderRadius:14,background:"#F1F6F2"}}><div style={{fontSize:10,color:"#79918A"}}>จำนวนตัวอักษร</div><strong style={{fontSize:24,color:"#176B67"}}>{characters.length}</strong></div>
+            <div style={{padding:13,borderRadius:14,background:"#FFF8F5"}}><div style={{fontSize:10,color:"#8C777B"}}>จำนวนตัวอักษร</div><strong style={{fontSize:24,color:"#38262D"}}>{characters.length}</strong></div>
             <div style={{padding:13,borderRadius:14,background:"#FFF5E9"}}><div style={{fontSize:10,color:"#A18465"}}>จำนวนพยางค์</div><strong style={{fontSize:24,color:"#C47B60"}}>{pinyinParts.filter(Boolean).length || characters.length}</strong></div>
           </div>
-          <div style={{marginTop:15,fontSize:11,color:"#7D9290",fontWeight:800}}>แยกฝึกทีละพยางค์</div>
+          <div style={{marginTop:15,fontSize:11,color:"#8C777B",fontWeight:800}}>แยกฝึกทีละพยางค์</div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
-            {characters.map((char,index)=><div key={char+index} style={{flex:"1 1 72px",padding:"13px 8px",borderRadius:14,textAlign:"center",background:"#F5F8F5",border:"1px solid #E1EAE5"}}><div style={{font:"32px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:11,color:"#718A85"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
+            {characters.map((char,index)=><div key={char+index} style={{flex:"1 1 72px",padding:"13px 8px",borderRadius:14,textAlign:"center",background:"#FFF8F5",border:"1px solid #E1EAE5"}}><div style={{font:"32px 'Noto Serif SC',serif",color:"#38262D"}}>{char}</div><div style={{fontSize:11,color:"#8C777B"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
           </div>
           <div className="tip-box" style={{marginTop:16}}><strong>วิธีฝึกจำ 3 รอบ</strong><br/>1. มองตัวอักษรและอ่านออกเสียง<br/>2. ปิดคำแปลแล้วนึกความหมาย<br/>3. เขียนจากความจำก่อนดูตัวอย่าง</div>
         </section>
@@ -385,12 +417,12 @@ export default function WordLearningPage() {
           <button className="primary-button" onClick={() => { window.location.href = "/word/write?" + new URLSearchParams({ hanzi: word.hanzi, pinyin: word.pinyin || "", thai: word.thai || "" }).toString(); }}><Maximize2 size={15}/> เปิดห้องเขียนอักษร</button>
         </div>
         <div style={{display:"flex",gap:9,flexWrap:"wrap",marginTop:14}}>
-          {characters.map((char,index)=><div key={char+index} style={{padding:"10px 15px",borderRadius:13,background:"#F4F8F5",border:"1px solid #DCE8E1",textAlign:"center",minWidth:76}}><div style={{font:"30px 'Noto Serif SC',serif",color:"#176B67"}}>{char}</div><div style={{fontSize:10,color:"#728A82"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
+          {characters.map((char,index)=><div key={char+index} style={{padding:"10px 15px",borderRadius:13,background:"#FFF8F5",border:"1px solid #F3E4DE",textAlign:"center",minWidth:76}}><div style={{font:"30px 'Noto Serif SC',serif",color:"#38262D"}}>{char}</div><div style={{fontSize:10,color:"#8C777B"}}>{breakdown?.chars?.[index]?.pinyin || pinyinParts[index] || "—"}</div></div>)}
         </div>
       </section>
 
       {mode === "review" && <section className="review-bar">
-        <div style={{display:"flex",alignItems:"center",gap:10}}><JuziMascot pose="review" size={48}/><div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#6E8580",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><JuziMascot pose="review" size={48}/><div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#8C777B",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div></div>
         {!rated ? <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="soft-button" disabled={rating} onClick={() => rateReview(false)}><RotateCcw size={15}/> {rating ? "กำลังบันทึก…" : "ยังจำไม่ได้"}</button><button className="primary-button" disabled={rating} onClick={() => rateReview(true)}><Check size={15}/> {rating ? "กำลังบันทึก…" : "จำได้"}</button></div> : <div style={{display:"flex",gap:8}}><button className="soft-button" onClick={() => goToQueue(queueIndex-1)}><ChevronLeft size={15}/> ก่อนหน้า</button><button className="primary-button" onClick={() => goToQueue(queueIndex+1)}>คำถัดไป <ChevronRight size={15}/></button></div>}
       </section>}
     </main>

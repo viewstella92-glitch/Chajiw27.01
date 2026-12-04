@@ -21,7 +21,7 @@ const ROLE_ORDER = [
   "อื่นๆ",
 ];
 
-const ANALYSIS_VERSION = "seg-v3"; // v3: + official HSK levels and dictionary check
+const ANALYSIS_VERSION = "seg-v4"; // v4: example pinyin joined by word
 const MAX_SENTENCE_LENGTH = 2000;
 
 function normalizeSentence(value) {
@@ -122,14 +122,14 @@ export async function POST(req) {
     const withPinyin = segmentationOk ? applyPinyin(text, parsed.words, pinyinOf) : { words: parsed.words, applied: false };
     parsed.words = withPinyin.words.map((w) => {
       const ex = w.example && typeof w.example === "object" ? w.example : null;
-      const exPinyin = ex?.hanzi ? sentencePinyin(ex.hanzi, pinyinOf) : null;
+      const exPinyin = ex?.hanzi ? sentencePinyin(ex.hanzi, pinyinOf, hskDict) : null;
       return ex && exPinyin ? { ...w, example: { ...ex, pinyin: exPinyin } } : w;
     });
     // Official HSK levels and a dictionary check for each word.
     const checked = applyDictionary(parsed.words, hskDict);
     parsed.words = checked.words;
     if (checked.sentenceHsk) parsed.hsk = checked.sentenceHsk;
-    parsed.sentencePinyin = sentencePinyin(text, pinyinOf) || undefined;
+    parsed.sentencePinyin = sentencePinyin(text, pinyinOf, hskDict) || undefined;
     parsed.quality = {
       segmentation: segmentationOk ? "checked" : "mismatch",
       pinyin: withPinyin.applied ? "dictionary" : "ai",

@@ -515,7 +515,7 @@ export default function ParseIt() {
     setPreviewWord(null);
     setRevealed(false);
 
-    const cacheKey = "parseit-cache:segment:v3:" + text;
+    const cacheKey = "parseit-cache:segment:v4:" + text;
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -1351,7 +1351,22 @@ export default function ParseIt() {
         .jz-status-ok { background:#5DBB72; color:#fff; }
         .jz-status-new { color:#B9AAA6; }
         .jz-vocab-chev { color:#C8B8B4; transition:transform .2s; flex:0 0 auto; }
-        .jz-vocab-list > div > div[onClick] , .jz-vocab-list > div > div:not(.jz-vocab-row) { margin:0 12px 12px !important; border-radius:18px !important; background:#FFF8F5 !important; border-color:#F3E4DE !important; }
+        .jz-vocab-detail { margin:0 12px 14px; padding:16px; border:1px solid #F3E4DE; border-radius:20px; background:#FFF8F5; display:flex; flex-direction:column; gap:10px; }
+        .jz-vd-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .jz-vd-head b { color:#38262D; font:700 34px/1.1 'Noto Serif SC',serif; }
+        .jz-vd-head span { color:#3A2630; font-size:17px; font-weight:600; }
+        .jz-vd-head .jz-sheet-speak { width:34px; height:34px; }
+        .jz-vd-thai { color:#4A383E; font-size:15px; }
+        .jz-vd-example { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:11px 14px; border:1px solid #F2E8E3; border-left:4px solid #F7B8C3; border-radius:14px; background:#fff; text-align:left; cursor:pointer; }
+        .jz-vd-example b { color:#38262D; font:700 17px 'Noto Serif SC',serif; }
+        .jz-vd-example small { color:#7A666B; font-size:12.5px; }
+        .jz-vd-meta { color:#8C777B; font-size:12px; }
+        .jz-vd-actions { display:flex; flex-wrap:wrap; gap:7px; }
+        .jz-vd-actions button { display:inline-flex; align-items:center; gap:6px; min-height:38px; padding:0 14px; border:1px solid #F0DFD9; border-radius:999px; background:#fff; color:#5E4A50; font:600 13px 'Noto Sans Thai',sans-serif; cursor:pointer; }
+        .jz-vd-actions .jz-vd-primary { border:0; color:#fff; background:linear-gradient(105deg,#F34F73,#F77D8C); }
+        .jz-vd-actions .jz-vd-danger { color:#B0566C; }
+        .jz-link { border:0; background:none; padding:0; color:#E04166; text-decoration:underline; cursor:pointer; font-size:12px; }
+        .jz-vd-breakdown { padding-top:6px; border-top:1px dashed #EAD7D2; }
         /* JZ practice + me */
         .juzi-shell > .juzi-header { display:none !important; }
         .jz-practice { display:flex; flex-direction:column; gap:14px; margin:6px 0 20px !important; }
@@ -1499,51 +1514,39 @@ export default function ParseIt() {
                         </div>
 
                         {open && (
-                          <div onClick={(e) => e.stopPropagation()} style={{ margin: "0 0 12px", padding: "14px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px" }}>
-                            <div style={{ display: "flex", alignItems: "baseline", gap: "10px", flexWrap: "wrap" }}>
-                              <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "30px", fontWeight: 700 }}>{w.hanzi}</span>
-                              <span style={{ color: C.indigo, fontSize: "14px" }}>{w.pinyin}</span>
-                              <span style={{ color: C.inkSoft, fontSize: "14px" }}>{w.thai}</span>
+                          <div className="jz-vocab-detail" onClick={(e) => e.stopPropagation()}>
+                            <div className="jz-vd-head">
+                              <b lang="zh">{w.hanzi}</b>
+                              <span>{w.pinyin}</span>
+                              <button type="button" className="jz-sheet-speak" onClick={() => speakChinese(w.hanzi)} aria-label="ฟังเสียง"><Volume2 size={16}/></button>
                             </div>
-                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginTop: "9px" }}>
-                              {w.pos && <span style={{ fontSize: "11px", border: `1px solid ${C.cardEdge}`, padding: "3px 7px", borderRadius: 3 }}>词性 {w.pos}</span>}
-                              {w.hsk && <span style={{ fontSize: "11px", border: `1px solid ${C.indigo}`, color: C.indigo, padding: "3px 7px", borderRadius: 3 }}>HSK {w.hsk}</span>}
-                              {w.role && <span style={{ fontSize: "11px", border: `1px solid ${C.cardEdge}`, padding: "3px 7px", borderRadius: 3 }}>{w.role}</span>}
+                            <div className="jz-vd-thai">{w.thai}</div>
+                            <div className="jz-sheet-tags">
+                              {w.pos && <span className="jz-pill jz-pill-peach">{w.pos}</span>}
+                              {w.hsk && w.hsk !== "unknown" && <span className="jz-pill jz-pill-lilac">HSK {w.hsk}</span>}
+                              {w.role && w.role !== "อื่นๆ" && <span className="jz-pill" style={{ color: JZ_ROLE_COLORS[w.role] }}>{w.role}</span>}
                             </div>
                             {ex?.hanzi && (
-                              <div style={{ marginTop: "11px", padding: "10px", borderLeft: `3px solid ${C.gold}` }}>
-                                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "16px" }}>{ex.hanzi}</div>
-                                {ex.pinyin && <div style={{ color: C.indigo, fontSize: "12px", marginTop: "3px" }}>{ex.pinyin}</div>}
-                                {ex.thai && <div style={{ color: C.inkSoft, fontSize: "12px", marginTop: "3px" }}>{ex.thai}</div>}
-                              </div>
+                              <button type="button" className="jz-vd-example" onClick={() => speakChinese(ex.hanzi)} aria-label="ฟังประโยคตัวอย่าง">
+                                <b lang="zh">{ex.hanzi}</b>
+                                {ex.pinyin && <small>{ex.pinyin}</small>}
+                                {ex.thai && <small>{ex.thai}</small>}
+                              </button>
                             )}
-                            <div style={{ marginTop: "10px", fontSize: "11.5px", color: C.inkSoft }}>
-                              บันทึกเมื่อ {w.savedAt || "-"} · ทบทวนแล้ว {w.reviewCount || 0} ครั้ง · {chip}
+                            <div className="jz-vd-meta">บันทึกเมื่อ {w.savedAt || "-"} · ทบทวนแล้ว {w.reviewCount || 0} ครั้ง · {chip}</div>
+                            <div className="jz-vd-actions">
+                              <button type="button" className="jz-vd-primary" onClick={() => markReviewed(w)}><Check size={15}/> ทบทวนแล้ว</button>
+                              <button type="button" onClick={() => { setInput(w.hanzi); setActiveTab("parse"); setShowSaved(false); }}><Scroll size={15}/> นำไปแกะประโยค</button>
+                              {!bd && <button type="button" onClick={() => loadBreakdown(w)}><Puzzle size={15}/> แยกตัวอักษร</button>}
+                              <button type="button" className="jz-vd-danger" onClick={() => { if (window.confirm(`ลบ "${w.hanzi}" ออกจากคำที่บันทึกไว้หรือไม่?`)) removeSaved(w); }}><X size={15}/> ลบ</button>
                             </div>
-                            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "12px" }}>
-                              <button onClick={() => markReviewed(w)} style={sealBtnFilled()}><GraduationCap size={14} />ทบทวนแล้ว</button>
-                              <button onClick={() => { setInput(w.hanzi); setActiveTab("parse"); setShowSaved(false); }} style={sealBtnOutline(false)}><Scroll size={14} />นำไปแยกคำ</button>
-                              <button onClick={() => { if (window.confirm(`ลบ "${w.hanzi}" ออกจากคำที่บันทึกไว้หรือไม่?`)) removeSaved(w); }} style={sealBtnOutline(false)}><X size={14} />ลบคำนี้</button>
-                            </div>
-                            <div style={{ marginTop: "14px", borderTop: `1px solid ${C.cardEdge}`, paddingTop: "12px" }}>
-                              {!bd && (
-                                <button onClick={() => loadBreakdown(w)} style={sealBtnOutline(false)}>
-                                  <Puzzle size={14} />แยกส่วนประกอบตัวอักษร
-                                </button>
-                              )}
-                              {bd?.status === "loading" && (
-                                <div style={{ display: "flex", alignItems: "center", gap: "7px", fontSize: "12px", color: C.inkSoft }}>
-                                  <Loader2 size={14} style={{ animation: "spin 0.9s linear infinite" }} />กำลังวิเคราะห์ตัวอักษร…
-                                </div>
-                              )}
-                              {bd?.status === "error" && (
-                                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                                  <span style={{ fontSize: "12px", color: C.seal }}>วิเคราะห์ไม่สำเร็จ</span>
-                                  <button onClick={() => { setBreakdowns((prev) => { const next = { ...prev }; delete next[k]; return next; }); loadBreakdown(w); }} style={sealBtnOutline(false, { padding: "6px 10px", fontSize: "11.5px" })}>ลองใหม่</button>
-                                </div>
-                              )}
-                              {bd?.status === "done" && <BreakdownView chars={bd.chars} />}
-                            </div>
+                            {bd?.status === "loading" && (
+                              <div className="jz-vd-meta" style={{ display: "flex", alignItems: "center", gap: 7 }}><Loader2 size={14} style={{ animation: "spin 0.9s linear infinite" }} />กำลังแยกตัวอักษร…</div>
+                            )}
+                            {bd?.status === "error" && (
+                              <div className="jz-vd-meta" style={{ color: "#C2415D" }}>แยกตัวอักษรไม่สำเร็จ <button type="button" className="jz-link" onClick={() => { setBreakdowns((prev) => { const next = { ...prev }; delete next[k]; return next; }); loadBreakdown(w); }}>ลองใหม่</button></div>
+                            )}
+                            {bd?.status === "done" && <div className="jz-vd-breakdown"><BreakdownView chars={bd.chars} /></div>}
                           </div>
                         )}
                       </div>

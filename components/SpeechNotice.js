@@ -28,9 +28,11 @@ export default function SpeechNotice() {
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <span aria-hidden="true" style={{ fontSize: 22 }}>🔇</span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <strong style={{ fontSize: 14 }}>{kind === "unsupported" ? "เบราว์เซอร์นี้เล่นเสียงไม่ได้" : "เครื่องนี้ยังไม่มีเสียงภาษาจีน"}</strong>
+          <strong style={{ fontSize: 14 }}>{kind === "unsupported" ? "เบราว์เซอร์นี้เล่นเสียงไม่ได้" : String(kind).startsWith("error") ? "เล่นเสียงไม่สำเร็จ" : "เครื่องนี้ยังไม่มีเสียงภาษาจีน"}</strong>
           <div style={{ fontSize: 12.5, color: "#7A666B", marginTop: 3, lineHeight: 1.6 }}>
-            {kind === "unsupported" ? "ลองเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด" : <>เสียงอาจเพี้ยนหรือไม่ดัง วิธีเพิ่มเสียง: {how}</>}
+            {kind === "unsupported" ? "ลองเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด"
+              : String(kind).startsWith("error") ? <>ลองเพิ่มเสียงในเครื่อง แล้วกดใหม่อีกครั้ง ({String(kind).slice(6)}) · {how}</>
+              : <>เสียงอาจเพี้ยนหรือไม่ดัง วิธีเพิ่มเสียง: {how}</>}
           </div>
         </div>
         <button type="button" onClick={() => setKind(null)} aria-label="ปิด" style={{ border: 0, background: "none", fontSize: 18, color: "#8C777B", cursor: "pointer" }}>✕</button>

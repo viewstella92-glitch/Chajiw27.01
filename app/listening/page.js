@@ -98,7 +98,7 @@ export default function ListeningPage({ embedded = false } = {}) {
     setResults([]); setRecorded(false); setRound(0); setMode(selectedMode);
     if (selectedMode === "meaning") setChoices(makeChoices(qs[0], pool));
     setStarted(true);
-    setTimeout(() => speak(qs[0]?.hanzi), 180);
+    speak(qs[0]?.hanzi); // right inside the tap, so phones allow it
   }
 
   function begin(modeToStart = mode) {
@@ -156,7 +156,7 @@ export default function ListeningPage({ embedded = false } = {}) {
     }
     setIndex(n); setSelected(null); setAnswered(false); setInput("");
     if (mode === "meaning") setChoices(makeChoices(questions[n], usable));
-    setTimeout(() => speak(questions[n]?.hanzi), 120);
+    speak(questions[n]?.hanzi);
   }
 
   function recordTraining() {

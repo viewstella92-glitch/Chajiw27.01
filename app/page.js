@@ -8,7 +8,7 @@ import ListeningPage from "./listening/page";
 import Onboarding from "../components/Onboarding";
 import { sentenceForDay, GOALS } from "../lib/sentences";
 import SpeechNotice from "../components/SpeechNotice";
-import { speakChinese } from "../lib/speech";
+import { speakChinese, speechInfo } from "../lib/speech";
 import {
   Loader2,
   ArrowRight,
@@ -276,6 +276,7 @@ export default function ParseIt() {
   const [showOnboard, setShowOnboard] = useState(false);
   const [missionReviews, setMissionReviews] = useState(5);
   const [speechFactor, setSpeechFactor] = useState(1);
+  const [voiceInfo, setVoiceInfo] = useState(null);
   const [session, setSession] = useState({ remembered: 0, forgotten: [] });
   const sheetOpenRef = useRef(false);
   const [shareState, setShareState] = useState("");
@@ -2161,7 +2162,11 @@ export default function ParseIt() {
                   <button key={f} type="button" aria-pressed={speechFactor === f} aria-selected={speechFactor === f} onClick={() => { setSpeechFactor(f); try { localStorage.setItem("parseit:speech-rate-factor", String(f)); } catch {} }}>{label}</button>
                 ))}
               </div>
-              <button type="button" className="jz-set-link" onClick={() => speakChinese("你好，我是句句。")}>ลองฟังเสียง ▶</button>
+              <button type="button" className="jz-set-link" onClick={() => { speakChinese("你好，我是句句。"); setVoiceInfo(speechInfo()); }}>ลองฟังเสียง ▶</button>
+              {voiceInfo && (
+                <p>{!voiceInfo.supported ? "เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง" : voiceInfo.chinese ? `เสียงที่ใช้: ${voiceInfo.chinese}` : voiceInfo.voices ? `ไม่พบเสียงภาษาจีนในเครื่อง (มีเสียงอื่น ${voiceInfo.voices} เสียง)` : "เครื่องยังโหลดรายการเสียงไม่เสร็จ ลองกดอีกครั้ง"}</p>
+              )}
+              <p>ถ้าไม่ได้ยินเสียง: เพิ่มเสียงเครื่อง ปิดโหมดเงียบ และตรวจว่าเครื่องมีเสียงภาษาจีน</p>
             </section>
 
             <section className="jz-set-card">

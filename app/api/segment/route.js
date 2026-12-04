@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
 import { PATTERN_TAGS } from "../../../lib/theme";
 import { pinyin as pinyinPro } from "pinyin-pro";
-import { segmentationMatches, applyPinyin, sentencePinyin, tidyFields } from "../../../lib/validate";
+import { segmentationMatches, applyPinyin, sentencePinyin, tidyFields, applyDictionary } from "../../../lib/validate";
+import hskDict from "../../../lib/data/hsk-dict.json";
 
 // One tone-marked syllable per Han character, read in sentence context.
 const pinyinOf = (han) => pinyinPro(han, { type: "array" });
@@ -20,7 +21,7 @@ const ROLE_ORDER = [
   "อื่นๆ",
 ];
 
-const ANALYSIS_VERSION = "seg-v2"; // v2: pinyin from dictionary, segmentation checked
+const ANALYSIS_VERSION = "seg-v3"; // v3: + official HSK levels and dictionary check
 const MAX_SENTENCE_LENGTH = 2000;
 
 function normalizeSentence(value) {
@@ -89,7 +90,6 @@ export async function POST(req) {
       "pinyin": "พินอินพร้อมวรรณยุกต์ เช่น wǒ",
       "tone": ตัวเลข 1-5 (1-4 คือวรรณยุกต์หลัก 5 คือเสียงเบา),
       "thai": "คำแปลไทยสั้นๆ ของคำนี้",
-      "hsk": "ระดับ HSK ของคำนี้ ตอบเป็นตัวเลข 1-6 หรือ unknown",
       "pos": "ชนิดคำแบบสั้นๆ เป็นภาษาไทย",
       "role": "หน้าที่ไวยากรณ์ของคำนี้ในประโยคนี้ เลือกจากรายการนี้เท่านั้น: [${roleList}]",
       "example": {
@@ -125,11 +125,16 @@ export async function POST(req) {
       const exPinyin = ex?.hanzi ? sentencePinyin(ex.hanzi, pinyinOf) : null;
       return ex && exPinyin ? { ...w, example: { ...ex, pinyin: exPinyin } } : w;
     });
+    // Official HSK levels and a dictionary check for each word.
+    const checked = applyDictionary(parsed.words, hskDict);
+    parsed.words = checked.words;
+    if (checked.sentenceHsk) parsed.hsk = checked.sentenceHsk;
     parsed.sentencePinyin = sentencePinyin(text, pinyinOf) || undefined;
     parsed.quality = {
       segmentation: segmentationOk ? "checked" : "mismatch",
       pinyin: withPinyin.applied ? "dictionary" : "ai",
-      aiGenerated: ["translation", "thai", "role", "pos", "hsk", "example"],
+      hsk: checked.sentenceHsk ? "official" : "ai",
+      aiGenerated: ["translation", "thai", "role", "pos", "example"],
     };
 
     // Only fully checked results are shared with other users.

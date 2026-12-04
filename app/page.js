@@ -497,7 +497,7 @@ export default function ParseIt() {
     setPreviewWord(null);
     setRevealed(false);
 
-    const cacheKey = "parseit-cache:segment:v2:" + text;
+    const cacheKey = "parseit-cache:segment:v3:" + text;
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -1582,7 +1582,7 @@ export default function ParseIt() {
                     <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>✦ WORD LEARNING STUDIO · 字词探索</div>
                       <div style={{ display: "flex", alignItems: "center", gap: "22px", flexWrap: "wrap", marginTop: "16px" }}>
                         <span className="juzi-word-glyph" style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
-                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai} <AiBadge /></div>{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
+                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai} <AiBadge /></div>{previewWord.dictGloss && <div title="ความหมายจากพจนานุกรม CC-CEDICT" style={{ marginTop: "6px", fontSize: "12.5px", opacity: .8, maxWidth: "46ch" }}>📖 พจนานุกรม: {previewWord.dictGloss}</div>}{previewWord.hskSource === "official" && previewWord.hsk !== "unknown" && <div style={{ marginTop: "6px", fontSize: "12px", opacity: .8 }}>HSK {previewWord.hsk}{previewWord.hskNew ? ` · HSK 3.0 ระดับ ${previewWord.hskNew}` : ""} (รายการทางการ)</div>}{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
                       </div>
                     </div>
                     <button onClick={() => speakChinese(previewWord.hanzi)} style={{ border: "1px solid rgba(255,255,255,.28)", background: "rgba(255,255,255,.12)", color: "white", borderRadius: "16px", padding: "12px 16px", display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}><Volume2 size={17}/> ฟังเสียง</button>

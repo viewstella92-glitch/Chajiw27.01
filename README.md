@@ -85,3 +85,8 @@
 ## ติดหน้าจอหลัก (PWA)
 
 เว็บมี `manifest.json` และไอคอนในตัว สามารถเปิดผ่าน Safari (iOS) หรือ Chrome (Android) แล้วเพิ่มไปที่หน้าจอโฮมได้
+
+## ที่มาของข้อมูลอ้างอิง
+
+- `lib/data/hsk-dict.json` สร้างจาก [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) — ระดับ HSK 2.0 / 3.0 ทางการ พินอิน และความหมายภาษาอังกฤษจาก CC-CEDICT (CC BY-SA 4.0)
+- พินอินทั้งประโยคสร้างด้วย [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)

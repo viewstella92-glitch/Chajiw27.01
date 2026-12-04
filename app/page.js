@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
 import ReportIssue, { AiBadge } from "../components/ReportIssue";
 import PinyinPicker from "../components/PinyinPicker";
+import ListeningPage from "./listening/page";
 import SpeechNotice from "../components/SpeechNotice";
 import { speakChinese } from "../lib/speech";
 import {
@@ -268,6 +269,9 @@ export default function ParseIt() {
   const [vocabFilter, setVocabFilter] = useState("all");
   const [practiceMode, setPracticeMode] = useState("flash");
   const [celebrate, setCelebrate] = useState(false);
+  const [flashDone, setFlashDone] = useState(false);
+  const [session, setSession] = useState({ remembered: 0, forgotten: [] });
+  const sheetOpenRef = useRef(false);
   const [shareState, setShareState] = useState("");
   const [cloudStatus, setCloudStatus] = useState("loading");
   const [cloudHydrated, setCloudHydrated] = useState(false);
@@ -449,26 +453,41 @@ export default function ParseIt() {
     bumpDaily("reviews");
   }
 
-  function startFlashcards(dueOnly) {
-    const pool = dueOnly ? savedWords.filter(isDue) : savedWords;
-    if (pool.length === 0) return;
-    const order = shuffleArray(pool.length).map((i) => savedWords.indexOf(pool[i]));
-    const queue = order.map((index) => ({ hanzi: savedWords[index].hanzi, pinyin: savedWords[index].pinyin || "" }));
-    saveJSON("parseit:review-queue", queue);
-    window.location.href = "/word?mode=review&index=0";
+  // Review session inside the app: due words (or all words) in a shuffled deck.
+  function startFlashcards(dueOnly, onlyIndexes) {
+    let pool = onlyIndexes && onlyIndexes.length ? onlyIndexes : savedWords.map((w, i) => (dueOnly ? (isDue(w) ? i : -1) : i)).filter((i) => i >= 0);
+    if (!pool.length) pool = savedWords.map((_, i) => i);
+    if (!pool.length) return;
+    const order = shuffleArray(pool.length).map((i) => pool[i]);
+    setFlashOrder(order);
+    setFlashIdx(0);
+    setFlashFlipped(false);
+    setFlashDone(false);
+    setSession({ remembered: 0, forgotten: [] });
+    setPracticeMode("flash");
+    setActiveTab("quiz");
+    setShowSaved(false);
   }
+
   function shuffleFlash() {
     setFlashOrder(shuffleArray(savedWords.length));
     setFlashIdx(0);
     setFlashFlipped(false);
+    setFlashDone(false);
+    setSession({ remembered: 0, forgotten: [] });
+  }
+  function advanceFlash() {
+    setFlashFlipped(false);
+    if (flashIdx >= flashOrder.length - 1) setFlashDone(true);
+    else setFlashIdx((i) => i + 1);
   }
   function nextCard() {
     setFlashFlipped(false);
-    setFlashIdx((i) => (flashOrder.length ? (i + 1) % flashOrder.length : 0));
+    setFlashIdx((i) => Math.min(i + 1, Math.max(0, flashOrder.length - 1)));
   }
   function prevCard() {
     setFlashFlipped(false);
-    setFlashIdx((i) => (flashOrder.length ? (i - 1 + flashOrder.length) % flashOrder.length : 0));
+    setFlashIdx((i) => Math.max(0, i - 1));
   }
   function closeFlash() {
     setFlashOpen(false);
@@ -479,7 +498,8 @@ export default function ParseIt() {
   function rateFlashRemembered() {
     if (!flashWord) return;
     markReviewed(flashWord);
-    nextCard();
+    setSession((s) => ({ ...s, remembered: s.remembered + 1 }));
+    advanceFlash();
   }
   function rateFlashForgotten() {
     if (!flashWord) return;
@@ -490,12 +510,45 @@ export default function ParseIt() {
     );
     persistSaved(next);
     bumpDaily("reviews");
-    nextCard();
+    setSession((s) => ({ ...s, forgotten: [...s.forgotten, flashOrder[flashIdx]] }));
+    advanceFlash();
   }
   const flashWord = flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] || null : null;
+  // Back button: each tab is a history entry (#home, #vocab …); an open word sheet is one more.
+  useEffect(() => {
+    const TABS = ["home", "parse", "vocab", "quiz", "dashboard"];
+    const fromHash = () => (location.hash || "").slice(1);
+    const start = fromHash();
+    if (TABS.includes(start)) { setActiveTab(start); setShowSaved(start === "vocab"); }
+    const onPop = () => {
+      if (sheetOpenRef.current) { sheetOpenRef.current = false; setPreviewWord(null); return; }
+      const t = fromHash() || "home";
+      if (TABS.includes(t)) { setActiveTab(t); setShowSaved(t === "vocab"); }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    const want = "#" + activeTab;
+    if (location.hash === want) return;
+    if (!location.hash) history.replaceState(null, "", want);
+    else history.pushState(null, "", want);
+  }, [activeTab]);
+  useEffect(() => {
+    if (previewWord && !sheetOpenRef.current) {
+      sheetOpenRef.current = true;
+      history.pushState({ sheet: true }, "", location.hash);
+    }
+    if (!previewWord) sheetOpenRef.current = false;
+  }, [previewWord]);
+  function closePreview() {
+    if (sheetOpenRef.current && history.state && history.state.sheet) history.back();
+    else setPreviewWord(null);
+  }
+
   // Deal a fresh deck as soon as the practice tab opens, so a card shows straight away.
   useEffect(() => {
-    if (activeTab === "quiz" && practiceMode === "flash" && savedWords.length > 0 && flashOrder.length !== savedWords.length) shuffleFlash();
+    if (activeTab === "quiz" && practiceMode === "flash" && savedWords.length > 0 && (flashOrder.length === 0 || flashOrder.some((i) => i >= savedWords.length))) shuffleFlash();
   }, [activeTab, practiceMode, savedWords.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function segment(sentence) {
@@ -1588,6 +1641,17 @@ export default function ParseIt() {
         .jz-pinyin-note { color:#8C777B; font-size:12px; }
         .jz-pinyin-hint { width:100%; color:#A08A8D; font-size:11px; }
         @media (hover:none) { .jz-pinyin-hint { display:none; } }
+        /* JZ session summary + embedded listening */
+        .jz-summary { display:flex; flex-direction:column; gap:12px; align-items:stretch; padding:22px 18px 18px; border:1px solid #F3E4DE; border-radius:28px; background:linear-gradient(180deg,#FFFFFF,#FFF5F0); box-shadow:0 12px 28px rgba(138,85,90,.10); text-align:center; }
+        .jz-summary img { width:140px; height:140px; align-self:center; }
+        .jz-summary h3 { margin:0; color:#38262D; font:700 21px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-summary-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+        .jz-summary-stats div { padding:12px 4px; border-radius:18px; background:#fff; border:1px solid #F5E8E3; display:flex; flex-direction:column; }
+        .jz-summary-stats b { color:#38262D; font-size:24px; }
+        .jz-summary-stats small { color:#8C777B; font-size:12px; }
+        .jz-summary .jz-save-all, .jz-summary .jz-sheet-secondary { min-height:52px; }
+        .jz-listen-embed > main > div { max-width:none !important; }
+        .jz-practice > div.jz-listen-embed { border:0 !important; background:transparent !important; box-shadow:none !important; padding:0 !important; }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1890,10 +1954,10 @@ export default function ParseIt() {
             )}
 
             {previewWord && (
-              <div className="juzi-word-sheet-backdrop" onClick={() => setPreviewWord(null)} style={{ position: "fixed", inset: 0, zIndex: 1200, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0", background: "rgba(19,39,38,.48)", backdropFilter: "blur(3px)" }}>
+              <div className="juzi-word-sheet-backdrop" onClick={closePreview} style={{ position: "fixed", inset: 0, zIndex: 1200, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0", background: "rgba(19,39,38,.48)", backdropFilter: "blur(3px)" }}>
               <div className="juzi-word-studio" role="dialog" aria-modal="true" aria-label={`รายละเอียดคำศัพท์ ${previewWord.hanzi}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "min(100%, 760px)", maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", borderRadius: "24px 24px 0 0", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 -18px 60px rgba(24,57,51,.2)", paddingBottom: "max(18px, env(safe-area-inset-bottom))" }}>
                 <div className="jz-sheet-grab" aria-hidden="true" />
-                <button type="button" className="jz-sheet-close" onClick={() => setPreviewWord(null)} aria-label="ปิดรายละเอียดคำศัพท์"><X size={22}/></button>
+                <button type="button" className="jz-sheet-close" onClick={closePreview} aria-label="ปิดรายละเอียดคำศัพท์"><X size={22}/></button>
                 <div className="jz-sheet-body">
                 <div className="jz-sheet-head">
                   <b lang="zh">{previewWord.hanzi}</b>
@@ -2167,7 +2231,7 @@ export default function ParseIt() {
             <div className="jz-segment jz-practice-tabs" role="tablist" aria-label="รูปแบบการฝึก">
               <button type="button" role="tab" aria-selected={practiceMode === "flash"} onClick={() => { setPracticeMode("flash"); if (flashOrder.length !== savedWords.length) shuffleFlash(); }}>แฟลชการ์ด</button>
               <button type="button" role="tab" aria-selected={practiceMode === "quiz"} onClick={() => setPracticeMode("quiz")}>ควิซ</button>
-              <button type="button" role="tab" aria-selected={false} onClick={() => { window.location.href = "/listening"; }}>ฟัง</button>
+              <button type="button" role="tab" aria-selected={practiceMode === "listen"} onClick={() => setPracticeMode("listen")}>ฟัง</button>
             </div>
 
             {practiceMode === "flash" && (savedWords.length === 0 ? (
@@ -2177,6 +2241,20 @@ export default function ParseIt() {
                 <p>แกะประโยคแล้วบันทึกคำที่อยากจำ แล้วกลับมาฝึกด้วยแฟลชการ์ดได้เลย</p>
                 <button type="button" onClick={()=>{setActiveTab("home");setShowSaved(false);}}>ไปแกะประโยค <ArrowRight size={16}/></button>
               </div>
+            ) : flashDone ? (
+              <section className="jz-summary">
+                <img src={session.forgotten.length > session.remembered ? "/mascot/juju-cheer.webp" : "/mascot/juju-success.webp"} alt="" />
+                <h3>{session.forgotten.length === 0 ? "จำได้ครบทุกคำ เก่งมาก!" : "จบรอบแล้ว!"}</h3>
+                <div className="jz-summary-stats">
+                  <div><b>{session.remembered}</b><small>จำได้</small></div>
+                  <div><b>{session.forgotten.length}</b><small>ต้องทวนอีก</small></div>
+                  <div><b>{dueWords.length}</b><small>รอทบทวน</small></div>
+                </div>
+                {session.forgotten.length > 0
+                  ? <button type="button" className="jz-save-all" onClick={() => startFlashcards(false, session.forgotten)}>ทวนคำที่ยังจำไม่ได้ ({session.forgotten.length})</button>
+                  : <button type="button" className="jz-save-all" onClick={shuffleFlash}>สุ่มชุดใหม่</button>}
+                <button type="button" className="jz-sheet-secondary" onClick={() => { setActiveTab("home"); setShowSaved(false); }}>กลับหน้าแรก</button>
+              </section>
             ) : !flashWord ? (
               <button type="button" className="jz-save-all" onClick={shuffleFlash}>เริ่มแฟลชการ์ด ({savedWords.length} คำ)</button>
             ) : (
@@ -2207,6 +2285,8 @@ export default function ParseIt() {
                 )}
               </>
             ))}
+
+            {practiceMode === "listen" && <div className="jz-listen-embed"><ListeningPage embedded /></div>}
 
             {practiceMode === "quiz" && (<>
             {savedWords.length < 4 ? (
@@ -2241,7 +2321,8 @@ export default function ParseIt() {
                 </div>
                 <div style={{ fontSize: "15px", color: C.inkSoft, marginBottom: "6px" }}>คะแนนของคุณ</div>
                 <div style={{ fontSize: "40px", fontWeight: 900, color: C.gold }}>{quizScore} / {quizQuestions.length}</div>
-                <button onClick={generateQuiz} style={{ ...sealBtnFilled(), marginTop: "16px" }}>เล่นอีกครั้ง</button>
+                <button onClick={() => generateQuiz("all")} className="jz-save-all" style={{ width: "100%", marginTop: "16px" }}>เล่นอีกครั้ง</button>
+                <button type="button" className="jz-sheet-secondary" style={{ width: "100%", marginTop: "9px" }} onClick={() => { setActiveTab("home"); setShowSaved(false); }}>กลับหน้าแรก</button>
               </div>
             ) : (
               <div style={cardBox({ padding: "22px" })}>

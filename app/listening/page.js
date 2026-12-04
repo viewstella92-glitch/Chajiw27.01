@@ -46,7 +46,8 @@ function chooseAdaptive(pool, srs, count) {
 }
 function nextInterval(streak) { return [1,2,4,7,14,30][Math.min(streak, 5)]; }
 
-export default function ListeningPage() {
+export default function ListeningPage({ embedded = false } = {}) {
+  const pageStyle = embedded ? embeddedPage : page;
   const [words, setWords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [srs, setSrs] = useState({});
@@ -174,15 +175,15 @@ export default function ListeningPage() {
   const percent = total ? Math.round((score / total) * 100) : 0;
   const current = questions[index];
 
-  if (loading) return <main style={page}><div style={card}><div style={muted}>กำลังโหลดคลังคำศัพท์…</div></div></main>;
+  if (loading) return <main style={pageStyle}><div style={card}><div style={muted}>กำลังโหลดคลังคำศัพท์…</div></div></main>;
 
-  if (words.length < 1) return <main style={page}><div style={card}>
+  if (words.length < 1) return <main style={pageStyle}><div style={card}>
     <div style={eyebrow}>听力训练 · ฝึกฟัง</div><h1 style={title}>ฝึกฟังภาษาจีน</h1>
-    <p style={muted}>บันทึกคำศัพท์ก่อน แล้วกลับมาฝึกฟังได้เลย</p><a href="/" style={button}>← กลับหน้าหลัก</a>
+    <p style={muted}>บันทึกคำศัพท์ก่อน แล้วกลับมาฝึกฟังได้เลย</p>{!embedded && <a href="/" style={button}>← กลับหน้าหลัก</a>}
   </div></main>;
 
-  return <main style={page}><SpeechNotice /><div style={{width:"100%",maxWidth:480}}>
-    <a href="/" style={back}><ArrowLeft size={15}/> กลับหน้าหลัก</a>
+  return <main style={pageStyle}>{!embedded && <SpeechNotice />}<div style={{width:"100%",maxWidth:480}}>
+    {!embedded && <a href="/" style={back}><ArrowLeft size={15}/> กลับหน้าหลัก</a>}
     {!started ? <div style={card}>
       <JuziMascot pose={round ? (percent >= 80 ? "success" : "cheer") : "listen"} size={96} style={{ marginBottom: 8 }} />
       <div style={eyebrow}>听力训练 · ฝึกฟัง</div>
@@ -241,6 +242,7 @@ export default function ListeningPage() {
 }
 
 const INK="#38262D", SOFT="#8C777B", LINE="#F3E4DE", PINK="#F04E72", GRAD="linear-gradient(105deg,#F34F73,#F77D8C)";
+const embeddedPage={display:"flex",justifyContent:"center",fontFamily:"'Noto Sans Thai', sans-serif",color:"#38262D"};
 const page={minHeight:"100vh",background:"#FFF8F2",padding:"18px 14px 40px",display:"flex",justifyContent:"center",fontFamily:"'Noto Sans Thai', sans-serif",color:INK};
 const card={background:"#fff",border:"1px solid "+LINE,borderRadius:26,padding:22,boxShadow:"0 10px 26px rgba(138,85,90,.08)"};
 const title={fontFamily:"'Mali','Noto Sans Thai', sans-serif",fontSize:24,fontWeight:700,margin:"6px 0 8px",color:INK};

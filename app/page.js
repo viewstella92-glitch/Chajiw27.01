@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
+import ReportIssue, { AiBadge } from "../components/ReportIssue";
 import {
   Loader2,
   ArrowRight,
@@ -496,7 +497,7 @@ export default function ParseIt() {
     setPreviewWord(null);
     setRevealed(false);
 
-    const cacheKey = "parseit-cache:segment:" + text;
+    const cacheKey = "parseit-cache:segment:v2:" + text;
     try {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -1493,9 +1494,12 @@ export default function ParseIt() {
             {translation && (
               <div style={{ marginTop: "22px", opacity: revealed ? 1 : 0, transition: "opacity 0.4s ease" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                  <div style={{ fontSize: "17px", fontWeight: 500, paddingLeft: "14px", borderLeft: `3px solid ${C.seal}`, flex: 1 }}>{translation}</div>
+                  <div style={{ fontSize: "17px", fontWeight: 500, paddingLeft: "14px", borderLeft: `3px solid ${C.seal}`, flex: 1 }}>{translation} <AiBadge style={{ marginLeft: 4 }} /></div>
                   {words.length > 0 && <button type="button" onClick={() => { speakChinese(input.trim()); bumpDaily("listening"); }} aria-label="ฟังเสียงทั้งประโยค" style={{ minHeight: 42, display: "inline-flex", alignItems: "center", gap: 7, border: `1px solid ${C.cardEdge}`, borderRadius: 999, padding: "8px 13px", background: "#F4F8F6", color: C.seal, fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Volume2 size={16}/> ฟังทั้งประโยค</button>}
                   {hsk && <span style={{ fontSize: "11px", fontWeight: 700, background: C.gold, color: "#2A2110", padding: "3px 9px", borderRadius: "3px", whiteSpace: "nowrap" }}>HSK {hsk}</span>}
+                </div>
+                <div style={{ paddingLeft: "14px" }}>
+                  <ReportIssue kind="sentence" sentence={input.trim()} shown={{ translation, words: words.map((w) => [w.hanzi, w.pinyin, w.thai]) }} />
                 </div>
               </div>
             )}
@@ -1578,7 +1582,7 @@ export default function ParseIt() {
                     <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>✦ WORD LEARNING STUDIO · 字词探索</div>
                       <div style={{ display: "flex", alignItems: "center", gap: "22px", flexWrap: "wrap", marginTop: "16px" }}>
                         <span className="juzi-word-glyph" style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
-                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai}</div>{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
+                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai} <AiBadge /></div>{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
                       </div>
                     </div>
                     <button onClick={() => speakChinese(previewWord.hanzi)} style={{ border: "1px solid rgba(255,255,255,.28)", background: "rgba(255,255,255,.12)", color: "white", borderRadius: "16px", padding: "12px 16px", display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}><Volume2 size={17}/> ฟังเสียง</button>
@@ -1589,11 +1593,12 @@ export default function ParseIt() {
                 </div>
                 <div style={{ padding: "clamp(16px,3vw,30px)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "10px" }}>
-                  <Volume2 size={13} />ตัวอย่างประโยคของ「{previewWord.hanzi}」
+                  <Volume2 size={13} />ตัวอย่างประโยคของ「{previewWord.hanzi}」<AiBadge />
                 </div>
                 <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", marginBottom: "4px" }}>{previewWord.example?.hanzi}</div>
                 <div style={{ fontSize: "14.5px", color: C.indigo, marginBottom: "4px" }}>{previewWord.example?.pinyin}</div>
                 <div style={{ fontSize: "14.5px", color: C.inkSoft }}>{previewWord.example?.thai}</div>
+                <ReportIssue key={previewWord.hanzi} sentence={input.trim()} word={previewWord.hanzi} shown={{ hanzi: previewWord.hanzi, pinyin: previewWord.pinyin, aiPinyin: previewWord.aiPinyin, thai: previewWord.thai, example: previewWord.example }} />
                 <div style={{ margin: "16px 0" }}><InkDivider /></div>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "12px" }}>
                   <Puzzle size={13} />ส่วนประกอบตัวอักษรของ「{previewWord.hanzi}」

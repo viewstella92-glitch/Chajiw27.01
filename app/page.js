@@ -5,6 +5,8 @@ import JuziMascot from "../components/JuziMascot";
 import ReportIssue, { AiBadge } from "../components/ReportIssue";
 import PinyinPicker from "../components/PinyinPicker";
 import ListeningPage from "./listening/page";
+import Onboarding from "../components/Onboarding";
+import { sentenceForDay, GOALS } from "../lib/sentences";
 import SpeechNotice from "../components/SpeechNotice";
 import { speakChinese } from "../lib/speech";
 import {
@@ -270,6 +272,10 @@ export default function ParseIt() {
   const [practiceMode, setPracticeMode] = useState("flash");
   const [celebrate, setCelebrate] = useState(false);
   const [flashDone, setFlashDone] = useState(false);
+  const [goal, setGoal] = useState("daily");
+  const [showOnboard, setShowOnboard] = useState(false);
+  const [missionReviews, setMissionReviews] = useState(5);
+  const [speechFactor, setSpeechFactor] = useState(1);
   const [session, setSession] = useState({ remembered: 0, forgotten: [] });
   const sheetOpenRef = useRef(false);
   const [shareState, setShareState] = useState("");
@@ -319,6 +325,12 @@ export default function ParseIt() {
     setDeletedWords(loadJSON(DELETED_KEY, []));
     setStats(loadJSON(STATS_KEY, { totalSentences: 0 }));
     setActivity(loadJSON(ACTIVITY_KEY, []));
+    try {
+      setGoal(localStorage.getItem("parseit:goal") || "daily");
+      setMissionReviews(Number(localStorage.getItem("parseit:mission-reviews")) || 5);
+      setSpeechFactor(Number(localStorage.getItem("parseit:speech-rate-factor")) || 1);
+      if (!localStorage.getItem("parseit:onboarded") && loadJSON(STORAGE_KEY, []).length === 0) setShowOnboard(true);
+    } catch {}
     setPatternCounts(loadJSON(PATTERNS_KEY, {}));
     setDailyStats(loadJSON("parseit:daily-stats", { date: todayStr(), sentences: 0, newWords: 0, reviews: 0, listening: 0 }));
     setDailyGoals(loadJSON("parseit:daily-goals", DAILY_GOAL_DEFAULTS));
@@ -516,7 +528,7 @@ export default function ParseIt() {
   const flashWord = flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] || null : null;
   // Back button: each tab is a history entry (#home, #vocab …); an open word sheet is one more.
   useEffect(() => {
-    const TABS = ["home", "parse", "vocab", "quiz", "dashboard"];
+    const TABS = ["home", "parse", "vocab", "quiz", "dashboard", "settings"];
     const fromHash = () => (location.hash || "").slice(1);
     const start = fromHash();
     if (TABS.includes(start)) { setActiveTab(start); setShowSaved(start === "vocab"); }
@@ -750,7 +762,7 @@ export default function ParseIt() {
 
   const dueWords = savedWords.filter(isDue);
   const todayDate = todayStr();
-  const dailySentence = DAILY_SENTENCES[Math.floor(new Date(todayDate + "T00:00:00").getTime() / 86400000) % DAILY_SENTENCES.length];
+  const dailySentence = sentenceForDay(goal, todayDate);
   const dayNumber = Math.floor(new Date(todayDate + "T00:00:00").getTime() / 86400000);
   const dailyDiscovery = DAILY_DISCOVERIES[((dayNumber % DAILY_DISCOVERIES.length) + DAILY_DISCOVERIES.length) % DAILY_DISCOVERIES.length];
   const personalVocabulary = [...savedWords]
@@ -831,7 +843,7 @@ export default function ParseIt() {
   const todayStatsNow = dailyStats.date === todayDate ? dailyStats : { sentences: 0, newWords: 0, reviews: 0, listening: 0 };
   const missionTasks = [
     savedWords.length
-      ? { key: "reviews", icon: "🔁", label: `ทบทวนคำ ${Math.min(5, savedWords.length)} คำ`, value: todayStatsNow.reviews || 0, target: Math.min(5, savedWords.length), cta: "ทบทวนคำ" }
+      ? { key: "reviews", icon: "🔁", label: `ทบทวนคำ ${Math.min(missionReviews, savedWords.length)} คำ`, value: todayStatsNow.reviews || 0, target: Math.min(missionReviews, savedWords.length), cta: "ทบทวนคำ" }
       : { key: "newWords", icon: "⭐", label: "บันทึกคำใหม่ 3 คำ", value: todayStatsNow.newWords || 0, target: 3, cta: "แกะประโยคแล้วเก็บคำ" },
     { key: "sentences", icon: "🔍", label: "แกะประโยค 1 ประโยค", value: todayStatsNow.sentences || 0, target: 1, cta: "แกะประโยควันนี้" },
     { key: "listening", icon: "🎧", label: "ฟังเสียงภาษาจีน 3 ครั้ง", value: todayStatsNow.listening || 0, target: 3, cta: "ฟังประโยค" },
@@ -1652,6 +1664,46 @@ export default function ParseIt() {
         .jz-summary .jz-save-all, .jz-summary .jz-sheet-secondary { min-height:52px; }
         .jz-listen-embed > main > div { max-width:none !important; }
         .jz-practice > div.jz-listen-embed { border:0 !important; background:transparent !important; box-shadow:none !important; padding:0 !important; }
+        /* JZ onboarding */
+        .jz-onboard { position:fixed; inset:0; z-index:2500; overflow-y:auto; padding:22px 18px max(24px,env(safe-area-inset-bottom)); background:linear-gradient(170deg,#FFF0E6 0%,#FCE6E7 50%,#FFF8F2 100%); }
+        .jz-onboard-dots { display:flex; justify-content:center; gap:7px; margin-bottom:8px; }
+        .jz-onboard-dots i { width:8px; height:8px; border-radius:99px; background:#F3D2D8; transition:width .2s; }
+        .jz-onboard-dots i.is-on { width:24px; background:#F04E72; }
+        .jz-onboard-step { max-width:420px; margin:0 auto; display:flex; flex-direction:column; align-items:stretch; gap:12px; text-align:center; animation:jz-pop .35s ease; }
+        .jz-onboard-step img { width:190px; height:190px; align-self:center; filter:drop-shadow(0 10px 14px rgba(105,65,59,.16)); }
+        .jz-onboard-step img.is-small { width:130px; height:130px; }
+        .jz-onboard-step h2 { margin:0; color:#38262D; font:700 24px 'Mali','Noto Sans Thai',sans-serif; }
+        .jz-onboard-step > p { margin:0; color:#7A666B; font-size:14.5px; }
+        .jz-onboard-points { list-style:none; margin:6px 0; padding:0; display:flex; flex-direction:column; gap:9px; text-align:left; }
+        .jz-onboard-points li { display:flex; gap:12px; align-items:center; padding:12px 14px; border-radius:20px; background:rgba(255,255,255,.85); border:1px solid #F5E2DC; }
+        .jz-onboard-points span { font-size:24px; }
+        .jz-onboard-points div { display:flex; flex-direction:column; }
+        .jz-onboard-points b { color:#38262D; font-size:15px; }
+        .jz-onboard-points small { color:#8C777B; font-size:12.5px; }
+        .jz-goal-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:4px 0 6px; }
+        .jz-goal-grid button { display:flex; flex-direction:column; align-items:center; gap:3px; padding:16px 8px; border:1.5px solid #F3E4DE; border-radius:22px; background:#fff; cursor:pointer; }
+        .jz-goal-grid button span { font-size:28px; }
+        .jz-goal-grid button b { color:#38262D; font-size:14px; }
+        .jz-goal-grid button small { color:#8C777B; font-size:11.5px; }
+        .jz-goal-grid button.is-on { border-color:#F04E72; background:#FFF0F2; box-shadow:0 0 0 4px rgba(240,78,114,.12); }
+        .jz-onboard-sentence { display:flex; flex-direction:column; gap:4px; padding:18px; border-radius:24px; background:#fff; border:1px solid #F3E4DE; }
+        .jz-onboard-sentence b { color:#38262D; font:700 28px 'Noto Serif SC',serif; }
+        .jz-onboard-sentence small { color:#7A666B; font-size:14px; }
+        .jz-onboard .jz-save-all { min-height:54px; }
+        .jz-onboard-back { border:0; background:none; color:#8C777B; font-size:14px; padding:8px; cursor:pointer; }
+        /* JZ settings */
+        .jz-settings { display:flex; flex-direction:column; gap:12px; margin:6px 0 20px; }
+        .jz-set-card { padding:16px; border:1px solid #F3E4DE; border-radius:24px; background:#fff; box-shadow:0 8px 22px rgba(138,85,90,.06); display:flex; flex-direction:column; gap:10px; }
+        .jz-set-card h3 { margin:0; color:#38262D; font:700 15.5px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-set-card p { margin:0; color:#8C777B; font-size:12.5px; line-height:1.6; }
+        .jz-set-card .jz-segment button[aria-selected="true"] { background:#FFE3E8; color:#E04166; font-weight:800; }
+        .jz-set-card .jz-goal-grid button { padding:12px 6px; }
+        .jz-set-link { align-self:flex-start; border:0; background:none; padding:2px 0; color:#E04166; font-weight:700; font-size:13px; cursor:pointer; }
+        .jz-set-row { display:flex; justify-content:space-between; align-items:center; min-height:48px; padding:0 14px; border:1px solid #F5E8E3; border-radius:16px; background:#FFFBF9; color:#4A383E; font-size:14px; cursor:pointer; text-align:left; }
+        .jz-set-row span { color:#C8B8B4; font-size:18px; }
+        .jz-set-row.is-danger { color:#C2415D; }
+        .jz-gear { margin-left:auto; width:40px; height:40px; border:1px solid #F3E4DE; border-radius:50%; background:#fff; font-size:18px; cursor:pointer; }
+        .jz-profile .jz-sync { margin-left:0; }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1796,10 +1848,11 @@ export default function ParseIt() {
         )}
 
         <SpeechNotice />
+        {showOnboard && <Onboarding today={todayDate} onDone={(g, first) => { setGoal(g); setShowOnboard(false); if (first) { setInput(first); setActiveTab("parse"); segment(first); } }} />}
         <nav className="juzi-tabs jz-tabbar" aria-label="เมนูหลัก">
           {[["home","หน้าแรก",false],["vocab","คำศัพท์",true],["quiz","ฝึก",false],["dashboard","ฉัน",false]].map(([id,label,saved]) => (
-            <button key={id} type="button" onClick={() => {setActiveTab(id);setShowSaved(saved);}} aria-current={activeTab === id || (id === "home" && activeTab === "parse") ? "page" : undefined}>
-              <TabIcon name={id} active={activeTab === id || (id === "home" && activeTab === "parse")} /><span>{label}</span>
+            <button key={id} type="button" onClick={() => {setActiveTab(id);setShowSaved(saved);}} aria-current={activeTab === id || (id === "home" && activeTab === "parse") || (id === "dashboard" && activeTab === "settings") ? "page" : undefined}>
+              <TabIcon name={id} active={activeTab === id || (id === "home" && activeTab === "parse") || (id === "dashboard" && activeTab === "settings")} /><span>{label}</span>
             </button>
           ))}
         </nav>
@@ -2094,6 +2147,68 @@ export default function ParseIt() {
           </div>
         )}
 
+        {activeTab === "settings" && (
+          <div className="jz-settings">
+            <header className="jz-page-head">
+              <button type="button" className="jz-icon-btn" onClick={() => setActiveTab("dashboard")} aria-label="กลับ"><ChevronLeft size={20} /></button>
+              <div><h2>ตั้งค่า</h2><p>ปรับแอปให้เหมาะกับการเรียนของคุณ</p></div>
+            </header>
+
+            <section className="jz-set-card">
+              <h3>🔊 ความเร็วเสียงอ่าน</h3>
+              <div className="jz-segment">
+                {[[0.8, "ช้า"], [1, "ปกติ"], [1.2, "เร็ว"]].map(([f, label]) => (
+                  <button key={f} type="button" aria-pressed={speechFactor === f} aria-selected={speechFactor === f} onClick={() => { setSpeechFactor(f); try { localStorage.setItem("parseit:speech-rate-factor", String(f)); } catch {} }}>{label}</button>
+                ))}
+              </div>
+              <button type="button" className="jz-set-link" onClick={() => speakChinese("你好，我是句句。")}>ลองฟังเสียง ▶</button>
+            </section>
+
+            <section className="jz-set-card">
+              <h3>🎯 เป้าหมายการเรียน</h3>
+              <p>ใช้เลือกประโยคประจำวัน</p>
+              <div className="jz-goal-grid">
+                {GOALS.map((g) => (
+                  <button key={g.id} type="button" aria-pressed={goal === g.id} className={goal === g.id ? "is-on" : ""} onClick={() => { setGoal(g.id); try { localStorage.setItem("parseit:goal", g.id); } catch {} }}>
+                    <span aria-hidden="true">{g.icon}</span><b>{g.label}</b>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="jz-set-card">
+              <h3>⏱️ ภารกิจทบทวนต่อวัน</h3>
+              <div className="jz-segment">
+                {[5, 10, 15].map((n) => (
+                  <button key={n} type="button" aria-selected={missionReviews === n} onClick={() => { setMissionReviews(n); try { localStorage.setItem("parseit:mission-reviews", String(n)); } catch {} }}>{n} คำ</button>
+                ))}
+              </div>
+            </section>
+
+            <section className="jz-set-card">
+              <h3>💾 ข้อมูลของฉัน</h3>
+              <button type="button" className="jz-set-row" onClick={() => {
+                const data = {};
+                try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("parseit")) data[k] = localStorage.getItem(k); } } catch {}
+                const blob = new Blob([JSON.stringify({ app: "juzi", exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `juzi-backup-${todayDate}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+              }}>สำรองข้อมูลเป็นไฟล์ <span>›</span></button>
+              <button type="button" className="jz-set-row" onClick={() => setShowOnboard(true)}>ดูหน้าต้อนรับอีกครั้ง <span>›</span></button>
+              <button type="button" className="jz-set-row is-danger" onClick={() => {
+                if (!window.confirm("ล้างคำศัพท์และความคืบหน้าที่เก็บในเครื่องนี้ทั้งหมดหรือไม่? (แนะนำให้สำรองข้อมูลก่อน)")) return;
+                try { Object.keys(localStorage).filter((k) => k.startsWith("parseit")).forEach((k) => localStorage.removeItem(k)); } catch {}
+                window.location.replace("/");
+              }}>ล้างข้อมูลในเครื่อง <span>›</span></button>
+              {cloudEnabled && <p>ข้อมูลที่บันทึกออนไลน์จะไม่ถูกลบจากปุ่มนี้</p>}
+            </section>
+
+            <section className="jz-set-card">
+              <h3>📚 แหล่งข้อมูล</h3>
+              <p>รายการคำ HSK จาก complete-hsk-vocabulary (MIT) · ความหมายภาษาอังกฤษจาก CC-CEDICT (CC BY-SA 4.0) · พินอินจาก pinyin-pro (MIT) · คำแปลภาษาไทยและคำอธิบายบางส่วนสร้างโดย AI อาจคลาดเคลื่อนได้</p>
+            </section>
+          </div>
+        )}
+
         {activeTab === "dashboard" && (
           <div className="juzi-progress-view jz-me" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <header className="jz-profile">
@@ -2102,6 +2217,7 @@ export default function ParseIt() {
                 <h2>นักเรียนจูจู</h2>
                 <p>ก้าวเล็ก ๆ สู่ภาษาจีนที่ยิ่งใหญ่ 💕</p>
               </div>
+              <button type="button" className="jz-gear" onClick={() => setActiveTab("settings")} aria-label="ตั้งค่า">⚙️</button>
               <span className={"jz-sync jz-sync-" + cloudStatus} title="สถานะการบันทึกข้อมูล">
                 {cloudStatus === "online" ? <Cloud size={14} /> : <CloudOff size={14} />}
                 {cloudStatus === "online" ? "บันทึกออนไลน์" : cloudStatus === "local" ? "เก็บในเครื่อง" : cloudStatus === "error" ? "ซิงก์มีปัญหา" : "กำลังเชื่อมต่อ"}

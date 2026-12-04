@@ -23,9 +23,10 @@ export default function Onboarding({ today, onDone }) {
 
       {step === 0 && (
         <div className="jz-onboard-step">
-          <img src="/mascot/juju-welcome.webp" alt="" />
+          <img src="/ahayo-popout.webp" alt="" className="is-hero" />
+          <img src="/ahayo-wordmark.svg" alt="Ahayo" className="jz-onboard-brand" />
           <h2>สวัสดี! ฉันชื่อจูจู 🐼</h2>
-          <p>มาเรียนภาษาจีนทีละประโยคด้วยกันนะ</p>
+          <p>มาแกะประโยคจีนด้วยกัน แล้วรอฟังเสียง "อ๋อ!" ในหัวนะ</p>
           <ul className="jz-onboard-points">
             <li><span>🔍</span><div><b>แกะประโยค</b><small>รู้ความหมาย พินอิน และหน้าที่ของทุกคำ</small></div></li>
             <li><span>⭐</span><div><b>เก็บคำที่อยากจำ</b><small>ระบบเตือนให้ทบทวนตอนที่ใกล้จะลืม</small></div></li>

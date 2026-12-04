@@ -892,8 +892,11 @@ export default function ParseIt() {
       ctx.drawImage(img, W / 2 - 260, 170, 520, 520);
       ctx.textAlign = "center";
       ctx.fillStyle = "#3A2630";
-      ctx.font = "italic 700 64px Georgia, serif";
-      ctx.fillText("Juzi", W / 2, 120);
+      try {
+        const logo = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = "/ahayo-wordmark.svg"; });
+        const lh = 96, lw = lh * (logo.naturalWidth / logo.naturalHeight || 2.5);
+        ctx.drawImage(logo, W / 2 - lw / 2, 48, lw, lh);
+      } catch { ctx.font = "700 64px Poppins, sans-serif"; ctx.fillText("ahayo", W / 2, 120); }
       ctx.font = "700 76px 'Mali','Noto Sans Thai',sans-serif";
       ctx.fillText(currentStreak > 0 ? `เรียนต่อเนื่อง ${currentStreak} วัน` : "เริ่มเรียนภาษาจีนแล้ว!", W / 2, 800);
       ctx.fillStyle = "#F36D80"; ctx.fillRect(W / 2 - 120, 830, 240, 12);
@@ -1705,13 +1708,17 @@ export default function ParseIt() {
         .jz-set-row.is-danger { color:#C2415D; }
         .jz-gear { margin-left:auto; width:40px; height:40px; border:1px solid #F3E4DE; border-radius:50%; background:#fff; font-size:18px; cursor:pointer; }
         .jz-profile .jz-sync { margin-left:0; }
+        .juzi-wordmark img { display:block; height:40px; width:auto; }
+        .jz-hero-logo img { display:block; height:34px; width:auto; }
+        .jz-onboard-step img.is-hero { width:min(250px,64vw); height:auto; margin:-6px auto 2px; filter:drop-shadow(0 10px 18px rgba(200,70,100,.18)); }
+        .jz-onboard-step img.jz-onboard-brand { display:block; height:30px; filter:none; width:auto; margin:0 auto 4px; }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
         {/* Header */}
         <div className="juzi-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
           <div className="juzi-brand-lockup">
-            <h1 className="juzi-wordmark">Juzi<span aria-hidden="true">✿</span></h1>
+            <h1 className="juzi-wordmark"><img src="/ahayo-wordmark.svg" alt="Ahayo" /></h1>
             <p className="juzi-brand-tagline">พื้นที่เรียนภาษาจีนของคุณ</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", justifyContent: "flex-end" }}>
@@ -1861,7 +1868,7 @@ export default function ParseIt() {
         {activeTab === "home" && (
           <div className="juzi-home-v2 jz-home">
             <section className="jz-hero">
-              <div className="jz-hero-logo">Juzi<span aria-hidden="true">♥</span></div>
+              <div className="jz-hero-logo"><img src="/ahayo-wordmark.svg" alt="Ahayo" /></div>
               <div className="jz-hero-bubble">สวัสดี!<br/>มาเรียนภาษาจีน<br/>กันเถอะ 😊</div>
               <img className="jz-hero-panda" src="/mascot/juju-learn.webp" alt="" draggable="false" />
               <h2 className="jz-hero-title">เริ่มต้นวันใหม่<br/>กับภาษาจีน</h2>

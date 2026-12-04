@@ -1,22 +1,26 @@
 export const metadata = {
-  title: "Juzi — Chinese Learning",
-  description: "เรียนภาษาจีนอย่างสนุก ฝึกคำศัพท์ พินอิน การฟัง และไวยากรณ์",
+  title: "Ahayo — แกะประโยคจีนกับจูจู",
+  description: "แกะประโยคภาษาจีนทีละคำ รู้ความหมาย พินอิน และหน้าที่ของทุกคำ พร้อมจูจูช่วยทบทวน",
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/juzi-logo.svg", type: "image/svg+xml" },
+      { url: "/favicon-64.png", type: "image/png", sizes: "64x64" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
     ],
-    apple: "/juzi-logo.svg",
+    apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Juzi — เรียนภาษาจีนอย่างเป็นระบบ",
+    title: "Ahayo — ทุกประโยคมีช่วงเวลา อ๋อ!",
     description: "พื้นที่เรียนภาษาจีนที่ช่วยแยกประโยค สะสมคำศัพท์ และทบทวนอย่างต่อเนื่อง",
     type: "website",
     locale: "th_TH",
+    siteName: "Ahayo",
+    images: [{ url: "/ahayo-popout.webp", width: 603, height: 640 }],
   },
   twitter: {
     card: "summary",
-    title: "Juzi — เรียนภาษาจีนอย่างเป็นระบบ",
+    images: ["/ahayo-popout.webp"],
+    title: "Ahayo — ทุกประโยคมีช่วงเวลา อ๋อ!",
     description: "พื้นที่เรียนภาษาจีนที่ช่วยแยกประโยค สะสมคำศัพท์ และทบทวนอย่างต่อเนื่อง",
   },
 };

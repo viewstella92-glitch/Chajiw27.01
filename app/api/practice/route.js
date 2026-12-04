@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { callTextLLM } from "../../../lib/llm";
+import { createMeter, BudgetError, budgetErrorResponse } from "../../../lib/ai-budget";
 
 export async function POST(req) {
+  const m = createMeter(req, "practice");
+  let reserved = false;
   try {
     const body = await req.json();
     const sentence = typeof body.sentence === "string" ? body.sentence.trim() : "";
@@ -49,9 +52,14 @@ export async function POST(req) {
   "naturalAlternative": "ประโยคทางเลือกที่เป็นธรรมชาติกว่า หากไม่จำเป็นให้ใช้ข้อความว่าง"
 }`;
 
-    const parsed = await callTextLLM(prompt);
+    await m.begin();
+    reserved = true;
+    const parsed = await callTextLLM(prompt, m.meter);
+    await m.finish(true);
     return NextResponse.json(parsed);
   } catch (e) {
+    if (reserved) await m.finish(false);
+    if (e instanceof BudgetError) return budgetErrorResponse(NextResponse, e);
     return NextResponse.json({ error: String(e.message || e) }, { status: 500 });
   }
 }

@@ -1,4 +1,5 @@
 "use client";
+import { aiFetch } from "../lib/ai-client";
 
 import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
@@ -609,7 +610,7 @@ export default function ParseIt() {
     } catch (e) {}
 
     try {
-      const res = await fetch("/api/segment", {
+      const res = await aiFetch("/api/segment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
@@ -678,7 +679,7 @@ export default function ParseIt() {
     } catch (e) {}
     setBreakdowns((prev) => ({ ...prev, [key]: { status: "loading", chars: [] } }));
     try {
-      const res = await fetch("/api/breakdown", {
+      const res = await aiFetch("/api/breakdown", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ hanzi: w.hanzi, pinyin: w.pinyin }),

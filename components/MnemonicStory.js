@@ -1,4 +1,5 @@
 "use client";
+import { aiFetch } from "../lib/ai-client";
 
 import React, { useState } from "react";
 import { Sparkles, Loader2 } from "lucide-react";
@@ -20,7 +21,7 @@ export default function MnemonicStory({ word, chars }) {
   async function generate() {
     setState({ status: "loading" });
     try {
-      const res = await fetch("/api/mnemonic", {
+      const res = await aiFetch("/api/mnemonic", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

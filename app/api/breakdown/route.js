@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
+import { createMeter, noteCacheHit, BudgetError, budgetErrorResponse } from "../../../lib/ai-budget";
 
 const WORD_CACHE_VERSION = "word-v3";
 
@@ -12,6 +13,8 @@ function getCacheClient() {
 }
 
 export async function POST(req) {
+  const m = createMeter(req, "breakdown");
+  let reserved = false;
   try {
     const body = await req.json();
     const hanzi = typeof body?.hanzi === "string" ? body.hanzi.normalize("NFKC").trim() : "";
@@ -24,7 +27,10 @@ export async function POST(req) {
       try {
         const { data, error } = await cache.from("juzi_word_insights_cache").select("breakdown")
           .eq("hanzi", hanzi).eq("analysis_version", WORD_CACHE_VERSION).maybeSingle();
-        if (!error && data?.breakdown) return NextResponse.json(data.breakdown, { headers: { "X-Juzi-Word-Cache": "HIT" } });
+        if (!error && data?.breakdown) {
+          await noteCacheHit();
+          return NextResponse.json(data.breakdown, { headers: { "X-Juzi-Word-Cache": "HIT" } });
+        }
       } catch (err) { console.warn("Juzi word cache read failed:", err?.message || err); }
     }
 
@@ -67,7 +73,9 @@ export async function POST(req) {
         }]
       })
     ].join("\n");
-    const parsed = await callTextLLM(prompt);
+    await m.begin();
+    reserved = true;
+    const parsed = await callTextLLM(prompt, m.meter);
     if (!parsed || !Array.isArray(parsed.chars)) throw new Error("รูปแบบข้อมูลคำศัพท์ไม่ถูกต้อง");
 
     if (cache) {
@@ -76,8 +84,11 @@ export async function POST(req) {
         if (error && error.code !== "23505") console.warn("Juzi word cache write failed:", error.message);
       } catch (err) { console.warn("Juzi word cache write failed:", err?.message || err); }
     }
+    await m.finish(true);
     return NextResponse.json(parsed, { headers: { "X-Juzi-Word-Cache": "MISS" } });
   } catch (e) {
+    if (reserved) await m.finish(false);
+    if (e instanceof BudgetError) return budgetErrorResponse(NextResponse, e);
     return NextResponse.json({ error: String(e.message || e) }, { status: 500 });
   }
 }

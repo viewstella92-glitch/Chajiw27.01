@@ -90,3 +90,16 @@
 
 - `lib/data/hsk-dict.json` สร้างจาก [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT) — ระดับ HSK 2.0 / 3.0 ทางการ พินอิน และความหมายภาษาอังกฤษจาก CC-CEDICT (CC BY-SA 4.0)
 - พินอินทั้งประโยคสร้างด้วย [pinyin-pro](https://github.com/zh-lx/pinyin-pro) (MIT)
+
+## เครดิต AI และบันทึกการใช้งาน
+
+ทุกครั้งที่แอปต้องเรียก AI จริง (วิเคราะห์ประโยคที่ยังไม่มีใน cache, แยกตัวอักษร, คำช่วยจำ) ระบบจะจองเครดิตก่อน แล้วบันทึก token จริงหลังเสร็จ คำตอบที่มาจาก cache ไม่เสียเครดิต
+
+- ตารางและฟังก์ชัน: `supabase/ai_budget.sql` (รันใน Supabase SQL Editor ครั้งเดียว ตารางปิดไม่ให้ public key อ่านหรือแก้ตรง ๆ ดูข้อมูลใน Supabase dashboard)
+- ดูต้นทุนจริง: ตาราง `ai_usage_global` (token รวมรายวัน, จำนวน cache hit) และ `ai_usage_log` (รายครั้ง)
+- ตัวแปรบน Vercel (ไม่ใส่ก็ได้):
+  - `AI_ENFORCE_LIMITS=1` เปิดการบังคับเพดาน (ค่าเริ่มต้นคือนับอย่างเดียว ไม่บล็อก)
+  - `AI_DAILY_CREDITS` เครดิตต่ออุปกรณ์ต่อวัน (เริ่มต้น 10)
+  - `AI_GLOBAL_DAILY_CREDITS` เพดานรวมทั้งแอปต่อวัน (เริ่มต้น 2000)
+- ค่าเครดิตต่อชนิดงานอยู่ที่ `AI_COSTS` ใน `lib/ai-budget.js`
+- ถ้าติดต่อฐานข้อมูลไม่ได้ ระบบปล่อยให้เรียก AI ต่อ (ไม่ให้ผู้ใช้ติดขัด)

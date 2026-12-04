@@ -1,4 +1,5 @@
 "use client";
+import { aiFetch } from "../../lib/ai-client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Volume2, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle, Maximize2 } from "lucide-react";
@@ -70,7 +71,7 @@ export default function WordLearningPage() {
       setLoading(false);
       return;
     }
-    fetch("/api/breakdown", {
+    aiFetch("/api/breakdown", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hanzi: word.hanzi, pinyin: word.pinyin || "" }),

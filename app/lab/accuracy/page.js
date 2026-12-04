@@ -77,6 +77,11 @@ export default function AccuracyLab() {
             ถูก {segOk} จาก {segDone.length} ประโยค · ประโยคหลอก (trap) ผ่าน {traps.filter((x) => x.ok).length}/{traps.length}
             {seg.length - segDone.length > 0 && ` · เรียก AI ไม่สำเร็จ ${seg.length - segDone.length}`}
           </div>
+          {segDone.some((x) => x.tokensIn) && (
+            <div style={{ fontSize: 14, color: "#6b625a", marginTop: 4 }}>
+              token จริงต่อประโยค (เฉลี่ย): เข้า {Math.round(segDone.reduce((a, x) => a + (x.tokensIn || 0), 0) / segDone.length)} · ออก {Math.round(segDone.reduce((a, x) => a + (x.tokensOut || 0), 0) / segDone.length)}
+            </div>
+          )}
           {seg.filter((x) => !x.ok).map((x, i) => (
             <div key={i} style={{ borderTop: "1px solid #eee", marginTop: 8, paddingTop: 8, fontSize: 14 }}>
               <div style={{ fontSize: 17 }}>{x.sentence} {x.trap && <span style={{ fontSize: 12, color: "#F75876" }}>trap: {x.trap}</span>}</div>

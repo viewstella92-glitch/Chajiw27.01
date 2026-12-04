@@ -40,8 +40,9 @@ export async function GET(req) {
         const { sentence } = parseSeg(item.s);
         const started = Date.now();
         try {
-          const { analysis } = await analyzeSentence(sentence, { readCache: false, writeCache: false });
-          return { ...scoreSeg(item, analysis.words), ms: Date.now() - started, check: analysis.quality?.segmentation };
+          const meter = { in: 0, out: 0, calls: 0, model: null };
+          const { analysis } = await analyzeSentence(sentence, { readCache: false, writeCache: false, meter });
+          return { ...scoreSeg(item, analysis.words), ms: Date.now() - started, check: analysis.quality?.segmentation, tokensIn: meter.in, tokensOut: meter.out, model: meter.model };
         } catch (e) {
           return { sentence, trap: item.trap || null, ok: false, failed: true, errors: [{ type: "error", note: String(e.message || e) }], ms: Date.now() - started };
         }

@@ -4,6 +4,9 @@ import { accountInfo, sendEmailLink, continueWithGoogle, signOut } from "../lib/
 import { supabase } from "../lib/supabase-browser";
 import { accessToken } from "../lib/auth";
 
+// Shown only after Google sign-in is set up in Supabase (set NEXT_PUBLIC_GOOGLE_AUTH=1).
+const GOOGLE_ON = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1";
+
 // Settings card: shows whether progress is tied to an account and lets the
 // person attach an email or Google, sign out, or delete the account.
 export default function AccountCard() {
@@ -51,11 +54,11 @@ export default function AccountCard() {
       <h3>👤 บัญชี</h3>
       {info.state === "guest" ? (
         <>
-          <p>ตอนนี้ใช้แบบผู้เยี่ยมชม ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง ความคืบหน้าจะหาย ผูกอีเมลหรือ Google เพื่อเก็บไว้</p>
+          <p>ตอนนี้ใช้แบบผู้เยี่ยมชม ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่อง ความคืบหน้าจะหาย ผูกอีเมลเพื่อเก็บไว้</p>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="อีเมลของคุณ" autoComplete="email"
             style={{ width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #ddd", margin: "6px 0", boxSizing: "border-box" }} />
           <button type="button" className="jz-set-row" disabled={busy || !email} onClick={() => run(() => sendEmailLink(email))}>ส่งลิงก์ยืนยันทางอีเมล <span>›</span></button>
-          <button type="button" className="jz-set-row" disabled={busy} onClick={() => run(continueWithGoogle)}>ต่อด้วย Google <span>›</span></button>
+          {GOOGLE_ON && <button type="button" className="jz-set-row" disabled={busy} onClick={() => run(continueWithGoogle)}>ต่อด้วย Google <span>›</span></button>}
         </>
       ) : (
         <>

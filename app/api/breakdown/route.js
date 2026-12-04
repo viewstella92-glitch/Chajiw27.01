@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { serverClient } from "../../../lib/supabase-server";
 import { callTextLLM } from "../../../lib/llm";
 import { createMeter, noteCacheHit, BudgetError, budgetErrorResponse } from "../../../lib/ai-budget";
 
 const WORD_CACHE_VERSION = "word-v3";
 
 function getCacheClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return serverClient();
 }
 
 export async function POST(req) {

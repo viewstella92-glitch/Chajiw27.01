@@ -5,6 +5,7 @@ import { SEG, PINYIN } from "../../../lib/data/accuracy-set";
 import hskDict from "../../../lib/data/hsk-dict.json";
 import { POST as segmentPOST } from "../segment/route";
 import { createClient } from "@supabase/supabase-js";
+import { serverClient } from "../../../lib/supabase-server";
 
 // Accuracy test for the sentence analysis (opened from /lab/accuracy).
 //   ?part=pinyin             all pinyin tests at once (no AI, free)
@@ -75,13 +76,17 @@ export async function GET(req) {
     });
   }
 
-  // ?part=cachecheck&text=… runs the shared-cache lookup and shows the raw result.
+  // ?part=cachecheck&text=… runs the shared-cache lookup two ways and shows
+  // both: a plain client (as the app used before) and the no-store client.
   if (part === "cachecheck") {
     const text = (searchParams.get("text") || "").normalize("NFKC").trim();
-    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data, error, status, statusText } = await db
-      .from("juzi_sentence_cache").select("analysis").eq("normalized_text", text).eq("analysis_version", "seg-v4").maybeSingle();
-    return NextResponse.json({ found: Boolean(data?.analysis), error: error ? { message: error.message, code: error.code, details: error.details, hint: error.hint } : null, status, statusText, urlSet: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL), keySet: Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) });
+    const look = async (db) => {
+      const { data, error, status } = await db
+        .from("juzi_sentence_cache").select("analysis").eq("normalized_text", text).eq("analysis_version", "seg-v4").maybeSingle();
+      return { found: Boolean(data?.analysis), status, error: error ? error.message : null };
+    };
+    const plain = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    return NextResponse.json({ plainClient: await look(plain), noStoreClient: await look(serverClient()) });
   }
 
   return NextResponse.json({ error: "use ?part=pinyin, ?part=seg, ?part=gate or ?part=cachecheck" }, { status: 400 });

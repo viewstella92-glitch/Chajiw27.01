@@ -1,6 +1,7 @@
 "use client";
 import { aiFetch } from "../lib/ai-client";
 import AccountCard from "../components/AccountCard";
+import CharacterCard from "../components/CharacterCard";
 
 import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
@@ -2039,6 +2040,12 @@ export default function ParseIt() {
                   {previewWord.dictGloss && <p className="jz-dict" title="ความหมายจากพจนานุกรม CC-CEDICT">พจนานุกรม: {previewWord.dictGloss}</p>}
                 </section>
 
+                <CharacterCard
+                  word={previewWord}
+                  speak={speakChinese}
+                  onOpenWord={(w) => openPreview({ hanzi: w.hanzi, pinyin: w.pinyin, thai: "ยังไม่มีคำแปลภาษาไทย ดูความหมายจากพจนานุกรมด้านล่าง", dictGloss: w.en, hsk: w.hsk ? String(w.hsk) : "unknown", hskSource: w.hsk ? "official" : "none" })}
+                />
+
                 {previewWord.example?.hanzi && (
                   <section className="jz-card jz-sheet-card jz-sheet-example">
                     <div className="jz-card-title"><span aria-hidden="true">🌟</span> ตัวอย่างประโยค <AiBadge /></div>
@@ -2220,7 +2227,7 @@ export default function ParseIt() {
 
             <section className="jz-set-card">
               <h3>📚 แหล่งข้อมูล</h3>
-              <p>รายการคำ HSK จาก complete-hsk-vocabulary (MIT) · ความหมายภาษาอังกฤษจาก CC-CEDICT (CC BY-SA 4.0) · พินอินจาก pinyin-pro (MIT) · คำแปลภาษาไทยและคำอธิบายบางส่วนสร้างโดย AI อาจคลาดเคลื่อนได้</p>
+              <p>รายการคำ HSK จาก complete-hsk-vocabulary (MIT) · ส่วนประกอบตัวอักษรจาก Make Me a Hanzi (LGPL) · ลำดับขีดจาก Hanzi Writer (MIT) และข้อมูลเส้นจากฟอนต์ Arphic (Arphic Public License) · ความหมายภาษาอังกฤษจาก CC-CEDICT (CC BY-SA 4.0) · พินอินจาก pinyin-pro (MIT) · คำแปลภาษาไทยและคำอธิบายบางส่วนสร้างโดย AI อาจคลาดเคลื่อนได้</p>
             </section>
           </div>
         )}

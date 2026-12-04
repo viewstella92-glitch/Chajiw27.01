@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import hskDict from "../../../../lib/data/hsk-dict.json";
 import { loadDict, pickReading, partsOf } from "../../../../lib/char-data";
-import { serverClient } from "../../../../lib/supabase-server";
+import { serverClient, usingSecretKey } from "../../../../lib/supabase-server";
 
 // One-time translation of the dictionary into a learner language (table gloss).
 // Preview only. Each call translates a few batches and reports progress; call
@@ -137,7 +137,7 @@ async function handle(req) {
   const kind = sp.get("kind") === "char" ? "char" : "word";
   const lang = LANG_NAMES[sp.get("lang")] ? sp.get("lang") : "th";
   const db = serverClient();
-  if (!db || !process.env.SUPABASE_SECRET_KEY) return NextResponse.json({ error: "needs SUPABASE_SECRET_KEY" }, { status: 503 });
+  if (!db || !usingSecretKey()) return NextResponse.json({ error: "SUPABASE_SECRET_KEY is missing or not a complete key" }, { status: 503 });
 
   const done = await existingKeys(db, lang, kind);
   const todo = (await allItems(kind)).filter((x) => !done.has(x.k));

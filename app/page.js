@@ -497,6 +497,10 @@ export default function ParseIt() {
     nextCard();
   }
   const flashWord = flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] || null : null;
+  // Deal a fresh deck as soon as the practice tab opens, so a card shows straight away.
+  useEffect(() => {
+    if (activeTab === "quiz" && practiceMode === "flash" && savedWords.length > 0 && flashOrder.length !== savedWords.length) shuffleFlash();
+  }, [activeTab, practiceMode, savedWords.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function segment(sentence) {
     const text = sentence.trim();
@@ -1408,7 +1412,9 @@ export default function ParseIt() {
         .jz-remind b { color:#38262D; font-size:14px; }
         .jz-remind small { color:#8C777B; font-size:12.5px; }
         .jz-remind button { flex:0 0 auto; min-height:40px; padding:0 18px; border:0; border-radius:999px; color:#fff; background:linear-gradient(105deg,#F34F73,#F77D8C); font:700 14px 'Mali','Noto Sans Thai',sans-serif; cursor:pointer; }
-        .jz-me section:has(.juzi-milestone-road) { display:none !important; }
+        .jz-me section:has(.juzi-milestone-road), .jz-me .juzi-progress-bottom > .juzi-progress-panel:first-child { display:none !important; }
+        .jz-me .juzi-progress-kicker, .jz-me .juzi-progress-eyebrow { display:none !important; }
+        .jz-practice > div[style] button { border-radius:999px !important; }
         @media(prefers-reduced-motion:reduce) { .jz-path-stop.is-current { animation:none !important; } }
         `}</style>
 
@@ -1998,7 +2004,7 @@ export default function ParseIt() {
                 <div style={{ fontSize: "15px", fontWeight: 800 }}>เลือกชุดคำศัพท์ที่จะฝึก</div>
                 <p style={{ color: C.inkSoft, fontSize: "12px", lineHeight: 1.6, margin: "5px 0 14px" }}>ควิซจะใช้คำศัพท์ที่คุณบันทึกไว้เท่านั้น และให้ความสำคัญกับคำที่ถึงเวลาทบทวน</p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "10px" }}>
-                  <button onClick={() => generateQuiz("due")} style={{ ...sealBtnFilled(), justifyContent: "center", padding: "13px", background: C.jade }}>
+                  <button onClick={() => generateQuiz("due")} style={{ ...sealBtnFilled(), justifyContent: "center", padding: "13px", background: "linear-gradient(105deg,#F34F73,#F77D8C)", border: 0 }}>
                     <HelpCircle size={16} /> ทบทวนคำที่ควรจำ ({dueWords.length})
                   </button>
                   <button onClick={() => generateQuiz("all")} style={{ ...sealBtnOutline(false), justifyContent: "center", padding: "13px" }}>

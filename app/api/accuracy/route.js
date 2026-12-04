@@ -33,7 +33,7 @@ export async function GET(req) {
 
   if (part === "seg") {
     const from = Math.max(0, parseInt(searchParams.get("from") || "0", 10) || 0);
-    const n = Math.min(6, Math.max(1, parseInt(searchParams.get("n") || "4", 10) || 4));
+    const n = Math.min(6, Math.max(1, parseInt(searchParams.get("n") || "2", 10) || 2));
     const batch = SEG.slice(from, from + n);
     const results = await Promise.all(
       batch.map(async (item) => {

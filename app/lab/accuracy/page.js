@@ -25,7 +25,10 @@ export default function AccuracyLab() {
     let from = 0;
     try {
       while (from !== null) {
-        const r = await fetch(`/api/accuracy?part=seg&from=${from}&n=4`);
+        // Groq's free plan allows about 8,000 tokens a minute, so the test
+        // runs 2 sentences at a time with a pause in between.
+        if (from > 0) await new Promise((res) => setTimeout(res, 20000));
+        const r = await fetch(`/api/accuracy?part=seg&from=${from}&n=2`);
         const data = await r.json();
         if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
         setSegTotal(data.total);
@@ -59,7 +62,7 @@ export default function AccuracyLab() {
     <main style={{ maxWidth: 760, margin: "0 auto", padding: 16, fontFamily: "system-ui, sans-serif", color: "#2b2420", background: "#faf7f2", minHeight: "100vh" }}>
       <h1 style={{ fontSize: 22 }}>ทดสอบความแม่นยำ Ahayo</h1>
       <p style={{ color: "#6b625a", fontSize: 14 }}>
-        ใช้ประโยคทดสอบที่ตรวจด้วยมือ ผลไม่ผ่าน cache เพื่อวัดคำตอบจริงของ AI ทุกครั้ง หน้านี้ใช้ได้เฉพาะลิงก์ทดสอบ (preview)
+        ใช้ประโยคทดสอบที่ตรวจด้วยมือ การแยกคำใช้เวลาประมาณ 15 นาที (เว้นจังหวะไม่ให้ชนโควตา AI) ผลไม่ผ่าน cache เพื่อวัดคำตอบจริงของ AI ทุกครั้ง หน้านี้ใช้ได้เฉพาะลิงก์ทดสอบ (preview)
       </p>
       <div style={{ marginBottom: 16 }}>
         <button style={btn} onClick={runSeg} disabled={segRunning}>{segRunning ? `กำลังทดสอบ ${seg.length}/${segTotal || "…"}` : "ทดสอบการแยกคำ (ใช้ AI)"}</button>
@@ -77,7 +80,7 @@ export default function AccuracyLab() {
           {seg.filter((x) => !x.ok).map((x, i) => (
             <div key={i} style={{ borderTop: "1px solid #eee", marginTop: 8, paddingTop: 8, fontSize: 14 }}>
               <div style={{ fontSize: 17 }}>{x.sentence} {x.trap && <span style={{ fontSize: 12, color: "#F75876" }}>trap: {x.trap}</span>}</div>
-              {x.got && <div>ได้: {x.got}</div>}
+              {x.got && <div>ได้: {x.got}{x.check === "repaired" ? " (ระบบเติมตัวอักษรที่ AI ตกหล่นให้แล้ว)" : ""}</div>}
               <div style={{ color: "#b71c1c" }}>{x.errors.map((e) => e.note).join(" · ")}</div>
             </div>
           ))}

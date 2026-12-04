@@ -124,6 +124,14 @@ async function runBatch(db, kind, lang, items) {
 }
 
 export async function GET(req) {
+  try {
+    return await handle(req);
+  } catch (e) {
+    return NextResponse.json({ error: String(e?.message || e).slice(0, 500), stage: e?.stage || null }, { status: 500 });
+  }
+}
+
+async function handle(req) {
   if (process.env.VERCEL_ENV === "production") return NextResponse.json({ error: "not available" }, { status: 404 });
   const sp = new URL(req.url).searchParams;
   const kind = sp.get("kind") === "char" ? "char" : "word";

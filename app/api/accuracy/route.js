@@ -4,6 +4,7 @@ import { parseSeg, scoreSeg, scorePinyin, pipelinePinyin } from "../../../lib/ac
 import { SEG, PINYIN } from "../../../lib/data/accuracy-set";
 import hskDict from "../../../lib/data/hsk-dict.json";
 import { POST as segmentPOST } from "../segment/route";
+import { createClient } from "@supabase/supabase-js";
 
 // Accuracy test for the sentence analysis (opened from /lab/accuracy).
 //   ?part=pinyin             all pinyin tests at once (no AI, free)
@@ -74,5 +75,14 @@ export async function GET(req) {
     });
   }
 
-  return NextResponse.json({ error: "use ?part=pinyin, ?part=seg or ?part=gate" }, { status: 400 });
+  // ?part=cachecheck&text=… runs the shared-cache lookup and shows the raw result.
+  if (part === "cachecheck") {
+    const text = (searchParams.get("text") || "").normalize("NFKC").trim();
+    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error, status, statusText } = await db
+      .from("juzi_sentence_cache").select("analysis").eq("normalized_text", text).eq("analysis_version", "seg-v4").maybeSingle();
+    return NextResponse.json({ found: Boolean(data?.analysis), error: error ? { message: error.message, code: error.code, details: error.details, hint: error.hint } : null, status, statusText, urlSet: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL), keySet: Boolean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) });
+  }
+
+  return NextResponse.json({ error: "use ?part=pinyin, ?part=seg, ?part=gate or ?part=cachecheck" }, { status: 400 });
 }

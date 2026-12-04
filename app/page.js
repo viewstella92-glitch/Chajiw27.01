@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
 import ReportIssue, { AiBadge } from "../components/ReportIssue";
 import PinyinPicker from "../components/PinyinPicker";
+import SpeechNotice from "../components/SpeechNotice";
+import { speakChinese } from "../lib/speech";
 import {
   Loader2,
   ArrowRight,
@@ -88,16 +90,6 @@ const DAILY_GOAL_DEFAULTS = { sentences: 1, newWords: 5, reviews: 10, listening:
 
 function wordKey(w) {
   return `${w.hanzi}__${w.pinyin}`;
-}
-function speakChinese(text) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return false;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(String(text));
-  utterance.lang = "zh-CN";
-  utterance.rate = 0.82;
-  utterance.pitch = 1;
-  window.speechSynthesis.speak(utterance);
-  return true;
 }
 
 function todayStr() {
@@ -1739,6 +1731,7 @@ export default function ParseIt() {
           </div>
         )}
 
+        <SpeechNotice />
         <nav className="juzi-tabs jz-tabbar" aria-label="เมนูหลัก">
           {[["home","หน้าแรก",false],["vocab","คำศัพท์",true],["quiz","ฝึก",false],["dashboard","ฉัน",false]].map(([id,label,saved]) => (
             <button key={id} type="button" onClick={() => {setActiveTab(id);setShowSaved(saved);}} aria-current={activeTab === id || (id === "home" && activeTab === "parse") ? "page" : undefined}>

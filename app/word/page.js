@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Volume2, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle, Maximize2 } from "lucide-react";
+import { speakChinese } from "../../lib/speech";
+import SpeechNotice from "../../components/SpeechNotice";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 import JuziMascot from "../../components/JuziMascot";
 
@@ -12,14 +14,7 @@ const BREAKDOWN_PREFIX = "parseit-cache:breakdown-v3:";
 function wordKey(word) {
   return `${word.hanzi}__${word.pinyin || ""}`;
 }
-function speak(text) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "zh-CN";
-  utterance.rate = 0.78;
-  window.speechSynthesis.speak(utterance);
-}
+function speak(text) { speakChinese(text, 0.78); }
 function readJSON(key, fallback) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
 }
@@ -172,7 +167,7 @@ export default function WordLearningPage() {
   }
 
   return (
-    <main className="word-page">
+    <main className="word-page"><SpeechNotice />
       <style>{`
         *{box-sizing:border-box} body{margin:0;background:#F5F8F5;color:#20343A;font-family:Inter,'Noto Sans Thai',sans-serif}
         .word-page{max-width:1120px;margin:0 auto;padding:26px 24px 80px}

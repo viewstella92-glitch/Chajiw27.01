@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Headphones, RotateCcw, Trophy, Volume2, Keyboard, ListChecks } from "lucide-react";
+import { speakChinese } from "../../lib/speech";
+import SpeechNotice from "../../components/SpeechNotice";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 import { C } from "../../lib/theme";
 import JuziMascot from "../../components/JuziMascot";
@@ -13,12 +15,7 @@ const LISTENING_SRS_KEY = "parseit:listening-srs";
 function wordKey(w) { return `${w.hanzi}__${w.pinyin || ""}`; }
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 function normalize(s) { return String(s || "").replace(/[，。！？、；：“”‘’（）()【】\[\]…,.!?;:'"\s]/g, ""); }
-function speak(text, rate = 0.78) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(String(text));
-  u.lang = "zh-CN"; u.rate = rate; u.pitch = 1; window.speechSynthesis.speak(u); return true;
-}
+function speak(text, rate = 0.78) { return speakChinese(text, rate) !== "unsupported"; }
 function loadLocal() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; } }
 function saveLocal(words) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(words)); } catch {} }
 function loadSrs() { try { return JSON.parse(localStorage.getItem(LISTENING_SRS_KEY) || "{}"); } catch { return {}; } }
@@ -184,7 +181,7 @@ export default function ListeningPage() {
     <p style={muted}>บันทึกคำศัพท์ก่อน แล้วกลับมาฝึกฟังได้เลย</p><a href="/" style={button}>← กลับหน้าหลัก</a>
   </div></main>;
 
-  return <main style={page}><div style={{width:"100%",maxWidth:480}}>
+  return <main style={page}><SpeechNotice /><div style={{width:"100%",maxWidth:480}}>
     <a href="/" style={back}><ArrowLeft size={15}/> กลับหน้าหลัก</a>
     {!started ? <div style={card}>
       <JuziMascot pose={round ? (percent >= 80 ? "success" : "cheer") : "listen"} size={96} style={{ marginBottom: 8 }} />

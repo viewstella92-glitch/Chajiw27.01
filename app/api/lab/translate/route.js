@@ -14,7 +14,7 @@ export const maxDuration = 60;
 
 const LANG_NAMES = { th: "Thai" };
 const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
-const BATCH = { word: 200, char: 120 };
+const BATCH = { word: 60, char: 30 };
 const PARALLEL = 3;
 
 async function existingKeys(db, lang, kind) {
@@ -83,14 +83,21 @@ async function gemini(text) {
   if (!key) throw new Error("missing GEMINI_API_KEY");
   let last;
   for (const model of MODELS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+      signal: AbortSignal.timeout(40000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text }] }],
         generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } },
       }),
-    });
+      });
+    } catch (e) {
+      last = new Error(`${model} timeout or network: ${e?.message || e}`);
+      break; // no time left for another model in this call
+    }
     if (!r.ok) {
       last = new Error(`${model} ${r.status}: ${(await r.text()).slice(0, 200)}`);
       if (r.status === 404 || r.status === 429 || r.status >= 500 || r.status === 400) continue;

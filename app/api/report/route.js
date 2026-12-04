@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { serverClient } from "../../../lib/supabase-server";
 
 const ISSUES = new Set(["pinyin", "meaning", "segmentation", "example", "translation", "other"]);
 
@@ -16,12 +16,10 @@ export async function POST(req) {
       return NextResponse.json({ error: "ข้อมูลไม่ครบ" }, { status: 400 });
     }
 
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if (!url || !key) {
+    const db = serverClient();
+    if (!db) {
       return NextResponse.json({ error: "ยังไม่ได้ตั้งค่าฐานข้อมูล" }, { status: 503 });
     }
-    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
     // Keep only a small snapshot of what the learner saw.
     let shown = null;

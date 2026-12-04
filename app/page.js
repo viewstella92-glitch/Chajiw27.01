@@ -1201,7 +1201,10 @@ export default function ParseIt() {
             {!savedLoaded ? (
               <div style={{ fontSize: "13.5px", color: C.inkSoft }}>กำลังโหลด…</div>
             ) : savedWords.length === 0 ? (
-              <div style={{ fontSize: "13.5px", color: C.inkSoft }}>ยังไม่มีคำศัพท์ที่บันทึกไว้ — กดรูปดาวบนการ์ดคำเพื่อบันทึก</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "13.5px", color: C.inkSoft }}>
+                <JuziMascot pose="learn" size={64} />
+                <span>ยังไม่มีคำศัพท์ที่บันทึกไว้ — กดรูปดาวบนการ์ดคำเพื่อบันทึก</span>
+              </div>
             ) : (
               <>
                 <button onClick={() => startFlashcards(false)} style={{ ...sealBtnFilled(), marginBottom: "12px" }}>
@@ -1327,7 +1330,7 @@ export default function ParseIt() {
                 
               </div>
               <div className="juzi-panda-illustration" aria-hidden="true">
-                <img className="juzi-panda-art" src="/juzi-panda.webp" alt="" draggable="false" />
+                <img className="juzi-panda-art" src="/mascot/juju-welcome.webp" alt="" draggable="false" />
                 
               </div>
               
@@ -1624,9 +1627,17 @@ export default function ParseIt() {
               </div>
             )}
 
+            {!words.length && loading && (
+              <div role="status" style={{ marginTop: "36px", textAlign: "center", color: C.inkSoft, fontSize: "13.5px", padding: "22px 0" }}>
+                <JuziMascot pose="think" size={96} />
+                <div style={{ marginTop: "6px" }}>จูจูกำลังช่วยดูประโยคนี้อยู่นะ…</div>
+              </div>
+            )}
+
             {!words.length && !loading && (
-              <div style={{ marginTop: "36px", textAlign: "center", color: C.faint, fontSize: "13.5px", padding: "28px 0", border: `1px dashed ${C.cardEdge}`, borderRadius: "4px" }}>
-                พิมพ์ประโยคภาษาจีนด้านบนแล้วกด "แยกคำ" เพื่อเริ่มต้น
+              <div style={{ marginTop: "36px", textAlign: "center", color: C.faint, fontSize: "13.5px", padding: "22px 0 28px", border: `1px dashed ${C.cardEdge}`, borderRadius: "4px" }}>
+                <JuziMascot pose="learn" size={80} />
+                <div style={{ marginTop: "4px" }}>พิมพ์ประโยคภาษาจีนด้านบนแล้วกด "แยกคำ" เพื่อเริ่มต้น</div>
               </div>
             )}
           </div>
@@ -1750,7 +1761,7 @@ export default function ParseIt() {
           <div className="juzi-quiz-view" style={{ marginTop: "20px" }}>
             {savedWords.length < 4 ? (
               <div className="juzi-practice-empty">
-                <div style={{fontSize:42}}>🎮</div>
+                <JuziMascot pose="practice" size={112} />
                 <h2>มาเริ่มฝึกกันเถอะ</h2>
                 <p>บันทึกคำศัพท์อย่างน้อย 4 คำ แล้วกลับมาฝึกด้วยแฟลชการ์ดและควิซได้เลย</p>
                 <div className="juzi-practice-count">ตอนนี้มี {savedWords.length} / 4 คำ</div>
@@ -1774,6 +1785,10 @@ export default function ParseIt() {
               </div>
             ) : quizIdx >= quizQuestions.length ? (
               <div style={cardBox({ padding: "30px", textAlign: "center" })}>
+                <JuziMascot pose={quizScore >= Math.ceil(quizQuestions.length * 0.8) ? "award" : "cheer"} size={120} />
+                <div style={{ fontSize: "13px", fontWeight: 700, color: C.inkSoft, margin: "4px 0 10px" }}>
+                  {quizScore >= Math.ceil(quizQuestions.length * 0.8) ? "เก่งมาก! รอบนี้จำได้เกือบหมดเลย" : "ดีขึ้นทุกรอบ ลองอีกครั้งไปด้วยกันนะ"}
+                </div>
                 <div style={{ fontSize: "15px", color: C.inkSoft, marginBottom: "6px" }}>คะแนนของคุณ</div>
                 <div style={{ fontSize: "40px", fontWeight: 900, color: C.gold }}>{quizScore} / {quizQuestions.length}</div>
                 <button onClick={generateQuiz} style={{ ...sealBtnFilled(), marginTop: "16px" }}>เล่นอีกครั้ง</button>
@@ -1824,14 +1839,17 @@ export default function ParseIt() {
                 </div>
                 {quizSelected !== null && (
                   <>
-                  <div style={{ background: "#EAF2EF", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left" }}>
+                  <div style={{ background: "#EAF2EF", borderRadius: "8px", padding: "12px", marginTop: "14px", textAlign: "left", display: "flex", gap: "10px", alignItems: "center" }}>
+                    <JuziMascot pose={quizSelected === quizQuestions[quizIdx].correctIndex ? "success" : "cheer"} size={52} />
+                    <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: "12px", fontWeight: 800, color: quizSelected === quizQuestions[quizIdx].correctIndex ? C.jade : C.seal }}>
-                      {quizSelected === quizQuestions[quizIdx].correctIndex ? "ถูกต้องเลย! จำคำนี้ได้แล้ว" : "คำตอบที่ถูกต้องคือ"}
+                      {quizSelected === quizQuestions[quizIdx].correctIndex ? "ถูกต้องเลย! จำคำนี้ได้แล้ว" : "ไม่เป็นไรนะ คำตอบที่ถูกต้องคือ"}
                     </div>
                     <div style={{ display: "flex", alignItems: "baseline", gap: "9px", flexWrap: "wrap", marginTop: "5px" }}>
                       <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "23px", color: C.seal }}>{quizQuestions[quizIdx].word.hanzi}</span>
                       <span style={{ color: C.indigo, fontSize: "12px" }}>{quizQuestions[quizIdx].word.pinyin}</span>
                       <span style={{ color: C.inkSoft, fontSize: "12px" }}>{quizQuestions[quizIdx].word.thai}</span>
+                    </div>
                     </div>
                   </div>
                   <div style={{ textAlign: "center", marginTop: "18px" }}>

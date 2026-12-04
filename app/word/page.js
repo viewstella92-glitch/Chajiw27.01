@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Volume2, RotateCcw, Check, ChevronLeft, ChevronRight, BookOpen, PenLine, Puzzle, Maximize2 } from "lucide-react";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
+import JuziMascot from "../../components/JuziMascot";
 
 const SAVED_KEY = "parseit:saved-words";
 const QUEUE_KEY = "parseit:review-queue";
@@ -389,7 +390,7 @@ export default function WordLearningPage() {
       </section>
 
       {mode === "review" && <section className="review-bar">
-        <div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#6E8580",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><JuziMascot pose="review" size={48}/><div><strong>ทบทวนคำที่ {queueIndex+1} / {queue.length}</strong><div style={{fontSize:11,color:"#6E8580",marginTop:4}}>{rated ? "บันทึกผลการทบทวนแล้ว" : "ลองนึกความหมายก่อนเลือกผลการจำ"}</div></div></div>
         {!rated ? <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button className="soft-button" disabled={rating} onClick={() => rateReview(false)}><RotateCcw size={15}/> {rating ? "กำลังบันทึก…" : "ยังจำไม่ได้"}</button><button className="primary-button" disabled={rating} onClick={() => rateReview(true)}><Check size={15}/> {rating ? "กำลังบันทึก…" : "จำได้"}</button></div> : <div style={{display:"flex",gap:8}}><button className="soft-button" onClick={() => goToQueue(queueIndex-1)}><ChevronLeft size={15}/> ก่อนหน้า</button><button className="primary-button" onClick={() => goToQueue(queueIndex+1)}>คำถัดไป <ChevronRight size={15}/></button></div>}
       </section>}
     </main>

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, ChevronRight, Headphones, RotateCcw, Trophy, Volume2, Keyboard, ListChecks } from "lucide-react";
 import { cloudEnabled, loadCloudData, saveCloudData } from "../../lib/cloud";
 import { C } from "../../lib/theme";
+import JuziMascot from "../../components/JuziMascot";
 
 const STORAGE_KEY = "parseit:saved-words";
 const DAILY_KEY = "parseit:daily-stats";
@@ -186,7 +187,7 @@ export default function ListeningPage() {
   return <main style={page}><div style={{width:"100%",maxWidth:760}}>
     <a href="/" style={back}><ArrowLeft size={15}/> Chajiw</a>
     {!started ? <div style={card}>
-      <div style={iconBox}><Headphones size={22}/></div>
+      <JuziMascot pose={round ? (percent >= 80 ? "success" : "cheer") : "listen"} size={96} style={{ marginBottom: 8 }} />
       <div style={eyebrow}>听力训练 · SMART LISTENING</div>
       <h1 style={title}>{round ? "รอบนี้เสร็จแล้ว" : "ฝึกฟังให้มากกว่าแค่เลือกคำแปล"}</h1>
       <p style={muted}>ระบบจะปรับการฝึกจากคำศัพท์ที่คุณบันทึกไว้ และเก็บสถิติว่าคำไหนฟังยาก เพื่อใช้เป็นข้อมูลสำหรับการทบทวนต่อไป</p>

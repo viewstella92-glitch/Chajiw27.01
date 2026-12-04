@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Swords, Trophy, Check, XCircle, Heart } from "lucide-react";
 import { C } from "../lib/theme";
+import JuziMascot from "./JuziMascot";
 
 const BOSS_KEY = "parseit:boss";
 const LIVES = 3;
@@ -190,7 +191,7 @@ export default function WeeklyBoss({ savedWords = [] }) {
 
       {won && (
         <div style={{ textAlign: "center", padding: "24px 0" }}>
-          <Trophy size={40} color={C.gold} />
+          <JuziMascot pose="award" size={120} />
           <div style={{ fontSize: "17px", fontWeight: 700, marginTop: "8px" }}>ปราบบอสสำเร็จ!</div>
           <div style={{ fontSize: "12.5px", color: C.inkSoft, marginTop: "4px" }}>
             สัปดาห์หน้าจะมีบอสตัวใหม่จากคำที่คุณยังจำได้ไม่แม่น

@@ -13,8 +13,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const LANG_NAMES = { th: "Thai" };
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest"];
-const BATCH = { word: 60, char: 30 };
+const MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
+const BATCH = { word: 40, char: 20 };
 const PARALLEL = 3;
 
 async function existingKeys(db, lang, kind) {
@@ -87,18 +87,18 @@ async function gemini(text) {
     let r;
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-      signal: AbortSignal.timeout(40000),
+      signal: AbortSignal.timeout(25000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents: [{ parts: [{ text }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } },
+        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
       }),
       });
     } catch (e) {
       errs.push(`${model} timeout: ${e?.message || e}`);
       last = new Error(errs.join(" | "));
-      break; // no time left for another model in this call
+      continue;
     }
     if (!r.ok) {
       last = new Error(`${model} ${r.status}: ${(await r.text()).slice(0, 160)}`);

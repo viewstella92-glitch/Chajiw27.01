@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { callTextLLM } from "../../../lib/llm";
 import { PATTERN_TAGS } from "../../../lib/theme";
+import { pinyin as pinyinPro } from "pinyin-pro";
+import { segmentationMatches, applyPinyin, sentencePinyin, tidyFields } from "../../../lib/validate";
+
+// One tone-marked syllable per Han character, read in sentence context.
+const pinyinOf = (han) => pinyinPro(han, { type: "array" });
 
 const ROLE_ORDER = [
   "ประธาน",
@@ -15,7 +20,7 @@ const ROLE_ORDER = [
   "อื่นๆ",
 ];
 
-const ANALYSIS_VERSION = "seg-v1";
+const ANALYSIS_VERSION = "seg-v2"; // v2: pinyin from dictionary, segmentation checked
 const MAX_SENTENCE_LENGTH = 2000;
 
 function normalizeSentence(value) {
@@ -98,10 +103,39 @@ export async function POST(req) {
 
 แยกคำให้ถูกต้องตามหลักภาษาศาสตร์จีน เช่น 图书馆 ต้องเป็นคำเดียว ไม่ใช่ 图/书/馆`;
 
-    const parsed = await callTextLLM(prompt);
+    // Ask the AI, and ask once more if its words do not rebuild the sentence.
+    let raw = await callTextLLM(prompt);
+    let segmentationOk = segmentationMatches(text, raw?.words);
+    if (!segmentationOk) {
+      const retry = await callTextLLM(prompt + `
 
+สำคัญมาก: เมื่อนำ "hanzi" ของทุกคำใน words มาต่อกันตามลำดับ ต้องได้ประโยค "${text}" ครบทุกตัวอักษร ห้ามตัด เพิ่ม หรือเปลี่ยนตัวอักษรใดๆ (ไม่ต้องใส่เครื่องหมายวรรคตอนเป็นคำ)`).catch(() => null);
+      if (retry && segmentationMatches(text, retry.words)) {
+        raw = retry;
+        segmentationOk = true;
+      }
+    }
+    if (!raw || !Array.isArray(raw.words)) throw new Error("AI ตอบกลับในรูปแบบที่ไม่ถูกต้อง");
+
+    // Replace AI pinyin with dictionary pinyin read in sentence context.
+    let parsed = tidyFields(raw, PATTERN_TAGS);
+    const withPinyin = segmentationOk ? applyPinyin(text, parsed.words, pinyinOf) : { words: parsed.words, applied: false };
+    parsed.words = withPinyin.words.map((w) => {
+      const ex = w.example && typeof w.example === "object" ? w.example : null;
+      const exPinyin = ex?.hanzi ? sentencePinyin(ex.hanzi, pinyinOf) : null;
+      return ex && exPinyin ? { ...w, example: { ...ex, pinyin: exPinyin } } : w;
+    });
+    parsed.sentencePinyin = sentencePinyin(text, pinyinOf) || undefined;
+    parsed.quality = {
+      segmentation: segmentationOk ? "checked" : "mismatch",
+      pinyin: withPinyin.applied ? "dictionary" : "ai",
+      aiGenerated: ["translation", "thai", "role", "pos", "hsk", "example"],
+    };
+
+    // Only fully checked results are shared with other users.
+    const cacheable = segmentationOk && withPinyin.applied;
     // Cache failures must never prevent the learner from receiving the AI result.
-    if (cache && parsed && Array.isArray(parsed.words)) {
+    if (cache && cacheable && Array.isArray(parsed.words)) {
       try {
         const { error } = await cache.from("juzi_sentence_cache").insert({
           normalized_text: normalizedText,
@@ -120,7 +154,7 @@ export async function POST(req) {
     }
 
     return NextResponse.json(parsed, {
-      headers: { "X-Juzi-Analysis-Cache": "MISS" },
+      headers: { "X-Juzi-Analysis-Cache": cacheable ? "MISS" : "SKIP" },
     });
   } catch (e) {
     return NextResponse.json({ error: String(e.message || e) }, { status: 500 });

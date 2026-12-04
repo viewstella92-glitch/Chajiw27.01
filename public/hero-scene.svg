@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCE3DA"/>
+      <stop offset=".55" stop-color="#FBE9E4"/>
+      <stop offset="1" stop-color="#F6E6EA"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF8F3" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF8F3"/>
+    </linearGradient>
+    <g id="bloom">
+      <circle cx="0" cy="-4" r="4" fill="#F9B9C6"/>
+      <circle cx="3.8" cy="-1.2" r="4" fill="#F7AFBE"/>
+      <circle cx="2.4" cy="3.3" r="4" fill="#F9BFCB"/>
+      <circle cx="-2.4" cy="3.3" r="4" fill="#F7B3C1"/>
+      <circle cx="-3.8" cy="-1.2" r="4" fill="#FAC4CF"/>
+      <circle cx="0" cy="0" r="1.8" fill="#F28FA5"/>
+    </g>
+    <g id="roof">
+      <path d="M-34 0 Q-18 -4 0 -12 Q18 -4 34 0 Q20 -1 0 -6 Q-20 -1 -34 0Z" fill="#C79AA0"/>
+    </g>
+  </defs>
+  <rect width="400" height="340" fill="url(#sky)"/>
+  <circle cx="300" cy="78" r="46" fill="#FFF3EA" opacity=".9"/>
+  <!-- far mountains -->
+  <path d="M0 170 L48 120 L86 150 L140 96 L196 152 L240 118 L290 160 L338 112 L400 150 L400 240 L0 240Z" fill="#E9D3DC" opacity=".75"/>
+  <path d="M0 196 L60 158 L118 188 L170 150 L230 190 L300 160 L360 186 L400 170 L400 260 L0 260Z" fill="#EBCDD3" opacity=".7"/>
+  <!-- pagoda right -->
+  <g transform="translate(300 232)" fill="#D5A9AF">
+    <rect x="-15" y="-30" width="30" height="34"/>
+    <path d="M-36 -30 Q-18 -32 0 -44 Q18 -32 36 -30 L30 -26 Q14 -28 0 -36 Q-14 -28 -30 -26Z" fill="#C4949B"/>
+    <rect x="-11" y="-62" width="22" height="22"/>
+    <path d="M-28 -60 Q-14 -62 0 -72 Q14 -62 28 -60 L23 -56 Q11 -58 0 -65 Q-11 -58 -23 -56Z" fill="#C4949B"/>
+    <rect x="-8" y="-88" width="16" height="18"/>
+    <path d="M-21 -86 Q-10 -88 0 -97 Q10 -88 21 -86 L17 -83 Q8 -84 0 -90 Q-8 -84 -17 -83Z" fill="#C4949B"/>
+    <rect x="-1.4" y="-110" width="2.8" height="14" fill="#C4949B"/>
+  </g>
+  <!-- small pavilion left -->
+  <g transform="translate(70 214)">
+    <rect x="-18" y="-4" width="36" height="30" fill="#DDB8BC"/>
+    <use href="#roof" transform="translate(0 -4) scale(.9)"/>
+  </g>
+  <!-- soft hills -->
+  <path d="M0 236 Q90 206 190 230 T400 222 L400 340 L0 340Z" fill="#F3DCD9"/>
+  <path d="M0 262 Q110 236 220 258 T400 250 L400 340 L0 340Z" fill="#F8E6E1"/>
+  <rect y="230" width="400" height="110" fill="url(#mist)"/>
+  <!-- cherry branch top right -->
+  <path d="M400 18 C360 26 330 22 300 36 C286 43 272 40 258 50" stroke="#8E6A66" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M352 26 C346 40 338 48 326 56" stroke="#8E6A66" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M300 36 C298 22 290 14 280 10" stroke="#8E6A66" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <use href="#bloom" x="262" y="48"/>
+  <use href="#bloom" x="282" y="12"/>
+  <use href="#bloom" x="300" y="40" transform="rotate(20 300 40)"/>
+  <use href="#bloom" x="326" y="56"/>
+  <use href="#bloom" x="340" y="24"/>
+  <use href="#bloom" x="370" y="30" transform="rotate(-15 370 30)"/>
+  <use href="#bloom" x="392" y="12"/>
+  <use href="#bloom" x="316" y="22" transform="scale(.8) translate(79 6)"/>
+  <!-- falling petals -->
+  <ellipse cx="236" cy="90" rx="3.5" ry="2" fill="#F7B3C1" transform="rotate(30 236 90)"/>
+  <ellipse cx="210" cy="126" rx="3" ry="1.8" fill="#F9C4CF" transform="rotate(-20 210 126)"/>
+  <ellipse cx="350" cy="104" rx="3.2" ry="1.9" fill="#F7AFBE" transform="rotate(50 350 104)"/>
+  <ellipse cx="270" cy="150" rx="2.8" ry="1.6" fill="#F9BFCB"/>
+</svg>

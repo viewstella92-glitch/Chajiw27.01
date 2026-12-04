@@ -192,6 +192,15 @@ function pillStyle(active) {
   };
 }
 
+function TabIcon({ name, active }) {
+  const fill = active ? "currentColor" : "none";
+  const common = { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+  if (name === "home") return <svg {...common}><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" fill={fill} /></svg>;
+  if (name === "vocab") return <svg {...common}><rect x="4.5" y="3.5" width="15" height="17" rx="2.5" fill={fill} /><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke={active ? "#fff" : "currentColor"} /></svg>;
+  if (name === "quiz") return <svg {...common}><path d="M7 7.5h10a4.5 4.5 0 0 1 4.3 5.8l-1.2 4a2.4 2.4 0 0 1-4.1.9L14 16h-4l-2 2.2a2.4 2.4 0 0 1-4.1-.9l-1.2-4A4.5 4.5 0 0 1 7 7.5z" fill={fill} /><path d="M8 10.5v3M6.5 12h3" stroke={active ? "#fff" : "currentColor"} /><circle cx="15.5" cy="11" r=".6" fill={active ? "#fff" : "currentColor"} stroke="none" /><circle cx="17" cy="13" r=".6" fill={active ? "#fff" : "currentColor"} stroke="none" /></svg>;
+  return <svg {...common}><circle cx="12" cy="8" r="4" fill={fill} /><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" fill={fill} /></svg>;
+}
+
 function tabStyle(active) {
   return {
     display: "flex",
@@ -1175,6 +1184,48 @@ export default function ParseIt() {
           .juzi-tabs { width:calc(100% - 24px) !important; bottom:max(8px,env(safe-area-inset-bottom)) !important; }
         }
         @media(prefers-reduced-motion:reduce) { .juzi-panda-art { animation:none !important; } }
+        /* JZ MODERN — matches the pastel showcase mockup */
+        .juzi-shell { max-width:480px !important; animation:none !important; transform:none !important; }
+        .juzi-shell:has(.jz-home) > .juzi-header { display:none !important; }
+        .jz-home { gap:14px !important; margin:0 0 24px !important; }
+        .jz-home > section { border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+        .jz-home > .jz-hero { position:relative; height:clamp(330px,92vw,400px); margin:-11px -13px 0 !important; overflow:hidden; background:url(/hero-scene.svg) center top/cover no-repeat, #FCE6E0; border-radius:0 0 34px 34px !important; isolation:isolate; }
+        .jz-hero::after { content:""; position:absolute; left:-10%; right:-10%; bottom:-38px; height:130px; z-index:1; border-radius:50% 50% 0 0; background:#FFF8F2; }
+        .jz-hero-logo { position:absolute; top:22px; left:22px; z-index:3; color:#3A2630; font:700 38px/1 'Mali','Georgia',serif; font-style:italic; letter-spacing:-1.5px; }
+        .jz-hero-logo span { color:#F36D80; font-size:13px; vertical-align:top; margin-left:2px; font-style:normal; }
+        .jz-hero-bubble { position:absolute; z-index:3; top:78px; right:6%; padding:13px 17px; background:rgba(255,255,255,.93); border-radius:22px; color:#3A2630; font:600 14px/1.5 'Mali','Noto Sans Thai',sans-serif; box-shadow:0 8px 22px rgba(138,85,90,.12); }
+        .jz-hero-bubble::after { content:""; position:absolute; left:-9px; bottom:22px; border:9px solid transparent; border-right-color:rgba(255,255,255,.93); border-left:0; }
+        .jz-hero-panda { position:absolute; z-index:2; left:3%; top:74px; width:min(46%,210px); height:auto; filter:drop-shadow(0 10px 14px rgba(105,65,59,.16)); animation:juzi-panda-float 5.8s ease-in-out infinite; }
+        .jz-hero-title { position:absolute; z-index:3; left:0; right:0; bottom:16px; margin:0 !important; text-align:center; color:#38262D !important; font:700 clamp(27px,7.6vw,34px)/1.25 'Mali','Noto Sans Thai',sans-serif !important; transform:rotate(-2deg); }
+        .jz-hero-title::after { content:""; display:block; width:110px; height:6px; margin:4px auto 0; border-radius:99px; background:#F36D80; transform:translateX(12px); }
+        .jz-compose { display:flex; align-items:center; gap:10px; padding:7px 7px 7px 18px; margin:0 2px; background:#FFFFFF; border:1px solid #F3E4DE; border-radius:999px; box-shadow:0 8px 22px rgba(138,85,90,.08); }
+        .jz-compose:focus-within { border-color:#F2A0AA; box-shadow:0 0 0 4px rgba(247,88,118,.12); }
+        .jz-compose-icon { color:#9C8589; flex:0 0 auto; }
+        .juzi-shell .jz-compose-input { flex:1 1 auto; min-width:0; border:0 !important; outline:0 !important; box-shadow:none !important; background:transparent !important; padding:9px 0 !important; font-size:15px !important; color:#38262D !important; }
+        .jz-compose-go { flex:0 0 auto; width:46px; height:46px; border:0; border-radius:50%; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#F34F73,#F77D8C); box-shadow:0 6px 14px rgba(243,79,115,.32); cursor:pointer; }
+        .jz-compose-go:disabled { opacity:.5; cursor:default; box-shadow:none; }
+        .jz-compose-help { margin:-6px 0 0 20px; color:#A08A8D; font-size:11.5px; }
+        .jz-compose-help button { border:0; background:none; padding:0; color:#E74769; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+        .jz-example { padding:0 2px !important; }
+        .jz-example-head { display:flex; flex-direction:column; margin:4px 4px 10px; }
+        .jz-example-head strong { color:#38262D; font:700 16px/1.4 'Mali','Noto Sans Thai',sans-serif; }
+        .jz-example-head span { color:#A08A8D; font-size:12.5px; }
+        .jz-example-card { position:relative; display:flex; align-items:center; gap:12px; padding:18px 18px 18px 22px; background:#FFFFFF; border:1px solid #F3E4DE; border-radius:24px; box-shadow:0 8px 22px rgba(138,85,90,.07); }
+        .jz-example-body { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:0; border:0; background:none; text-align:left; cursor:pointer; }
+        .jz-example-body b { color:#38262D; font:700 23px/1.3 'Noto Serif SC',serif; }
+        .jz-example-body small { color:#8C777B; font-size:13px; }
+        .jz-example-play { flex:0 0 auto; width:44px; height:44px; border:0; border-radius:50%; display:grid; place-items:center; color:#E97835; background:#FFE8D1; font-size:15px; cursor:pointer; }
+        .jz-review-pill { align-self:center; min-width:min(78%,300px); min-height:50px; margin-top:4px; border:0; border-radius:999px; padding:0 26px; color:#3A2630; background:linear-gradient(180deg,#FFD9DC,#FDC5CB); font:700 16px 'Mali','Noto Sans Thai',sans-serif; box-shadow:0 8px 18px rgba(243,111,128,.18); cursor:pointer; }
+        .jz-review-pill span { margin-right:6px; }
+        .jz-tabbar { position:fixed !important; top:auto !important; z-index:95 !important; height:auto !important; left:0 !important; right:0 !important; transform:none !important; bottom:0 !important; width:100% !important; max-width:none !important; margin:0 !important; padding:8px max(12px,calc(50% - 228px)) max(10px,env(safe-area-inset-bottom)) !important; border:0 !important; border-top:1px solid #F3E4DE !important; border-radius:26px 26px 0 0 !important; background:rgba(255,253,251,.97) !important; box-shadow:0 -8px 24px rgba(138,85,90,.08) !important; backdrop-filter:blur(10px); display:flex !important; }
+        .jz-tabbar button { flex:1 1 25% !important; min-height:54px !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; border:0 !important; border-radius:16px !important; background:transparent !important; color:#8C777B !important; font-size:11.5px !important; font-weight:600 !important; cursor:pointer; }
+        .jz-tabbar button[aria-current="page"] { color:#F04E72 !important; background:transparent !important; font-weight:800 !important; box-shadow:none !important; }
+        .jz-tabbar button:hover { transform:none !important; background:#FFF4F5 !important; }
+        .jz-tabbar button::before,.jz-tabbar button::after { display:none !important; }
+        .jz-tabbar button svg { width:23px !important; height:23px !important; }
+        @media(max-width:640px) { .jz-home > .jz-hero { margin:-11px -13px 0 !important; } }
+        @media(min-width:641px) { .jz-home > .jz-hero { margin:0 !important; border-radius:34px !important; } }
+        @media(prefers-reduced-motion:reduce) { .jz-hero-panda { animation:none !important; } }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1314,53 +1365,50 @@ export default function ParseIt() {
         )}
 
         {/* Tabs */}
-        <nav className="juzi-tabs" aria-label="เมนูหลัก">
-          <button onClick={() => {setActiveTab("home");setShowSaved(false);}} aria-current={activeTab === "home" ? "page" : undefined} style={tabStyle(activeTab === "home")}><JuziMascot pose="home" size={25}/><span>หน้าแรก</span></button>
-          <button onClick={() => {setActiveTab("vocab");setShowSaved(true);}} aria-current={activeTab === "vocab" ? "page" : undefined} style={tabStyle(activeTab === "vocab")}><JuziMascot pose="vocabulary" size={25}/><span>คำศัพท์</span></button>
-          <button onClick={() => {setActiveTab("quiz");setShowSaved(false);}} aria-current={activeTab === "quiz" ? "page" : undefined} style={tabStyle(activeTab === "quiz")}><JuziMascot pose="practice" size={25}/><span>ฝึก</span></button>
-          <button onClick={() => {setActiveTab("dashboard");setShowSaved(false);}} aria-current={activeTab === "dashboard" ? "page" : undefined} style={tabStyle(activeTab === "dashboard")}><JuziMascot pose="progress" size={25}/><span>ฉัน</span></button>
+        <nav className="juzi-tabs jz-tabbar" aria-label="เมนูหลัก">
+          {[["home","หน้าแรก",false],["vocab","คำศัพท์",true],["quiz","ฝึก",false],["dashboard","ฉัน",false]].map(([id,label,saved]) => (
+            <button key={id} type="button" onClick={() => {setActiveTab(id);setShowSaved(saved);}} aria-current={activeTab === id || (id === "home" && activeTab === "parse") ? "page" : undefined}>
+              <TabIcon name={id} active={activeTab === id || (id === "home" && activeTab === "parse")} /><span>{label}</span>
+            </button>
+          ))}
         </nav>
 
         {activeTab === "home" && (
-          <div className="juzi-home-v2">
-            <section className="juzi-welcome-card">
-              <div className="juzi-welcome-copy">
-                <div className="juzi-eyebrow">สวัสดี!<br/>มาเรียนภาษาจีน<br/>กันเถอะ 😊</div>
-                <h2 className="juzi-welcome-headline">เริ่มต้นวันใหม่<br/>กับภาษาจีน</h2>
-                
-              </div>
-              <div className="juzi-panda-illustration" aria-hidden="true">
-                <img className="juzi-panda-art" src="/mascot/juju-welcome.webp" alt="" draggable="false" />
-                
-              </div>
-              
+          <div className="juzi-home-v2 jz-home">
+            <section className="jz-hero">
+              <div className="jz-hero-logo">Juzi<span aria-hidden="true">♥</span></div>
+              <div className="jz-hero-bubble">สวัสดี!<br/>มาเรียนภาษาจีน<br/>กันเถอะ 😊</div>
+              <img className="jz-hero-panda" src="/mascot/juju-learn.webp" alt="" draggable="false" />
+              <h2 className="jz-hero-title">เริ่มต้นวันใหม่<br/>กับภาษาจีน</h2>
             </section>
 
-            <section className="juzi-home-compose">
-              <div className="juzi-compose-title"><span>✎</span><div><strong>วันนี้อยากแกะประโยคอะไร?</strong><small>พิมพ์ภาษาจีนหรือวางประโยคที่อยากเรียนรู้</small></div></div>
-              <textarea className="cj-textarea juzi-home-textarea" value={input} onChange={(e)=>setInput(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(input.trim()&&!loading){setActiveTab("parse");segment(input);}}}} placeholder="输入中文… เช่น 我喜欢学习中文。" rows={2} lang="zh" spellCheck={false}/>
-              <div className="juzi-compose-bottom">
-                <span>ไม่มีคีย์บอร์ดจีน? <button type="button" onClick={()=>setShowPinyinHelp(v=>!v)}>พิมพ์พินอินแทนได้</button></span>
-                <button className="juzi-submit" type="button" disabled={!input.trim()||loading} onClick={()=>{setActiveTab("parse");segment(input);}}>{loading?"กำลังแกะ…":"แกะประโยค"} <ArrowRight size={17}/></button>
-              </div>
-              {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
-            </section>
-
-            <section className="juzi-home-examples">
-              <div className="juzi-section-heading"><strong>ตัวอย่างประโยค</strong><span>ลองกดเพื่อเริ่มเรียนรู้</span></div>
-              <button type="button" className="juzi-example-card" onClick={()=>{setInput("我喜欢学习中文。");setActiveTab("parse");segment("我喜欢学习中文。");}}>
-                <span className="juzi-example-play">▶</span><span><b>我喜欢学习中文。</b><small>Wǒ xǐhuan xuéxí Zhōngwén.</small><small>ฉันชอบเรียนภาษาจีน</small></span><span className="juzi-example-arrow">›</span>
+            <form className="jz-compose" onSubmit={(e)=>{e.preventDefault();if(input.trim()&&!loading){setActiveTab("parse");segment(input);}}}>
+              <PenLine size={18} className="jz-compose-icon" aria-hidden="true" />
+              <input className="jz-compose-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="พิมพ์ประโยค หรือคำที่อยากรู้..." lang="zh" spellCheck={false} aria-label="พิมพ์ประโยคภาษาจีน" />
+              <button className="jz-compose-go" type="submit" disabled={!input.trim()||loading} aria-label="แกะประโยค">
+                {loading ? <Loader2 size={18} style={{ animation: "spin 0.9s linear infinite" }} /> : <ArrowRight size={19} />}
               </button>
-              <button type="button" className="juzi-example-card" onClick={()=>{setInput("我明天要去图书馆。");setActiveTab("parse");segment("我明天要去图书馆。");}}>
-                <span className="juzi-example-play">▶</span><span><b>我明天要去图书馆。</b><small>Wǒ míngtiān yào qù túshūguǎn.</small><small>พรุ่งนี้ฉันจะไปห้องสมุด</small></span><span className="juzi-example-arrow">›</span>
-              </button>
+            </form>
+            <div className="jz-compose-help">
+              ไม่มีคีย์บอร์ดจีน? <button type="button" onClick={()=>setShowPinyinHelp(v=>!v)}>พิมพ์พินอินแทนได้</button>
+            </div>
+            {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
+
+            <section className="jz-example">
+              <div className="jz-example-head"><strong>ตัวอย่างประโยค</strong><span>ลองดูประโยคนี้สิ!</span></div>
+              <div className="jz-example-card">
+                <button type="button" className="jz-example-body" onClick={()=>{setInput(dailySentence.hanzi);setActiveTab("parse");segment(dailySentence.hanzi);}}>
+                  <b lang="zh">{dailySentence.hanzi}</b>
+                  <small>{dailySentence.pinyin}</small>
+                  <small>{dailySentence.thai}</small>
+                </button>
+                <button type="button" className="jz-example-play" onClick={()=>speakChinese(dailySentence.hanzi)} aria-label="ฟังเสียงประโยค">▶</button>
+              </div>
             </section>
 
-            <section className="juzi-daily-line">
-              <div><span className="juzi-eyebrow">ประโยคประจำวัน · 每日一句</span><button type="button" onClick={()=>speakChinese(dailySentence.hanzi)}><Volume2 size={16}/> ฟังเสียง</button></div>
-              <strong>{dailySentence.hanzi}</strong><span>{dailySentence.pinyin}</span><p>{dailySentence.thai}</p>
-            </section>
-            {dueWords.length>0&&<button className="juzi-review-cta" type="button" onClick={()=>startFlashcards(true)}>↻　ทบทวน {dueWords.length} คำ</button>}
+            {dueWords.length>0
+              ? <button className="jz-review-pill" type="button" onClick={()=>startFlashcards(true)}><span aria-hidden="true">↻</span> ทบทวน {dueWords.length} คำ</button>
+              : savedWords.length>0 && <button className="jz-review-pill" type="button" onClick={()=>{setActiveTab("quiz");setShowSaved(false);}}><span aria-hidden="true">↻</span> ฝึกคำศัพท์ {savedWords.length} คำ</button>}
           </div>
         )}
 

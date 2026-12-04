@@ -2043,7 +2043,7 @@ export default function ParseIt() {
                 <CharacterCard
                   word={previewWord}
                   speak={speakChinese}
-                  onOpenWord={(w) => openPreview({ hanzi: w.hanzi, pinyin: w.pinyin, thai: "ยังไม่มีคำแปลภาษาไทย ดูความหมายจากพจนานุกรมด้านล่าง", dictGloss: w.en, hsk: w.hsk ? String(w.hsk) : "unknown", hskSource: w.hsk ? "official" : "none" })}
+                  onOpenWord={(w) => openPreview({ hanzi: w.hanzi, pinyin: w.pinyin, thai: "ยังไม่มีคำแปลภาษาไทย ดูความหมายจากพจนานุกรมด้านล่าง", dictGloss: w.en, hsk: "unknown", hskSource: "none" })}
                 />
 
                 {previewWord.example?.hanzi && (

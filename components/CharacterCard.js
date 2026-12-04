@@ -119,7 +119,7 @@ function OneChar({ ch, contextPinyin, onOpenWord, speak }) {
           {info && <div className="jz-cc-mean">{label(info.meaning) || "—"}{!info.meaning?.th && info.meaning?.en && <small> (อังกฤษ)</small>}</div>}
           <div className="jz-cc-tags">
             {strokes && <span>{strokes} ขีด</span>}
-            {info?.hsk && <span>HSK {info.hsk}</span>}
+            {info?.hsk && <span>{info.hsk}</span>}
             {info?.radical && <span title="部首 รากอักษร">部首 {info.radical.hanzi}{label(info.radical) ? ` · ${label(info.radical)}` : ""}</span>}
           </div>
           {otherReadings.length > 0 && <div className="jz-cc-muted">อ่านแบบอื่นได้: {otherReadings.join(", ")}</div>}
@@ -161,7 +161,7 @@ function OneChar({ ch, contextPinyin, onOpenWord, speak }) {
           <div className="jz-cc-words">
             {info.words.map((w) => (
               <button type="button" key={w.hanzi} onClick={() => onOpenWord?.(w)} title={w.en}>
-                <b lang="zh">{w.hanzi}</b><span>{w.pinyin}</span>{w.hsk && <small>HSK {w.hsk}</small>}
+                <b lang="zh">{w.hanzi}</b><span>{w.pinyin}</span>{w.hsk && <small>{w.hsk}</small>}<small className="jz-cc-en">{w.en}</small>
               </button>
             ))}
           </div>
@@ -219,6 +219,7 @@ export default function CharacterCard({ word, speak, onOpenWord }) {
         .jz-cc-how p{font-size:13.5px;color:#4A383E;line-height:1.7;margin:0}
         .jz-cc-words{display:flex;gap:8px;flex-wrap:wrap}
         .jz-cc-words button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid #F1E3DE;background:#fff;border-radius:12px;padding:8px 11px;cursor:pointer;font:inherit;color:#6B5148;font-size:11px}
+        .jz-cc-en{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8C777B}
         .jz-cc-words b{font:600 18px 'Noto Serif SC',serif;color:#38262D}
       `}</style>
     </section>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
 import ReportIssue, { AiBadge } from "../components/ReportIssue";
+import PinyinPicker from "../components/PinyinPicker";
 import {
   Loader2,
   ArrowRight,
@@ -1585,6 +1586,16 @@ export default function ParseIt() {
         .jz-hsk-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#F77D8C,#F7B267); min-width:2px; }
         .jz-share-btn { min-height:50px; border:1.5px solid #F7B8C3; border-radius:999px; background:#FFF5F6; color:#E04166; font:700 15px 'Mali','Noto Sans Thai',sans-serif; cursor:pointer; }
         @media(prefers-reduced-motion:reduce) { .jz-confetti i, .jz-celebrate-card { animation:none !important; } .jz-confetti { display:none; } }
+        /* JZ pinyin picker */
+        .jz-pinyin-list { display:flex; flex-wrap:wrap; gap:7px; width:100%; }
+        .jz-pinyin-list:empty { display:none; }
+        .juzi-pinyin-inline .jz-pinyin-list button { position:relative; display:inline-flex; align-items:center; gap:6px; padding:7px 12px 7px 9px; border:1.5px solid #F1D9D8; border-radius:14px; background:#fff; color:#38262D; font:20px 'Noto Serif SC',serif; cursor:pointer; }
+        .juzi-pinyin-inline .jz-pinyin-list button small { width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#F6EFEC; color:#8C777B; font:700 10.5px 'Noto Sans Thai',sans-serif; }
+        .juzi-pinyin-inline .jz-pinyin-list button.is-sel { border-color:#F04E72; background:#FFF0F2; box-shadow:0 0 0 3px rgba(240,78,114,.12); }
+        .juzi-pinyin-inline .jz-pinyin-list button.is-sel small { background:#F04E72; color:#fff; }
+        .jz-pinyin-note { color:#8C777B; font-size:12px; }
+        .jz-pinyin-hint { width:100%; color:#A08A8D; font-size:11px; }
+        @media (hover:none) { .jz-pinyin-hint { display:none; } }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1755,7 +1766,7 @@ export default function ParseIt() {
             <div className="jz-compose-help">
               ไม่มีคีย์บอร์ดจีน? <button type="button" onClick={()=>setShowPinyinHelp(v=>!v)}>พิมพ์พินอินแทนได้</button>
             </div>
-            {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
+            {showPinyinHelp && <PinyinPicker value={pinyinInput} onChange={setPinyinInput} candidates={pinyinCandidates} loading={pinyinLoading} error={pinyinError} onPick={(v)=>{setInput((x)=>x+v);setPinyinInput("");}} onBackspaceEmpty={()=>setInput((x)=>Array.from(x).slice(0,-1).join(""))} />}
 
             <section className={"jz-mission" + (missionComplete ? " is-done" : "")} aria-label="ภารกิจวันนี้">
               <div className="jz-mission-head">
@@ -1813,7 +1824,7 @@ export default function ParseIt() {
             <div className="jz-compose-help">
               ไม่มีคีย์บอร์ดจีน? <button type="button" onClick={()=>setShowPinyinHelp(v=>!v)}>พิมพ์พินอินแทนได้</button>
             </div>
-            {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
+            {showPinyinHelp && <PinyinPicker value={pinyinInput} onChange={setPinyinInput} candidates={pinyinCandidates} loading={pinyinLoading} error={pinyinError} onPick={(v)=>{setInput((x)=>x+v);setPinyinInput("");}} onBackspaceEmpty={()=>setInput((x)=>Array.from(x).slice(0,-1).join(""))} />}
 
             {error && <p className="jz-error">{error}</p>}
 

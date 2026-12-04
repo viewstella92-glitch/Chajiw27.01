@@ -274,6 +274,8 @@ export default function ParseIt() {
   const [hideMeaning, setHideMeaning] = useState(false);
   const [vocabFilter, setVocabFilter] = useState("all");
   const [practiceMode, setPracticeMode] = useState("flash");
+  const [celebrate, setCelebrate] = useState(false);
+  const [shareState, setShareState] = useState("");
   const [cloudStatus, setCloudStatus] = useState("loading");
   const [cloudHydrated, setCloudHydrated] = useState(false);
 
@@ -494,6 +496,7 @@ export default function ParseIt() {
         : s
     );
     persistSaved(next);
+    bumpDaily("reviews");
     nextCard();
   }
   const flashWord = flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] || null : null;
@@ -720,17 +723,29 @@ export default function ParseIt() {
   const milestoneProgress = savedWords.length >= 100 ? 100 : Math.min(100, Math.round(((savedWords.length - milestoneStart) / Math.max(1, nextMilestone.target - milestoneStart)) * 100));
   const hourNow = new Date().getHours();
   const weeklyActivity = activity.filter((date) => daysBetween(date, todayDate) >= 0 && daysBetween(date, todayDate) < 7).length;
-  const currentStreak = (() => {
+  // Streak: one missed day per 7 days is a free rest day and does not break it.
+  const streakInfo = (() => {
     let count = 0;
+    let restUsedAt = -999;
+    let restDays = 0;
     let offset = activity.includes(todayDate) ? 0 : 1;
-    while (offset < 365) {
+    while (offset < 400) {
       const date = formatDateLocal(new Date(new Date(todayDate + "T00:00:00").getTime() - offset * 86400000));
-      if (!activity.includes(date)) break;
-      count += 1;
+      if (activity.includes(date)) {
+        count += 1;
+      } else {
+        const prev = formatDateLocal(new Date(new Date(todayDate + "T00:00:00").getTime() - (offset + 1) * 86400000));
+        // Bridge a single missing day if the day before was active and no rest day was used in the last 7.
+        if (count > 0 && activity.includes(prev) && offset - restUsedAt >= 7) {
+          restUsedAt = offset;
+          restDays += 1;
+        } else break;
+      }
       offset += 1;
     }
-    return count;
+    return { count, restDays, restUsedRecently: restUsedAt >= 0 && restUsedAt < 7 };
   })();
+  const currentStreak = streakInfo.count;
   const dailyTasks = [
     { label: "แยกประโยค", done: dailyStats.date === todayDate ? (dailyStats.sentences || 0) : 0, goal: 1, action: () => setActiveTab("parse"), detail: "ลองแยกประโยคจีน 1 ประโยค" },
     { label: "เก็บคำศัพท์", done: dailyStats.date === todayDate ? (dailyStats.newWords || 0) : 0, goal: 5, action: () => setShowSaved(true), detail: "บันทึกคำศัพท์ใหม่ 5 คำ" },
@@ -767,6 +782,92 @@ export default function ParseIt() {
     return textOk && hskOk && statusOk;
   });
   const learnedCount = savedWords.filter((w) => (w.reviewCount || 0) > 0).length;
+  const todayStatsNow = dailyStats.date === todayDate ? dailyStats : { sentences: 0, newWords: 0, reviews: 0, listening: 0 };
+  const missionTasks = [
+    savedWords.length
+      ? { key: "reviews", icon: "🔁", label: `ทบทวนคำ ${Math.min(5, savedWords.length)} คำ`, value: todayStatsNow.reviews || 0, target: Math.min(5, savedWords.length), cta: "ทบทวนคำ" }
+      : { key: "newWords", icon: "⭐", label: "บันทึกคำใหม่ 3 คำ", value: todayStatsNow.newWords || 0, target: 3, cta: "แกะประโยคแล้วเก็บคำ" },
+    { key: "sentences", icon: "🔍", label: "แกะประโยค 1 ประโยค", value: todayStatsNow.sentences || 0, target: 1, cta: "แกะประโยควันนี้" },
+    { key: "listening", icon: "🎧", label: "ฟังเสียงภาษาจีน 3 ครั้ง", value: todayStatsNow.listening || 0, target: 3, cta: "ฟังประโยค" },
+  ];
+  const missionDone = missionTasks.filter((t) => t.value >= t.target).length;
+  const missionComplete = missionDone === missionTasks.length;
+  const nextMission = missionTasks.find((t) => t.value < t.target);
+  function runMission(task) {
+    if (!task) return;
+    if (task.key === "reviews") {
+      if (dueWords.length) startFlashcards(true);
+      else { setActiveTab("quiz"); setShowSaved(false); setPracticeMode("flash"); }
+    } else if (task.key === "listening") {
+      speakChinese(dailySentence.hanzi);
+      bumpDaily("listening");
+    } else {
+      setInput(dailySentence.hanzi);
+      setActiveTab("parse");
+      segment(dailySentence.hanzi);
+    }
+  }
+  useEffect(() => {
+    if (!missionComplete) return;
+    try {
+      if (localStorage.getItem("parseit:celebrated") === todayDate) return;
+      localStorage.setItem("parseit:celebrated", todayDate);
+    } catch {}
+    setCelebrate(true);
+  }, [missionComplete, todayDate]);
+
+  // Share card: a picture of today's progress the learner can post.
+  async function shareProgress() {
+    try {
+      setShareState("กำลังสร้างรูป…");
+      const W = 1080, H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#FFF0E6"); g.addColorStop(0.55, "#FCE6E7"); g.addColorStop(1, "#EDEAF7");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(W - 140, 160, 260, 0, Math.PI * 2); ctx.fill();
+      if (document.fonts?.ready) await document.fonts.ready;
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = "/mascot/juju-success.webp"; });
+      ctx.drawImage(img, W / 2 - 260, 170, 520, 520);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#3A2630";
+      ctx.font = "italic 700 64px Georgia, serif";
+      ctx.fillText("Juzi", W / 2, 120);
+      ctx.font = "700 76px 'Mali','Noto Sans Thai',sans-serif";
+      ctx.fillText(currentStreak > 0 ? `เรียนต่อเนื่อง ${currentStreak} วัน` : "เริ่มเรียนภาษาจีนแล้ว!", W / 2, 800);
+      ctx.fillStyle = "#F36D80"; ctx.fillRect(W / 2 - 120, 830, 240, 12);
+      const cards = [["⭐", `${savedWords.length}`, "คำศัพท์"], ["🔁", `${totalReviews}`, "ครั้งที่ทบทวน"], ["🔍", `${stats.totalSentences || 0}`, "ประโยค"]];
+      cards.forEach(([icon, num, label], i) => {
+        const x = 110 + i * 300, y = 900;
+        ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, 260, 230, 40) : ctx.rect(x, y, 260, 230); ctx.fill();
+        ctx.fillStyle = "#38262D"; ctx.font = "60px sans-serif"; ctx.fillText(icon, x + 130, y + 80);
+        ctx.font = "800 64px 'Noto Sans Thai',sans-serif"; ctx.fillText(num, x + 130, y + 160);
+        ctx.fillStyle = "#8C777B"; ctx.font = "500 32px 'Noto Sans Thai',sans-serif"; ctx.fillText(label, x + 130, y + 205);
+      });
+      ctx.fillStyle = "#8C777B"; ctx.font = "500 36px 'Noto Sans Thai',sans-serif";
+      ctx.fillText("เรียนภาษาจีนทีละประโยค กับจูจู 🐼", W / 2, 1250);
+      const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+      const file = new File([blob], "juzi-progress.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "ความก้าวหน้าภาษาจีนของฉัน" });
+        setShareState("");
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "juzi-progress.png"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setShareState("บันทึกรูปแล้ว");
+        setTimeout(() => setShareState(""), 2500);
+      }
+    } catch (e) {
+      setShareState(e?.name === "AbortError" ? "" : "สร้างรูปไม่สำเร็จ ลองใหม่อีกครั้งนะ");
+    }
+  }
+
+  // HSK coverage: saved words against the official HSK 2.0 lists.
+  const HSK_TOTALS = [150, 147, 298, 598, 1297, 2497];
+  const hskKnown = HSK_TOTALS.map((_, i) => new Set(savedWords.filter((w) => String(w.hsk) === String(i + 1)).map((w) => w.hanzi)).size);
   const totalReviews = savedWords.reduce((sum, w) => sum + (w.reviewCount || 0), 0);
   const learningPoints = savedWords.length * 10 + totalReviews * 5 + (stats.totalSentences || 0) * 5;
   const nextReviewDays = dueWords.length ? 0 : savedWords.reduce((min, w) => {
@@ -1444,6 +1545,46 @@ export default function ParseIt() {
         .jz-bd-chip b { color:#38262D; font:700 17px 'Noto Serif SC',serif; }
         .jz-bd-related { background:#F6F3FB; border-color:#ECE6F5; }
         .jz-bd-related small { flex-basis:100%; color:#8C777B; font-size:11px; }
+        /* JZ daily mission, celebration, HSK progress, share */
+        .jz-home > .jz-mission { padding:16px 16px 14px !important; margin:0 2px; border:1px solid #F3E4DE !important; border-radius:26px !important; background:linear-gradient(160deg,#FFFFFF,#FFF5F0) !important; box-shadow:0 10px 24px rgba(138,85,90,.08) !important; }
+        .jz-home > .jz-mission.is-done { background:linear-gradient(160deg,#FFF8E8,#FFEFF2) !important; }
+        .jz-mission-head { display:flex; align-items:center; gap:12px; }
+        .jz-mission-head > div { flex:1; min-width:0; display:flex; flex-direction:column; }
+        .jz-mission-head strong { color:#38262D; font:700 16px 'Mali','Noto Sans Thai',sans-serif; }
+        .jz-mission-head small { color:#8C777B; font-size:12.5px; }
+        .jz-mission-head img { width:58px; height:58px; }
+        .jz-ring { width:54px; height:54px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#F04E72 var(--p), #F8E1E5 0); }
+        .jz-ring b { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:#fff; color:#38262D; font-size:13px; }
+        .jz-mission-list { list-style:none; margin:12px 0 0; padding:0; display:flex; flex-direction:column; gap:7px; }
+        .jz-mission-list button { width:100%; display:flex; align-items:center; gap:10px; min-height:46px; padding:6px 12px; border:1px solid #F5E8E3; border-radius:16px; background:#fff; cursor:pointer; text-align:left; }
+        .jz-mission-list button:disabled { cursor:default; background:#FBF7F5; }
+        .jz-check { width:28px; height:28px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; background:#FFF0E6; font-size:14px; }
+        .jz-check.is-on { background:#5DBB72; color:#fff; font-weight:800; }
+        .jz-mission-label { flex:1; color:#4A383E; font-size:14px; }
+        .jz-mission-list button:disabled .jz-mission-label { color:#A08A8D; text-decoration:line-through; }
+        .jz-mission-count { color:#8C777B; font-size:12.5px; font-weight:700; }
+        .jz-mission-cta { width:100%; margin-top:11px; min-height:50px !important; font-size:15.5px !important; }
+        .jz-celebrate { position:fixed; inset:0; z-index:2000; display:grid; place-items:center; padding:20px; background:rgba(70,40,48,.42); }
+        .jz-celebrate-card { position:relative; z-index:2; width:min(100%,340px); padding:22px 20px 18px; border-radius:30px; background:#FFFDFB; text-align:center; box-shadow:0 18px 50px rgba(90,50,58,.25); animation:jz-pop .35s cubic-bezier(.2,.9,.3,1.3); }
+        .jz-celebrate-card img { width:150px; height:150px; margin-top:-70px; filter:drop-shadow(0 10px 14px rgba(105,65,59,.18)); }
+        .jz-celebrate-card h3 { margin:6px 0 4px; color:#38262D; font:700 20px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-celebrate-card p { margin:0 0 14px; color:#8C777B; font-size:14px; }
+        .jz-celebrate-actions { display:grid; grid-template-columns:1fr 1.4fr; gap:9px; }
+        .jz-celebrate-actions button { min-height:48px; }
+        @keyframes jz-pop { from { transform:scale(.7); opacity:0 } to { transform:scale(1); opacity:1 } }
+        .jz-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+        .jz-confetti i { position:absolute; top:-20px; left:var(--x); width:9px; height:14px; border-radius:2px; background:var(--c); animation:jz-fall 2.6s ease-in var(--d) forwards; }
+        @keyframes jz-fall { to { transform:translateY(110vh) rotate(540deg); } }
+        .jz-rest-note { padding:10px 14px; border-radius:16px; background:#EEF6FB; color:#4F7C96; font-size:13px; }
+        .jz-hsk-card { padding:16px; border:1px solid #F3E4DE; border-radius:24px; background:#fff; box-shadow:0 8px 22px rgba(138,85,90,.06); display:flex; flex-direction:column; gap:9px; }
+        .jz-hsk-card .jz-path-head span { color:#8C777B; font-weight:600; font-size:12px; }
+        .jz-hsk-row { display:grid; grid-template-columns:56px 1fr 72px; align-items:center; gap:10px; }
+        .jz-hsk-row b { color:#38262D; font-size:13px; }
+        .jz-hsk-row small { color:#8C777B; font-size:12px; text-align:right; }
+        .jz-hsk-bar { height:9px; border-radius:99px; background:#F8E8EB; overflow:hidden; }
+        .jz-hsk-bar i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#F77D8C,#F7B267); min-width:2px; }
+        .jz-share-btn { min-height:50px; border:1.5px solid #F7B8C3; border-radius:999px; background:#FFF5F6; color:#E04166; font:700 15px 'Mali','Noto Sans Thai',sans-serif; cursor:pointer; }
+        @media(prefers-reduced-motion:reduce) { .jz-confetti i, .jz-celebrate-card { animation:none !important; } .jz-confetti { display:none; } }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1572,6 +1713,21 @@ export default function ParseIt() {
         )}
 
         {/* Tabs */}
+        {celebrate && (
+          <div className="jz-celebrate" role="dialog" aria-modal="true" aria-label="ภารกิจวันนี้สำเร็จ" onClick={() => setCelebrate(false)}>
+            <div className="jz-confetti" aria-hidden="true">{Array.from({ length: 24 }).map((_, i) => <i key={i} style={{ "--x": `${(i * 37) % 100}%`, "--d": `${(i % 6) * 0.15}s`, "--c": ["#F36D80", "#F7B267", "#8FC8E8", "#9BD18F", "#C9A7EB"][i % 5] }} />)}</div>
+            <div className="jz-celebrate-card" onClick={(e) => e.stopPropagation()}>
+              <img src="/mascot/juju-success.webp" alt="" />
+              <h3>เก่งมาก! ภารกิจวันนี้สำเร็จ 🎉</h3>
+              <p>{currentStreak > 1 ? `เรียนต่อเนื่อง ${currentStreak} วันแล้ว` : "วันแรกของการเรียนต่อเนื่อง"}</p>
+              <div className="jz-celebrate-actions">
+                <button type="button" className="jz-sheet-secondary" onClick={() => setCelebrate(false)}>ปิด</button>
+                <button type="button" className="jz-save-all" onClick={() => { setCelebrate(false); shareProgress(); }}>📸 แชร์</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <nav className="juzi-tabs jz-tabbar" aria-label="เมนูหลัก">
           {[["home","หน้าแรก",false],["vocab","คำศัพท์",true],["quiz","ฝึก",false],["dashboard","ฉัน",false]].map(([id,label,saved]) => (
             <button key={id} type="button" onClick={() => {setActiveTab(id);setShowSaved(saved);}} aria-current={activeTab === id || (id === "home" && activeTab === "parse") ? "page" : undefined}>
@@ -1601,6 +1757,32 @@ export default function ParseIt() {
             </div>
             {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
 
+            <section className={"jz-mission" + (missionComplete ? " is-done" : "")} aria-label="ภารกิจวันนี้">
+              <div className="jz-mission-head">
+                <span className="jz-ring" style={{ "--p": `${(missionDone / missionTasks.length) * 100}%` }}><b>{missionDone}/{missionTasks.length}</b></span>
+                <div>
+                  <strong>{missionComplete ? "ภารกิจวันนี้สำเร็จแล้ว!" : "ภารกิจวันนี้ · 3 นาที"}</strong>
+                  <small>{missionComplete ? "พรุ่งนี้มาต่อกันนะ จูจูรออยู่" : currentStreak > 0 ? `🔥 เรียนต่อเนื่อง ${currentStreak} วัน` : "ทำครบ 3 อย่าง เริ่มนับวันต่อเนื่อง"}</small>
+                </div>
+                <img src={missionComplete ? "/mascot/juju-success-sm.webp" : "/mascot/juju-cheer-sm.webp"} alt="" aria-hidden="true" />
+              </div>
+              <ul className="jz-mission-list">
+                {missionTasks.map((t) => {
+                  const done = t.value >= t.target;
+                  return (
+                    <li key={t.key}>
+                      <button type="button" onClick={() => runMission(t)} disabled={done} aria-label={`${t.label} ${Math.min(t.value, t.target)} จาก ${t.target}`}>
+                        <span className={"jz-check" + (done ? " is-on" : "")} aria-hidden="true">{done ? "✓" : t.icon}</span>
+                        <span className="jz-mission-label">{t.label}</span>
+                        <span className="jz-mission-count">{Math.min(t.value, t.target)}/{t.target}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {nextMission && <button type="button" className="jz-save-all jz-mission-cta" onClick={() => runMission(nextMission)}>{nextMission.cta} <ArrowRight size={17} /></button>}
+            </section>
+
             <section className="jz-example">
               <div className="jz-example-head"><strong>ตัวอย่างประโยค</strong><span>ลองดูประโยคนี้สิ!</span></div>
               <div className="jz-example-card">
@@ -1609,7 +1791,7 @@ export default function ParseIt() {
                   <small>{dailySentence.pinyin}</small>
                   <small>{dailySentence.thai}</small>
                 </button>
-                <button type="button" className="jz-example-play" onClick={()=>speakChinese(dailySentence.hanzi)} aria-label="ฟังเสียงประโยค">▶</button>
+                <button type="button" className="jz-example-play" onClick={()=>{speakChinese(dailySentence.hanzi);bumpDaily("listening");}} aria-label="ฟังเสียงประโยค">▶</button>
               </div>
             </section>
 
@@ -1863,6 +2045,22 @@ export default function ParseIt() {
               <div><span aria-hidden="true">⭐</span><small>คำศัพท์ทั้งหมด</small><b>{savedWords.length} <em>คำ</em></b></div>
               <div title="คำที่บันทึก ×10 + ครั้งที่ทบทวน ×5 + ประโยคที่แกะ ×5"><span aria-hidden="true">🏆</span><small>คะแนนรวม</small><b>{learningPoints} <em>แต้ม</em></b></div>
             </section>
+
+            {streakInfo.restUsedRecently && <div className="jz-rest-note">🧊 ใช้วันพักไปแล้วในสัปดาห์นี้ วันต่อเนื่องยังไม่หาย</div>}
+
+            <section className="jz-hsk-card">
+              <div className="jz-path-head"><h3>คำศัพท์ HSK ของฉัน</h3><span>รายการทางการ</span></div>
+              {HSK_TOTALS.map((total, i) => (
+                <div key={i} className="jz-hsk-row">
+                  <b>HSK {i + 1}</b>
+                  <span className="jz-hsk-bar"><i style={{ width: `${Math.min(100, (hskKnown[i] / total) * 100)}%` }} /></span>
+                  <small>{hskKnown[i]} / {total}</small>
+                </div>
+              ))}
+            </section>
+
+            <button type="button" className="jz-share-btn" onClick={shareProgress}>📸 แชร์ความก้าวหน้า</button>
+            {shareState && <div className="jz-vd-meta" role="status" style={{ textAlign: "center", marginTop: -8 }}>{shareState}</div>}
 
             <section className="jz-path-card">
               <div className="jz-path-head"><h3>เส้นทางการเรียนของฉัน</h3><span>{journeyMilestones.filter((m) => savedWords.length >= m.target).length} / {journeyMilestones.length}</span></div>

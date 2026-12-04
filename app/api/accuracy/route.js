@@ -3,6 +3,7 @@ import { analyzeSentence, pinyinOf } from "../../../lib/analyze";
 import { parseSeg, scoreSeg, scorePinyin, pipelinePinyin } from "../../../lib/accuracy";
 import { SEG, PINYIN } from "../../../lib/data/accuracy-set";
 import hskDict from "../../../lib/data/hsk-dict.json";
+import { POST as segmentPOST } from "../segment/route";
 
 // Accuracy test for the sentence analysis (opened from /lab/accuracy).
 //   ?part=pinyin             all pinyin tests at once (no AI, free)
@@ -51,5 +52,27 @@ export async function GET(req) {
     return NextResponse.json({ total: SEG.length, from, next: from + batch.length < SEG.length ? from + batch.length : null, results });
   }
 
-  return NextResponse.json({ error: "use ?part=pinyin or ?part=seg" }, { status: 400 });
+  // ?part=gate&text=…&device=… sends one request through the real /api/segment
+  // route (credits, cache, usage log) so the whole path can be checked.
+  if (part === "gate") {
+    const text = (searchParams.get("text") || "").slice(0, 100);
+    const device = (searchParams.get("device") || "gate-test-device-0001").slice(0, 64);
+    const res = await segmentPOST(
+      new Request("http://local/api/segment", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-device-id": device },
+        body: JSON.stringify({ text }),
+      })
+    );
+    const body = await res.json();
+    return NextResponse.json({
+      status: res.status,
+      cache: res.headers.get("X-Juzi-Analysis-Cache"),
+      error: body.error || null,
+      code: body.code || null,
+      words: Array.isArray(body.words) ? body.words.map((w) => w.hanzi).join(" / ") : null,
+    });
+  }
+
+  return NextResponse.json({ error: "use ?part=pinyin, ?part=seg or ?part=gate" }, { status: 400 });
 }

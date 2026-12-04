@@ -308,7 +308,7 @@ export default function WordLearningPage() {
 
       <button className="back-button" onClick={() => window.location.href = "/"}><ArrowLeft size={16}/> กลับคลังคำศัพท์</button>
       <section className="word-hero">
-        <div className="eyebrow">{mode === "review" ? "REVIEW SESSION · 复习" : "WORD LEARNING STUDIO · 字词探索"}</div>
+        <div className="eyebrow">{mode === "review" ? "ทบทวนคำศัพท์ · 复习" : "เรียนรู้คำศัพท์ · 字词探索"}</div>
         <div className="word-title" style={{marginTop:16}}>
           <div className="word-glyph">{word.hanzi}</div>
           <div>

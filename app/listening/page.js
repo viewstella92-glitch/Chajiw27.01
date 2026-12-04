@@ -180,7 +180,7 @@ export default function ListeningPage() {
   if (loading) return <main style={page}><div style={card}><div style={muted}>กำลังโหลดคลังคำศัพท์…</div></div></main>;
 
   if (words.length < 1) return <main style={page}><div style={card}>
-    <div style={eyebrow}>听力训练 · LISTENING</div><h1 style={title}>ฝึกฟังภาษาจีน</h1>
+    <div style={eyebrow}>听力训练 · ฝึกฟัง</div><h1 style={title}>ฝึกฟังภาษาจีน</h1>
     <p style={muted}>บันทึกคำศัพท์ก่อน แล้วกลับมาฝึกฟังได้เลย</p><a href="/" style={button}>← กลับหน้าหลัก</a>
   </div></main>;
 
@@ -188,7 +188,7 @@ export default function ListeningPage() {
     <a href="/" style={back}><ArrowLeft size={15}/> กลับหน้าหลัก</a>
     {!started ? <div style={card}>
       <JuziMascot pose={round ? (percent >= 80 ? "success" : "cheer") : "listen"} size={96} style={{ marginBottom: 8 }} />
-      <div style={eyebrow}>听力训练 · SMART LISTENING</div>
+      <div style={eyebrow}>听力训练 · ฝึกฟัง</div>
       <h1 style={title}>{round ? "รอบนี้เสร็จแล้ว" : "ฝึกฟังให้มากกว่าแค่เลือกคำแปล"}</h1>
       <p style={muted}>ระบบจะปรับการฝึกจากคำศัพท์ที่คุณบันทึกไว้ และเก็บสถิติว่าคำไหนฟังยาก เพื่อใช้เป็นข้อมูลสำหรับการทบทวนต่อไป</p>
 

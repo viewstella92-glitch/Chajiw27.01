@@ -1431,6 +1431,19 @@ export default function ParseIt() {
         .jz-me .juzi-progress-kicker, .jz-me .juzi-progress-eyebrow { display:none !important; }
         .jz-practice > div[style] button { border-radius:999px !important; }
         @media(prefers-reduced-motion:reduce) { .jz-path-stop.is-current { animation:none !important; } }
+        /* JZ character breakdown */
+        .jz-bd { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+        .jz-bd-char { padding:12px 14px; border:1px solid #F3E4DE; border-radius:18px; background:#fff; }
+        .jz-bd-head { display:flex; align-items:baseline; gap:9px; flex-wrap:wrap; }
+        .jz-bd-head b { color:#38262D; font:700 28px 'Noto Serif SC',serif; }
+        .jz-bd-head span { color:#E04166; font-size:14px; font-weight:700; }
+        .jz-bd-head small { color:#5E4A50; font-size:13px; }
+        .jz-bd-label { margin:9px 0 5px; color:#8C777B; font-size:11.5px; font-weight:700; }
+        .jz-bd-row { display:flex; flex-wrap:wrap; gap:6px; }
+        .jz-bd-chip { display:inline-flex; align-items:baseline; gap:5px; flex-wrap:wrap; padding:6px 11px; border-radius:14px; background:#FFF5F1; border:1px solid #F7E2DA; color:#7A666B; font-size:12px; }
+        .jz-bd-chip b { color:#38262D; font:700 17px 'Noto Serif SC',serif; }
+        .jz-bd-related { background:#F6F3FB; border-color:#ECE6F5; }
+        .jz-bd-related small { flex-basis:100%; color:#8C777B; font-size:11px; }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1754,25 +1767,25 @@ export default function ParseIt() {
                     {activeBreakdown.chars.map((c, ci) => (
                       <div key={ci}>
                         <div style={{ display: "flex", gap: "14px", alignItems: "flex-start" }}>
-                          <div style={{ flexShrink: 0, width: "56px", textAlign: "center", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "8px 4px" }}>
+                          <div style={{ flexShrink: 0, width: "56px", textAlign: "center", background: "#FFF8F5", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "8px 4px" }}>
                             <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "24px" }}>{c.hanzi}</div>
-                            <div style={{ fontSize: "11.5px", color: C.indigo, marginTop: "2px" }}>{c.pinyin}</div>
+                            <div style={{ fontSize: "11.5px", color: "#E04166", marginTop: "2px" }}>{c.pinyin}</div>
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontSize: "13.5px", color: C.ink, marginBottom: "8px" }}>{c.meaning}</div>
                             {(c.radical || c.strokeCount || c.memoryTip) && (
                               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: "8px", marginBottom: "10px" }}>
-                                {c.radical && <div style={{ background: "#F2F6F3", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#758780", fontWeight: 800 }}>部首 · รากอักษร</div><div style={{ fontSize: "18px", color: "#176B68", marginTop: "3px" }}>{c.radical.hanzi || "—"}</div><div style={{ fontSize: "11px", color: C.inkSoft }}>{c.radical.meaning || "ไม่ระบุ"}</div></div>}
-                                {c.strokeCount && <div style={{ background: "#F2F6F3", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#758780", fontWeight: 800 }}>STROKE COUNT</div><div style={{ fontSize: "18px", color: "#176B68", marginTop: "3px" }}>{c.strokeCount} ขีด</div></div>}
+                                {c.radical && <div style={{ background: "#FFF8F5", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#8C777B", fontWeight: 800 }}>部首 · รากอักษร</div><div style={{ fontSize: "18px", color: "#38262D", marginTop: "3px" }}>{c.radical.hanzi || "—"}</div><div style={{ fontSize: "11px", color: C.inkSoft }}>{c.radical.meaning || "ไม่ระบุ"}</div></div>}
+                                {c.strokeCount && <div style={{ background: "#FFF8F5", borderRadius: "12px", padding: "10px" }}><div style={{ fontSize: "10px", color: "#8C777B", fontWeight: 800 }}>จำนวนขีด</div><div style={{ fontSize: "18px", color: "#38262D", marginTop: "3px" }}>{c.strokeCount} ขีด</div></div>}
                               </div>
                             )}
-                            {c.memoryTip && <div style={{ background: "#FFF8ED", border: "1px solid #F1E6D2", borderRadius: "12px", padding: "11px 13px", marginBottom: "10px" }}><div style={{ fontSize: "10px", color: "#A87943", fontWeight: 800, marginBottom: "4px" }}>MEMORY TIP · เทคนิคช่วยจำ</div><div style={{ fontSize: "12.5px", color: "#675640", lineHeight: 1.7 }}>{c.memoryTip}</div></div>}
+                            {c.memoryTip && <div style={{ background: "#FFF5EC", border: "1px solid #F1E6D2", borderRadius: "12px", padding: "11px 13px", marginBottom: "10px" }}><div style={{ fontSize: "10px", color: "#C27A4E", fontWeight: 800, marginBottom: "4px" }}>เทคนิคช่วยจำ</div><div style={{ fontSize: "12.5px", color: "#6B5148", lineHeight: 1.7 }}>{c.memoryTip}</div></div>}
                             {Array.isArray(c.components) && c.components.length > 0 ? (
                               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                                 {c.components.map((p, pi) => (
-                                  <div key={pi} style={{ display: "flex", alignItems: "baseline", gap: "5px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "4px 9px", fontSize: "12.5px" }}>
+                                  <div key={pi} style={{ display: "flex", alignItems: "baseline", gap: "5px", background: "#FFF8F5", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "4px 9px", fontSize: "12.5px" }}>
                                     <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{p.hanzi}</span>
-                                    <span style={{ color: C.gold }}>{p.pinyin}</span>
+                                    <span style={{ color: "#C27A4E" }}>{p.pinyin}</span>
                                     <span style={{ color: C.inkSoft }}>· {p.meaning}</span>
                                   </div>
                                 ))}
@@ -1794,10 +1807,10 @@ export default function ParseIt() {
                                   type="button"
                                   onClick={() => openPreview({ hanzi: rw.hanzi, pinyin: rw.pinyin || "", thai: rw.meaning || "" })}
                                   title={`เปิดข้อมูลคำว่า ${rw.hanzi}`}
-                                  style={{ display: "flex", flexDirection: "column", alignItems: "center", background: previewWord?.hanzi === rw.hanzi ? "#F0E7D1" : "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px", cursor: "pointer", fontFamily: "inherit" }}
+                                  style={{ display: "flex", flexDirection: "column", alignItems: "center", background: previewWord?.hanzi === rw.hanzi ? "#FFE8EC" : "#FFF8F5", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "6px 10px", minWidth: "60px", cursor: "pointer", fontFamily: "inherit" }}
                                 >
                                   <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{rw.hanzi}</span>
-                                  <span style={{ fontSize: "10px", color: C.indigo }}>{rw.pinyin}</span>
+                                  <span style={{ fontSize: "10px", color: "#E04166" }}>{rw.pinyin}</span>
                                   <span style={{ fontSize: "10px", color: C.inkSoft, textAlign: "center" }}>{rw.meaning}</span>
                                 </button>
                               ))}
@@ -1881,7 +1894,7 @@ export default function ParseIt() {
 
             <section className="juzi-progress-panel juzi-week-panel">
               <div className="juzi-progress-section-heading">
-                <div><span className="juzi-progress-kicker">THIS WEEK</span><h3>สัปดาห์นี้คุณเรียนรู้อะไรไปบ้าง · 本周学习</h3><p>วันที่มีการฝึกฝนในช่วง 7 วันที่ผ่านมา</p></div>
+                <div><span className="juzi-progress-kicker">สัปดาห์นี้</span><h3>สัปดาห์นี้คุณเรียนรู้อะไรไปบ้าง · 本周学习</h3><p>วันที่มีการฝึกฝนในช่วง 7 วันที่ผ่านมา</p></div>
                 <div className="juzi-week-total"><strong>{weeklyActivity}</strong><span>/ 7 วัน</span></div>
               </div>
               <div className="juzi-week-days">
@@ -1901,7 +1914,7 @@ export default function ParseIt() {
 
             <section className="juzi-progress-panel juzi-journey-panel">
               <div className="juzi-progress-section-heading">
-                <div><span className="juzi-progress-kicker">MILESTONES</span><h3>หมุดหมายของฉัน</h3><p>สะสมคำศัพท์ทีละขั้น แล้วปลดล็อกเป้าหมายถัดไป</p></div>
+                <div><span className="juzi-progress-kicker">หมุดหมาย</span><h3>หมุดหมายของฉัน</h3><p>สะสมคำศัพท์ทีละขั้น แล้วปลดล็อกเป้าหมายถัดไป</p></div>
                 <span className="juzi-milestone-count">{journeyMilestones.filter((m) => savedWords.length >= m.target).length} / {journeyMilestones.length} สำเร็จ</span>
               </div>
               <div className="juzi-milestone-road">
@@ -1921,7 +1934,7 @@ export default function ParseIt() {
             <section className="juzi-progress-bottom">
               <div className="juzi-progress-panel juzi-review-panel">
                 <div className="juzi-progress-section-heading">
-                  <div><span className="juzi-progress-kicker">KEEP IT FRESH</span><h3>คำที่ควรกลับไปทบทวน</h3><p>คำศัพท์ที่ถึงเวลานำกลับมาฝึกอีกครั้ง</p></div>
+                  <div><span className="juzi-progress-kicker">ทบทวน</span><h3>คำที่ควรกลับไปทบทวน</h3><p>คำศัพท์ที่ถึงเวลานำกลับมาฝึกอีกครั้ง</p></div>
                   <span className="juzi-review-count">{dueWords.length}</span>
                 </div>
                 {dueWords.length ? (
@@ -1932,7 +1945,7 @@ export default function ParseIt() {
                 ) : <div className="juzi-progress-empty"><span>🌿</span><strong>ไม่มีคำค้างทบทวน</strong><small>คุณจัดการคลังคำศัพท์ได้ดีมาก</small></div>}
               </div>
               <div className="juzi-progress-panel juzi-sentence-panel">
-                <span className="juzi-progress-kicker">A LITTLE MORE EACH DAY</span>
+                <span className="juzi-progress-kicker">วันละนิด</span>
                 <h3>ยังมีอะไรให้ค้นพบอีกนะ</h3>
                 <p>ลองแยกประโยคใหม่เพื่อเพิ่มประสบการณ์อ่านภาษาจีนของคุณ</p>
                 <div className="juzi-sentence-visual" aria-hidden="true"><span>我</span><span>喜</span><span>欢</span><span>学</span><span>习</span></div>
@@ -2032,7 +2045,7 @@ export default function ParseIt() {
               <div style={cardBox({ padding: "22px" })}>
                 <div style={{ fontSize: "12px", color: C.inkSoft, marginBottom: "14px" }}>ข้อที่ {quizIdx + 1} / {quizQuestions.length} · คะแนน {quizScore}</div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
-                  <span style={{ fontSize: "10px", color: C.jade, fontWeight: 800, letterSpacing: ".04em" }}>FROM YOUR VOCABULARY</span>
+                  <span style={{ fontSize: "10px", color: C.jade, fontWeight: 800, letterSpacing: ".04em" }}>จากคลังคำของคุณ</span>
                   <span style={{ fontSize: "10px", color: C.inkSoft }}>{dueWords.some((w) => wordKey(w) === wordKey(quizQuestions[quizIdx].word)) ? "คำที่ควรทบทวน" : "คำจากคลังของคุณ"}</span>
                 </div>
                 <div style={{ textAlign: "center", marginBottom: "20px" }}>
@@ -2112,7 +2125,7 @@ export default function ParseIt() {
             </div>
             <div onClick={flipFlash} role="button" tabIndex={0}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipFlash(); } }}
-              style={{ minHeight: "300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "24px", cursor: "pointer", userSelect: "none" }}>
+              style={{ minHeight: "300px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", background: "#FFF8F5", border: `1px solid ${C.cardEdge}`, borderRadius: "8px", padding: "24px", cursor: "pointer", userSelect: "none" }}>
               <div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "12px" }}>แตะการ์ดเพื่อ{flashFlipped ? "ซ่อนคำตอบ" : "ดูคำตอบ"}</div>
               <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "64px", fontWeight: 700 }}>{flashWord.hanzi}</div>
               <button
@@ -2169,24 +2182,24 @@ function WritingPractice({ hanzi }) {
     e.currentTarget.setPointerCapture(e.pointerId);
     const ctx = canvasRef.current.getContext("2d");
     const p = point(e); drawing.current = true; setHasInk(true);
-    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=8; ctx.strokeStyle="#176B68";
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineCap="round"; ctx.lineJoin="round"; ctx.lineWidth=8; ctx.strokeStyle="#38262D";
   }
   function move(e) { if (!drawing.current) return; const p=point(e); const ctx=canvasRef.current.getContext("2d"); ctx.lineTo(p.x,p.y); ctx.stroke(); }
   function stop() { drawing.current=false; }
   function clear() { const c=canvasRef.current; c.getContext("2d").clearRect(0,0,c.width,c.height); setHasInk(false); }
   return (
-    <section style={{ marginTop: "28px", padding: "22px", borderRadius: "22px", background: "linear-gradient(135deg,#F4F7F3,#EEF4F0)", border: "1px solid #DCE8E1" }}>
+    <section style={{ marginTop: "28px", padding: "22px", borderRadius: "22px", background: "linear-gradient(135deg,#FFF8F5,#FFF5F1)", border: "1px solid #F3E4DE" }}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
-        <div><div style={{fontSize:11,fontWeight:800,letterSpacing:".12em",color:"#438A73"}}>WRITE TO REMEMBER</div><h3 style={{margin:"5px 0 0",fontSize:19,color:"#202C2B"}}>ลองคัดคำนี้ด้วยตัวเอง</h3><p style={{margin:"4px 0 0",fontSize:12,color:"#687A74"}}>ฝึกเขียนตามรูปตัวอักษร แล้วนึกความหมายไปพร้อมกัน</p></div>
-        <button type="button" onClick={clear} style={{border:"1px solid #D6E2DB",background:"#fff",borderRadius:12,padding:"8px 12px",fontSize:12,cursor:"pointer"}}>ล้างกระดาน</button>
+        <div><div style={{fontSize:11,fontWeight:800,letterSpacing:".12em",color:"#E04166"}}>ฝึกเขียนให้จำ</div><h3 style={{margin:"5px 0 0",fontSize:19,color:"#38262D"}}>ลองคัดคำนี้ด้วยตัวเอง</h3><p style={{margin:"4px 0 0",fontSize:12,color:"#7A666B"}}>ฝึกเขียนตามรูปตัวอักษร แล้วนึกความหมายไปพร้อมกัน</p></div>
+        <button type="button" onClick={clear} style={{border:"1px solid #F0DFD9",background:"#fff",borderRadius:12,padding:"8px 12px",fontSize:12,cursor:"pointer"}}>ล้างกระดาน</button>
       </div>
       <div style={{display:"flex",gap:14,flexWrap:"wrap",alignItems:"center",marginTop:16}}>
-        <div style={{position:"relative",width:"100%",flex:"1 1 220px",maxWidth:280,aspectRatio:"1",borderRadius:18,overflow:"hidden",background:"#fff",border:"1px solid #D9E5DE"}}>
-          <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",fontFamily:"'Noto Serif SC',serif",fontSize:180,color:"#E3EBE6",userSelect:"none",pointerEvents:"none"}}>{hanzi}</div>
-          <svg viewBox="0 0 260 260" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}}><path d="M130 0V260M0 130H260M0 0L260 260M260 0L0 260" stroke="#D8E4DD" strokeWidth="1" strokeDasharray="5 6" fill="none"/></svg>
+        <div style={{position:"relative",width:"100%",flex:"1 1 220px",maxWidth:280,aspectRatio:"1",borderRadius:18,overflow:"hidden",background:"#fff",border:"1px solid #F0DFD9"}}>
+          <div style={{position:"absolute",inset:0,display:"grid",placeItems:"center",fontFamily:"'Noto Serif SC',serif",fontSize:180,color:"#F3E4DE",userSelect:"none",pointerEvents:"none"}}>{hanzi}</div>
+          <svg viewBox="0 0 260 260" style={{position:"absolute",inset:0,width:"100%",height:"100%",pointerEvents:"none"}}><path d="M130 0V260M0 130H260M0 0L260 260M260 0L0 260" stroke="#F0DFD9" strokeWidth="1" strokeDasharray="5 6" fill="none"/></svg>
           <canvas ref={canvasRef} width={520} height={520} style={{position:"absolute",inset:0,width:"100%",height:"100%",touchAction:"none",cursor:"crosshair"}} onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}/>
         </div>
-        <div style={{flex:"1 1 180px",minWidth:170}}><div style={{fontFamily:"'Noto Serif SC',serif",fontSize:42,color:"#176B68"}}>{hanzi}</div><div style={{fontSize:13,color:"#586966",lineHeight:1.8}}>มองตัวอักษรจาง ๆ เป็นแนวทาง แล้วลากนิ้วหรือเมาส์เขียนทับลงไป</div><div style={{marginTop:12,fontSize:12,fontWeight:700,color:hasInk?"#438A73":"#8A9992"}}>{hasInk?"เริ่มฝึกเขียนแล้ว ✓":"พื้นที่ฝึกเขียนพร้อมแล้ว"}</div><div style={{marginTop:8,fontSize:11,color:"#899891"}}>กระดานนี้ใช้ฝึกคัดด้วยมือ ยังไม่ใช่ระบบตรวจลำดับขีด</div></div>
+        <div style={{flex:"1 1 180px",minWidth:170}}><div style={{fontFamily:"'Noto Serif SC',serif",fontSize:42,color:"#38262D"}}>{hanzi}</div><div style={{fontSize:13,color:"#5E4A50",lineHeight:1.8}}>มองตัวอักษรจาง ๆ เป็นแนวทาง แล้วลากนิ้วหรือเมาส์เขียนทับลงไป</div><div style={{marginTop:12,fontSize:12,fontWeight:700,color:hasInk?"#E04166":"#8C777B"}}>{hasInk?"เริ่มฝึกเขียนแล้ว ✓":"พื้นที่ฝึกเขียนพร้อมแล้ว"}</div><div style={{marginTop:8,fontSize:11,color:"#8C777B"}}>กระดานนี้ใช้ฝึกคัดด้วยมือ ยังไม่ใช่ระบบตรวจลำดับขีด</div></div>
       </div>
     </section>
   );
@@ -2194,44 +2207,40 @@ function WritingPractice({ hanzi }) {
 
 function BreakdownView({ chars }) {
   if (!Array.isArray(chars) || chars.length === 0) {
-    return <div style={{ fontSize: "12px", color: C.faint }}>ยังไม่มีข้อมูลการแยกตัวอักษร</div>;
+    return <div className="jz-vd-meta">ยังไม่มีข้อมูลการแยกตัวอักษร</div>;
   }
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "12px" }}>
+    <div className="jz-bd">
       {chars.map((ch, i) => (
-        <div key={`${ch.hanzi || "char"}-${i}`} style={{ background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "4px", padding: "12px" }}>
-          <div style={{ display: "flex", alignItems: "baseline", gap: "9px", flexWrap: "wrap" }}>
-            <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "28px", fontWeight: 700 }}>{ch.hanzi}</span>
-            <span style={{ color: C.indigo, fontSize: "13px" }}>{ch.pinyin || "-"}</span>
-            <span style={{ color: C.inkSoft, fontSize: "13px" }}>{ch.meaning || "-"}</span>
+        <div key={`${ch.hanzi || "char"}-${i}`} className="jz-bd-char">
+          <div className="jz-bd-head">
+            <b lang="zh">{ch.hanzi}</b>
+            <span>{ch.pinyin || "-"}</span>
+            <small>{ch.meaning || "-"}</small>
           </div>
           {Array.isArray(ch.components) && ch.components.length > 0 && (
-            <div style={{ marginTop: "9px" }}>
-              <div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "5px" }}>ส่วนประกอบ</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            <>
+              <div className="jz-bd-label">ส่วนประกอบ</div>
+              <div className="jz-bd-row">
                 {ch.components.map((c, j) => (
-                  <div key={`${c.hanzi || "component"}-${j}`} style={{ border: `1px solid ${C.cardEdge}`, borderRadius: "3px", padding: "5px 7px", fontSize: "12px" }}>
-                    <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "17px" }}>{c.hanzi}</span>
-                    <span style={{ color: C.indigo, marginLeft: "5px" }}>{c.pinyin || "-"}</span>
-                    <span style={{ color: C.inkSoft, marginLeft: "5px" }}>{c.meaning || ""}</span>
-                  </div>
+                  <span key={`${c.hanzi || "component"}-${j}`} className="jz-bd-chip">
+                    <b lang="zh">{c.hanzi}</b> {c.pinyin || ""} {c.meaning ? `· ${c.meaning}` : ""}
+                  </span>
                 ))}
               </div>
-            </div>
+            </>
           )}
           {Array.isArray(ch.related) && ch.related.length > 0 && (
-            <div style={{ marginTop: "9px" }}>
-              <div style={{ fontSize: "11px", color: C.inkSoft, marginBottom: "5px" }}>คำที่พบร่วมกัน</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            <>
+              <div className="jz-bd-label">คำที่มีตัวนี้</div>
+              <div className="jz-bd-row">
                 {ch.related.map((r, j) => (
-                  <div key={`${r.hanzi || "related"}-${j}`} style={{ border: `1px solid ${C.cardEdge}`, borderRadius: "3px", padding: "5px 8px" }}>
-                    <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "15px" }}>{r.hanzi}</span>
-                    <span style={{ color: C.indigo, fontSize: "11px", marginLeft: "5px" }}>{r.pinyin || ""}</span>
-                    <span style={{ display: "block", color: C.inkSoft, fontSize: "11px", marginTop: "2px" }}>{r.meaning || ""}</span>
-                  </div>
+                  <span key={`${r.hanzi || "related"}-${j}`} className="jz-bd-chip jz-bd-related">
+                    <b lang="zh">{r.hanzi}</b> {r.pinyin || ""}<small>{r.meaning || ""}</small>
+                  </span>
                 ))}
               </div>
-            </div>
+            </>
           )}
         </div>
       ))}

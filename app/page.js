@@ -1,5 +1,6 @@
 "use client";
 import { aiFetch } from "../lib/ai-client";
+import AccountCard from "../components/AccountCard";
 
 import React, { useState, useEffect, useRef } from "react";
 import JuziMascot from "../components/JuziMascot";
@@ -2197,6 +2198,8 @@ export default function ParseIt() {
                 ))}
               </div>
             </section>
+
+            <AccountCard />
 
             <section className="jz-set-card">
               <h3>💾 ข้อมูลของฉัน</h3>

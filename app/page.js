@@ -869,6 +869,19 @@ export default function ParseIt() {
       segment(dailySentence.hanzi);
     }
   }
+  // A sentence sent from a public SEO page (/ci, /zi): /?s=我喜欢你
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const s = (params.get("s") || "").trim().slice(0, 200);
+      if (!s || !/\p{Script=Han}/u.test(s)) return;
+      window.history.replaceState(null, "", window.location.pathname);
+      setShowOnboard(false); // show the answer first; the welcome comes on the next visit
+      setInput(s);
+      setActiveTab("parse");
+      segment(s);
+    } catch {}
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!missionComplete) return;
     try {

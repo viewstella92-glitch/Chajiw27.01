@@ -193,6 +193,18 @@ function pillStyle(active) {
   };
 }
 
+const JZ_ROLE_COLORS = {
+  "ประธาน": "#F2788F",
+  "กริยาหลัก": "#6A8FE0",
+  "กริยาช่วย": "#9B83D9",
+  "กรรม": "#7DB86A",
+  "ส่วนขยาย": "#E9A65A",
+  "ขยายเวลา/สถานที่": "#4FB3B0",
+  "คำเชื่อม": "#C98BB9",
+  "อนุภาค": "#B5A79A",
+  "อื่นๆ": "#C9BBB3",
+};
+
 function TabIcon({ name, active }) {
   const fill = active ? "currentColor" : "none";
   const common = { width: 23, height: 23, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
@@ -260,6 +272,8 @@ export default function ParseIt() {
   const [wordSearch, setWordSearch] = useState("");
   const [expandedKey, setExpandedKey] = useState(null);
   const [hideMeaning, setHideMeaning] = useState(false);
+  const [vocabFilter, setVocabFilter] = useState("all");
+  const [practiceMode, setPracticeMode] = useState("flash");
   const [cloudStatus, setCloudStatus] = useState("loading");
   const [cloudHydrated, setCloudHydrated] = useState(false);
 
@@ -482,7 +496,7 @@ export default function ParseIt() {
     persistSaved(next);
     nextCard();
   }
-  const flashWord = flashOpen && flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] : null;
+  const flashWord = flashOrder.length > 0 ? savedWords[flashOrder[flashIdx]] || null : null;
 
   async function segment(sentence) {
     const text = sentence.trim();
@@ -617,7 +631,7 @@ export default function ParseIt() {
   function openPreview(w) {
     if (!w?.hanzi) return;
     setPreviewWord(w);
-    loadBreakdown(w);
+    // Character breakdown uses AI, so it loads only when the learner asks.
   }
 
   // ---- quiz ----
@@ -678,7 +692,7 @@ export default function ParseIt() {
     const left = REVIEW_INTERVALS[n] - daysBetween(w.lastReviewed, todayStr());
     return left <= 0 ? "ครบกำหนดแล้ว" : `อีก ${left} วัน`;
   }
-  const rolesInSentence = Array.from(new Set(words.map((w) => w.role))).filter((r) => ROLE_COLORS[r]);
+  const rolesInSentence = Array.from(new Set(words.map((w) => w.role))).filter((r) => JZ_ROLE_COLORS[r] && r !== "อื่นๆ");
   const activeBreakdown = previewWord ? breakdowns[wordKey(previewWord)] : null;
 
   const dueWords = savedWords.filter(isDue);
@@ -744,8 +758,19 @@ export default function ParseIt() {
     const q = wordSearch.trim().toLowerCase();
     const textOk = !q || [w.hanzi, w.pinyin, w.thai].some((v) => String(v || "").toLowerCase().includes(q));
     const hskOk = hskFilter === "all" || String(w.hsk || "unknown") === hskFilter;
-    return textOk && hskOk;
+    const learned = (w.reviewCount || 0) > 0;
+    const statusOk = vocabFilter === "all" || (vocabFilter === "learned" ? learned : !learned);
+    return textOk && hskOk && statusOk;
   });
+  const learnedCount = savedWords.filter((w) => (w.reviewCount || 0) > 0).length;
+  const totalReviews = savedWords.reduce((sum, w) => sum + (w.reviewCount || 0), 0);
+  const learningPoints = savedWords.length * 10 + totalReviews * 5 + (stats.totalSentences || 0) * 5;
+  const nextReviewDays = dueWords.length ? 0 : savedWords.reduce((min, w) => {
+    if (!w.lastReviewed) return 0;
+    const n = Math.min(w.reviewCount || 0, REVIEW_INTERVALS.length - 1);
+    const left = REVIEW_INTERVALS[n] - daysBetween(w.lastReviewed, todayStr());
+    return Math.min(min, Math.max(0, left));
+  }, Infinity);
   // last 84 days heatmap
   const heatDays = [];
   {
@@ -1227,6 +1252,164 @@ export default function ParseIt() {
         @media(max-width:640px) { .jz-home > .jz-hero { margin:-11px -13px 0 !important; } }
         @media(min-width:641px) { .jz-home > .jz-hero { margin:0 !important; border-radius:34px !important; } }
         @media(prefers-reduced-motion:reduce) { .jz-hero-panda { animation:none !important; } }
+        /* JZ parse view */
+        .juzi-parse-view { display:flex; flex-direction:column; gap:12px; }
+        .jz-parse-compose { padding-left:6px !important; }
+        .jz-icon-btn { flex:0 0 auto; width:40px; height:40px; border:0; border-radius:50%; display:grid; place-items:center; background:transparent; color:#5E4A50; cursor:pointer; }
+        .jz-icon-btn:hover { background:#FFF0F2; }
+        .jz-icon-btn:disabled { opacity:.35; cursor:default; }
+        .jz-error { color:#C2415D; font-size:13.5px; margin:0 6px; }
+        .jz-result { display:flex; flex-direction:column; gap:14px; transition:opacity .4s ease; }
+        .jz-result-top { display:flex; align-items:center; gap:4px; }
+        .jz-hsk-chip { padding:4px 11px; border-radius:999px; background:linear-gradient(90deg,#FFB3C0,#F77D8C); color:#fff; font-size:12px; font-weight:800; }
+        .jz-sentence { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:4px 6px; padding:6px 4px 2px; }
+        .jz-sentence-word { display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 3px; border:0; background:none; cursor:pointer; border-radius:12px; }
+        .jz-sentence-word:hover { background:#FFF3F4; }
+        .jz-sentence-word small { color:#8C777B; font-size:12.5px; }
+        .jz-sentence-word b { color:#38262D; font:700 clamp(30px,8.6vw,40px)/1.15 'Noto Serif SC',serif; }
+        .jz-sentence-word i { display:block; width:100%; height:4px; border-radius:99px; margin-top:3px; }
+        .jz-sentence-punct { color:#38262D; font:700 clamp(30px,8.6vw,40px)/1.15 'Noto Serif SC',serif; padding-bottom:12px; }
+        .jz-listen-pill { align-self:center; display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:0 30px; border:1.5px solid #F7B8C3; border-radius:999px; background:linear-gradient(180deg,#FFF5F6,#FFE6EA); color:#3A2630; font:700 16px 'Mali','Noto Sans Thai',sans-serif; box-shadow:0 6px 16px rgba(243,111,128,.15); cursor:pointer; }
+        .jz-wave { display:inline-flex; align-items:center; gap:2px; height:20px; }
+        .jz-wave i { width:3px; border-radius:2px; background:#F04E72; animation:jz-wave 1s ease-in-out infinite; }
+        .jz-wave i:nth-child(1){height:8px} .jz-wave i:nth-child(2){height:16px;animation-delay:.1s} .jz-wave i:nth-child(3){height:20px;animation-delay:.2s} .jz-wave i:nth-child(4){height:14px;animation-delay:.3s} .jz-wave i:nth-child(5){height:8px;animation-delay:.4s}
+        @keyframes jz-wave { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(.55)} }
+        .jz-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; padding:8px 14px; margin:0 auto; border-radius:999px; background:#FFF6F3; color:#5E4A50; font-size:13px; }
+        .jz-legend span { display:inline-flex; align-items:center; gap:6px; }
+        .jz-legend i { width:9px; height:9px; border-radius:50%; display:inline-block; }
+        .jz-card { padding:16px 18px; border-radius:22px; background:#FFF5EC; border:1px solid #F7E5D6; }
+        .jz-card-title { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:#38262D; font:700 16px 'Mali','Noto Sans Thai',sans-serif; }
+        .jz-card p { margin:8px 0 0 30px; color:#4A383E; font-size:15px; line-height:1.6; }
+        .jz-card .jz-tag { padding:2px 9px; border-radius:999px; background:#fff; border:1px solid #F0DFD9; font:600 11px 'Noto Sans Thai',sans-serif; color:#8C777B; }
+        .jz-pattern { background:#F6F3FB; border-color:#ECE6F5; }
+        .jz-meaning > div:last-child, .jz-meaning > button:last-child { margin-left:30px; }
+        .jz-subhead { display:flex; align-items:center; gap:8px; margin:4px 4px -4px; color:#38262D; font:700 15px 'Mali','Noto Sans Thai',sans-serif; }
+        .jz-chip-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); gap:9px; }
+        .jz-word-chip { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:12px 6px 10px; border:1px solid #E8E4F3; border-radius:18px; background:#F3F1FA; cursor:pointer; }
+        .jz-word-chip:nth-child(4n+2) { background:#EEF3FC; border-color:#E0E8F7; }
+        .jz-word-chip:nth-child(4n+3) { background:#F8F1F8; border-color:#F0E2EF; }
+        .jz-word-chip:nth-child(4n+4) { background:#EEF6F7; border-color:#DDECEE; }
+        .jz-word-chip b { color:#38262D; font:700 21px 'Noto Serif SC',serif; }
+        .jz-word-chip small { color:#7A666B; font-size:12px; text-align:center; line-height:1.3; }
+        .jz-chip-star { position:absolute; top:7px; right:8px; color:#F04E72; }
+        .jz-save-all { display:flex; align-items:center; justify-content:center; gap:10px; min-height:58px; border:0; border-radius:999px; color:#fff; background:linear-gradient(105deg,#F34F73,#F77D8C); font:700 17px 'Mali','Noto Sans Thai',sans-serif; box-shadow:0 10px 22px rgba(243,79,115,.28); cursor:pointer; }
+        .jz-save-all:disabled { background:#F3E4E6; color:#8C777B; box-shadow:none; cursor:default; }
+        @media(prefers-reduced-motion:reduce) { .jz-wave i { animation:none !important; } }
+        /* JZ word sheet */
+        .juzi-word-sheet-backdrop { background:rgba(70,40,48,.38) !important; backdrop-filter:blur(2px) !important; }
+        .juzi-word-studio { width:min(100%,480px) !important; max-height:90vh !important; border:0 !important; border-radius:32px 32px 0 0 !important; background:#FFFDFB !important; box-shadow:0 -14px 40px rgba(90,50,58,.18) !important; padding-bottom:max(22px,env(safe-area-inset-bottom)) !important; }
+        .jz-sheet-grab { width:46px; height:5px; margin:10px auto 0; border-radius:99px; background:#E6D9D6; }
+        .jz-sheet-close { position:absolute; top:14px; right:16px; z-index:3; width:40px; height:40px; border:0; border-radius:50%; display:grid; place-items:center; background:transparent; color:#3A2630; cursor:pointer; }
+        .jz-sheet-body { padding:18px 20px 6px; display:flex; flex-direction:column; gap:12px; }
+        .jz-sheet-head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding-right:40px; }
+        .jz-sheet-head b { color:#38262D; font:700 clamp(48px,14vw,62px)/1.05 'Noto Serif SC',serif; }
+        .jz-sheet-head span { color:#3A2630; font-size:22px; font-weight:600; }
+        .jz-sheet-speak { width:40px; height:40px; border:0; border-radius:50%; display:grid; place-items:center; color:#F04E72; background:#FFE8EC; cursor:pointer; }
+        .jz-sheet-tags { display:flex; flex-wrap:wrap; gap:8px; }
+        .jz-pill { padding:6px 14px; border-radius:999px; background:#F4EFF7; color:#5E4A50; font-size:13px; font-weight:700; }
+        .jz-pill-peach { background:#FFE9DA; color:#B5603A; }
+        .jz-pill-lilac { background:#EEEAF8; color:#6F5E98; }
+        .jz-sheet-card { background:#FBF6F3 !important; border-color:#F2E8E3 !important; position:relative; }
+        .jz-sheet-card p { margin-left:30px !important; }
+        .jz-dict { color:#8C777B !important; font-size:13px !important; }
+        .jz-example-line { display:flex; flex-direction:column; align-items:flex-start; gap:3px; margin:8px 70px 0 30px; padding:0; border:0; background:none; text-align:left; cursor:pointer; }
+        .jz-example-line b { color:#38262D; font:700 20px 'Noto Serif SC',serif; }
+        .jz-example-line small { color:#7A666B; font-size:13px; }
+        .jz-sheet-juju { position:absolute; right:12px; bottom:10px; width:64px; height:64px; }
+        .jz-sheet-save { min-height:54px !important; font-size:16px !important; }
+        .jz-sheet-secondary { display:flex; align-items:center; justify-content:center; gap:9px; min-height:50px; border:0; border-radius:999px; background:#F4EEEC; color:#3A2630; font:700 15px 'Mali','Noto Sans Thai',sans-serif; cursor:pointer; }
+        /* JZ vocab box */
+        .jz-vocab { display:flex; flex-direction:column; gap:12px; margin:4px 0 18px; }
+        .jz-vocab-head { position:relative; display:flex; align-items:center; gap:12px; padding:6px 4px; }
+        .jz-vocab-box { font-size:36px; }
+        .jz-vocab-head h2 { margin:0; color:#38262D; font:700 22px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-vocab-head p { margin:2px 0 0; color:#8C777B; font-size:13px; }
+        .jz-vocab-head img { margin-left:auto; width:72px; height:72px; }
+        .jz-search { display:flex; align-items:center; gap:9px; padding:0 16px; min-height:48px; border:1px solid #F3E4DE; border-radius:999px; background:#fff; color:#9C8589; box-shadow:0 6px 16px rgba(138,85,90,.05); }
+        .juzi-shell .jz-search input { flex:1; border:0 !important; box-shadow:none !important; background:transparent !important; padding:10px 0 !important; font-size:15px !important; outline:0 !important; }
+        .jz-segment { display:flex; gap:8px; overflow-x:auto; padding:2px; }
+        .jz-segment button { flex:1 0 auto; min-height:42px; padding:0 14px; border:0; border-radius:999px; background:#F6EFEC; color:#8C777B; font:600 13.5px 'Noto Sans Thai',sans-serif; cursor:pointer; white-space:nowrap; }
+        .jz-segment button b { margin-left:3px; }
+        .jz-segment button[aria-selected="true"] { background:#FFE3E8; color:#E04166; font-weight:800; }
+        .jz-segment button[aria-selected="true"] b { color:#E04166; }
+        .jz-vocab-tools { display:flex; gap:8px; flex-wrap:wrap; }
+        .jz-vocab-tools button,.juzi-shell .jz-vocab-tools select { min-height:36px; padding:0 13px !important; border:1px solid #F0DFD9 !important; border-radius:999px !important; background:#fff !important; color:#6F5B60 !important; font-size:12.5px !important; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+        .jz-vocab-tools button[aria-pressed="true"] { background:#FFF0F2 !important; color:#E04166 !important; border-color:#F7B8C3 !important; }
+        .jz-vocab-list { border:1px solid #F3E4DE; border-radius:24px; background:#fff; overflow:hidden; box-shadow:0 8px 22px rgba(138,85,90,.06); }
+        .jz-vocab-list > div { border-bottom:1px solid #F5ECE8 !important; }
+        .jz-vocab-list > div:last-child { border-bottom:0 !important; }
+        .jz-vocab-row { display:flex; align-items:center; gap:12px; min-height:58px; padding:8px 16px; cursor:pointer; }
+        .jz-vocab-row:hover { background:#FFF8F6; }
+        .jz-vocab-row b { min-width:64px; color:#38262D; font:700 21px 'Noto Serif SC',serif; }
+        .jz-vocab-thai { flex:1; min-width:0; color:#5E4A50; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .jz-due-chip { padding:3px 10px; border-radius:999px; background:#FFE3E8; color:#E04166; font-size:11.5px; font-weight:800; white-space:nowrap; }
+        .jz-status { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:15px; }
+        .jz-status-ok { background:#5DBB72; color:#fff; }
+        .jz-status-new { color:#B9AAA6; }
+        .jz-vocab-chev { color:#C8B8B4; transition:transform .2s; flex:0 0 auto; }
+        .jz-vocab-list > div > div[onClick] , .jz-vocab-list > div > div:not(.jz-vocab-row) { margin:0 12px 12px !important; border-radius:18px !important; background:#FFF8F5 !important; border-color:#F3E4DE !important; }
+        /* JZ practice + me */
+        .juzi-shell > .juzi-header { display:none !important; }
+        .jz-practice { display:flex; flex-direction:column; gap:14px; margin:6px 0 20px !important; }
+        .jz-practice > div.jz-flash-nav, .jz-practice > div.jz-flash-actions { border:0 !important; box-shadow:none !important; background:transparent !important; }
+        .jz-practice > div.jz-practice-tabs { border:0 !important; border-radius:999px !important; background:#fff !important; }
+        .jz-practice > div.jz-flash { border:1px solid #F3E4DE !important; border-radius:28px !important; background:linear-gradient(180deg,#FFFFFF,#FFF7F3) !important; box-shadow:0 12px 28px rgba(138,85,90,.10) !important; }
+        .jz-practice .juzi-practice-empty, .jz-practice > div[style] { background:#fff !important; border:1px solid #F3E4DE !important; border-radius:24px !important; box-shadow:0 8px 22px rgba(138,85,90,.06) !important; }
+        .jz-page-head { position:relative; display:flex; align-items:center; gap:12px; padding:6px 4px; }
+        .jz-page-head > span { font-size:34px; }
+        .jz-page-head h2 { margin:0; color:#38262D; font:700 22px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-page-head p { margin:2px 0 0; color:#8C777B; font-size:13px; }
+        .jz-page-head i { margin-left:auto; color:#F2C46B; font-size:26px; font-style:normal; }
+        .jz-practice-tabs { background:#fff; border-radius:999px; padding:5px !important; box-shadow:0 6px 16px rgba(138,85,90,.06); }
+        .jz-practice-tabs button { background:transparent; }
+        .jz-flash { position:relative; min-height:250px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:28px 20px; border:1px solid #F3E4DE; border-radius:28px; background:linear-gradient(180deg,#FFFFFF,#FFF7F3); box-shadow:0 12px 28px rgba(138,85,90,.10); cursor:pointer; text-align:center; }
+        .jz-flash b { color:#38262D; font:700 64px/1.1 'Noto Serif SC',serif; }
+        .jz-flash-pinyin { color:#3A2630; font-size:20px; }
+        .jz-flash-thai { color:#5E4A50; font-size:17px; }
+        .jz-flash-hint { color:#A08A8D; font-size:13px; }
+        .jz-flash-sprout { position:absolute; top:16px; right:18px; width:42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#FFF0E6; font-size:20px; }
+        .jz-flash-speak { position:absolute; bottom:14px; right:16px; width:38px; height:38px; border:0; border-radius:50%; display:grid; place-items:center; color:#F04E72; background:#FFE8EC; cursor:pointer; }
+        .jz-flash-nav { display:flex; align-items:center; justify-content:center; gap:22px; }
+        .jz-round-btn { width:44px; height:44px; border:1px solid #F3E4DE; border-radius:50%; display:grid; place-items:center; background:#fff; color:#5E4A50; cursor:pointer; }
+        .jz-flash-count { display:inline-flex; align-items:center; gap:10px; color:#38262D; font-weight:700; }
+        .jz-flash-count i { width:9px; height:9px; border-radius:50%; } .jz-flash-count .dot-a { background:#FFD2A8; } .jz-flash-count .dot-b { background:#F77D8C; }
+        .jz-flash-actions { display:grid; grid-template-columns:1fr 1.6fr; gap:10px; }
+        .jz-flash-actions .jz-save-all, .jz-flash-actions .jz-sheet-secondary { min-height:54px; }
+        .jz-me { margin:6px 0 20px !important; }
+        .jz-profile { display:flex; align-items:center; gap:14px; padding:4px; flex-wrap:wrap; }
+        .jz-avatar { width:76px; height:76px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 50% 40%,#FFF,#FFE3E3); box-shadow:0 6px 16px rgba(243,111,128,.18); overflow:hidden; }
+        .jz-avatar img { width:84%; height:84%; object-fit:contain; }
+        .jz-profile h2 { margin:0; color:#38262D; font:700 22px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-profile p { margin:2px 0 0; color:#8C777B; font-size:13px; }
+        .jz-sync { margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border:1px solid #F3E4DE; border-radius:999px; background:#fff; color:#8C777B; font-size:11px; }
+        .jz-sync-online { color:#3D7655; }
+        .jz-stats { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #F3E4DE; border-radius:24px; background:#fff; box-shadow:0 8px 22px rgba(138,85,90,.06); overflow:hidden; }
+        .jz-stats > div { display:flex; flex-direction:column; align-items:center; gap:3px; padding:16px 6px; text-align:center; }
+        .jz-stats > div + div { border-left:1px solid #F5ECE8; }
+        .jz-stats span { font-size:24px; }
+        .jz-stats small { color:#8C777B; font-size:11.5px; }
+        .jz-stats b { color:#38262D; font-size:22px; font-weight:800; }
+        .jz-stats em { font-style:normal; font-size:12px; font-weight:600; color:#5E4A50; }
+        .jz-path-card { padding:16px 16px 14px; border:1px solid #F3E4DE; border-radius:24px; background:linear-gradient(180deg,#FFFFFF 0%,#FFF4EE 55%,#EAF4E4 100%); box-shadow:0 8px 22px rgba(138,85,90,.06); }
+        .jz-path-head { display:flex; align-items:center; justify-content:space-between; }
+        .jz-path-head h3 { margin:0; color:#38262D; font:700 17px 'Mali','Noto Sans Thai',sans-serif !important; }
+        .jz-path-head span { color:#E04166; font-weight:800; font-size:13px; }
+        .jz-path { position:relative; display:flex; justify-content:space-between; align-items:flex-start; height:110px; margin-top:6px; padding:0 4px; }
+        .jz-path::before { content:""; position:absolute; left:6%; right:6%; top:52px; border-top:3px dashed #EBC9C3; border-radius:50%; }
+        .jz-path-stop { position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:var(--y); filter:grayscale(.9); opacity:.55; }
+        .jz-path-stop.is-reached { filter:none; opacity:1; }
+        .jz-path-stop.is-current { filter:none; opacity:1; animation:juzi-panda-float 3s ease-in-out infinite; }
+        .jz-flag { font-size:26px; }
+        .jz-path-stop small { color:#5E4A50; font-size:11.5px; font-weight:700; white-space:nowrap; }
+        .jz-path-note { margin:4px 2px 0; color:#7A666B; font-size:12.5px; }
+        .jz-remind { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #F3E4DE; border-radius:22px; background:#FFF6F1; }
+        .jz-remind > span { font-size:28px; }
+        .jz-remind div { flex:1; min-width:0; display:flex; flex-direction:column; }
+        .jz-remind b { color:#38262D; font-size:14px; }
+        .jz-remind small { color:#8C777B; font-size:12.5px; }
+        .jz-remind button { flex:0 0 auto; min-height:40px; padding:0 18px; border:0; border-radius:999px; color:#fff; background:linear-gradient(105deg,#F34F73,#F77D8C); font:700 14px 'Mali','Noto Sans Thai',sans-serif; cursor:pointer; }
+        .jz-me section:has(.juzi-milestone-road) { display:none !important; }
+        @media(prefers-reduced-motion:reduce) { .jz-path-stop.is-current { animation:none !important; } }
         `}</style>
 
       <div className="juzi-shell" style={{ maxWidth: "1120px", margin: "0 auto", padding: "clamp(16px, 3.5vw, 32px) clamp(12px, 3vw, 24px) 64px" }}>
@@ -1249,36 +1432,41 @@ export default function ParseIt() {
       </div>
 
         {showSaved && (
-          <div style={cardBox()}>
+          <div className="jz-vocab">
+            <header className="jz-vocab-head">
+              <span className="jz-vocab-box" aria-hidden="true">📦</span>
+              <div><h2>กล่องคำของฉัน</h2><p>คำศัพท์ที่คุณเคยเจอ</p></div>
+              <img src="/mascot/juju-learn-sm.webp" alt="" aria-hidden="true" />
+            </header>
             {!savedLoaded ? (
-              <div style={{ fontSize: "13.5px", color: C.inkSoft }}>กำลังโหลด…</div>
+              <div style={{ fontSize: "13.5px", color: C.inkSoft, padding: "8px 6px" }}>กำลังโหลด…</div>
             ) : savedWords.length === 0 ? (
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "13.5px", color: C.inkSoft }}>
+              <div className="jz-card" style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "13.5px", color: C.inkSoft }}>
                 <JuziMascot pose="learn" size={64} />
-                <span>ยังไม่มีคำศัพท์ที่บันทึกไว้ — กดรูปดาวบนการ์ดคำเพื่อบันทึก</span>
+                <span>ยังไม่มีคำศัพท์ที่บันทึกไว้ — แกะประโยคแล้วกดบันทึกคำที่อยากจำ</span>
               </div>
             ) : (
               <>
-                <button onClick={() => startFlashcards(false)} style={{ ...sealBtnFilled(), marginBottom: "12px" }}>
-                  <GraduationCap size={15} /> เล่นแฟลชการ์ด ({savedWords.length} คำ)
-                </button>
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    <div style={{ position: "relative", flex: "1 1 220px" }}>
-                      <Search size={14} style={{ position: "absolute", left: 10, top: 11, color: C.faint }} />
-                      <input value={wordSearch} onChange={(e) => setWordSearch(e.target.value)} placeholder="ค้นหาคำศัพท์ / pinyin / ความหมาย"
-                        style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px 8px 30px", border: "1px solid #D5E2DE", borderRadius: 4, background: "#F4F8F6", color: C.ink }} />
-                    </div>
-                    <select value={hskFilter} onChange={(e) => setHskFilter(e.target.value)} style={{ border: "1px solid #D5E2DE", borderRadius: 4, background: "#F4F8F6", color: C.ink, padding: "8px 10px" }}>
-                      <option value="all">ทุกระดับ HSK</option>
-                      {[1,2,3,4,5,6].map((n) => <option key={n} value={String(n)}>HSK {n}</option>)}
-                      <option value="unknown">ยังไม่ระบุ HSK</option>
-                    </select>
-                    <button onClick={() => setHideMeaning((h) => !h)} style={sealBtnOutline(hideMeaning, { padding: "8px 12px", fontSize: "12.5px" })}>
-                      {hideMeaning ? "แสดงคำตอบ" : "ซ่อนคำตอบ"}
-                    </button>
-                  </div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                <label className="jz-search">
+                  <Search size={17} aria-hidden="true" />
+                  <input value={wordSearch} onChange={(e) => setWordSearch(e.target.value)} placeholder="ค้นหาคำศัพท์…" aria-label="ค้นหาคำศัพท์ พินอิน หรือความหมาย" />
+                </label>
+                <div className="jz-segment" role="tablist" aria-label="กรองคำศัพท์">
+                  {[["all", "ทั้งหมด", savedWords.length], ["learned", "เรียนแล้ว", learnedCount], ["new", "ยังไม่ทบทวน", savedWords.length - learnedCount]].map(([id, label, n]) => (
+                    <button key={id} type="button" role="tab" aria-selected={vocabFilter === id} onClick={() => setVocabFilter(id)}>{label} <b>{n}</b></button>
+                  ))}
+                </div>
+                <div className="jz-vocab-tools">
+                  <button type="button" onClick={() => startFlashcards(false)}><GraduationCap size={15} /> แฟลชการ์ด</button>
+                  <button type="button" aria-pressed={hideMeaning} onClick={() => setHideMeaning((h) => !h)}>{hideMeaning ? "แสดงคำแปล" : "ซ่อนคำแปล"}</button>
+                  <select value={hskFilter} onChange={(e) => setHskFilter(e.target.value)} aria-label="กรองตามระดับ HSK">
+                    <option value="all">ทุกระดับ</option>
+                    {[1,2,3,4,5,6].map((n) => <option key={n} value={String(n)}>HSK {n}</option>)}
+                    <option value="unknown">ไม่ระบุ HSK</option>
+                  </select>
+                </div>
+                <div className="jz-vocab-list">
+                  {filteredSavedWords.length === 0 && <div style={{ padding: "18px", textAlign: "center", color: C.inkSoft, fontSize: "13px" }}>ไม่พบคำที่ตรงกับตัวกรอง</div>}
                   {filteredSavedWords.map((w, i) => {
                     const k = wordKey(w);
                     const open = expandedKey === k;
@@ -1289,23 +1477,19 @@ export default function ParseIt() {
                     return (
                       <div key={k + i} style={{ borderBottom: `1px solid ${C.cardEdge}` }}>
                         <div
-                          className="cj-word"
+                          className="jz-vocab-row"
                           role="button"
                           tabIndex={0}
                           aria-expanded={open}
                           onClick={() => toggleExpand(w)}
                           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleExpand(w); } }}
-                          style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 4px", cursor: "pointer", flexWrap: "wrap" }}
                         >
-                          <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", minWidth: "44px" }}>{w.hanzi}</div>
-                          <ToneMark tone={w.tone} />
-                          <div style={{ fontSize: "14px", color: TONE_COLORS[w.tone] || TONE_COLORS[5], minWidth: "70px" }}>{w.pinyin}</div>
-                          <div style={{ fontSize: "13.5px", color: C.inkSoft, flex: 1, minWidth: "120px" }}>
-                            {covered ? "แตะเพื่อดูคำตอบ" : w.thai}
-                          </div>
-                          {w.hsk && <span style={{ fontSize: "10px", color: C.indigo, border: "1px solid " + C.indigo, padding: "2px 5px", borderRadius: 3 }}>HSK {w.hsk}</span>}
-                          {isDue(w) && <span style={{ fontSize: "10px", color: C.seal, fontWeight: 700 }}>●ครบกำหนด</span>}
-                          <span style={{ color: C.faint, fontSize: "11px" }}>{open ? "▲" : "▼"}</span>
+                          <b lang="zh">{w.hanzi}</b>
+                          <span className="jz-vocab-thai">{covered ? "แตะเพื่อดูคำแปล" : w.thai}</span>
+                          {isDue(w) ? <span className="jz-due-chip">ควรทบทวน</span>
+                            : (w.reviewCount || 0) > 0 ? <span className="jz-status jz-status-ok" aria-label="เรียนแล้ว"><Check size={13} strokeWidth={3} /></span>
+                            : <span className="jz-status jz-status-new" aria-label="ยังไม่ทบทวน">◷</span>}
+                          <ChevronRight size={16} className="jz-vocab-chev" style={{ transform: open ? "rotate(90deg)" : "none" }} />
                         </div>
 
                         {open && (
@@ -1358,7 +1542,7 @@ export default function ParseIt() {
                         )}
                       </div>
                     );
-                  })}                  </div>
+                  })}
                 </div>
               </>
             )}
@@ -1415,195 +1599,137 @@ export default function ParseIt() {
 
         {activeTab === "parse" && (
           <div className="juzi-parse-view" style={{ marginTop: "20px" }}>
-            <div className="juzi-parse-input" style={cardBox()}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", color: C.inkSoft, fontSize: "13px", fontWeight: 600 }}>
-                <Type size={16} color={C.seal} /> พิมพ์ประโยคภาษาจีน
-              </div>
-              <textarea
-                className="cj-textarea"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    if (input.trim() && !loading) segment(input);
-                  }
-                }}
-                placeholder="输入中文… เช่น 我明天要去图书馆看书。"
-                rows={3}
-                lang="zh"
-                inputMode="text"
-                enterKeyHint="go"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                style={{ width: "100%", boxSizing: "border-box", border: `1px solid ${C.cardEdge}`, borderRadius: "12px", outline: "none", resize: "vertical", minHeight: "104px", padding: "14px 16px", fontFamily: "'Noto Serif SC', serif", fontSize: "clamp(19px, 3vw, 23px)", lineHeight: 1.7, background: "#FFFCF5", color: C.ink, WebkitAppearance: "none" }}
-              />
-              <div style={{ marginTop: "10px", padding: "12px", background: "#F4F8F6", border: `1px solid ${C.cardEdge}`, borderRadius: "8px" }}>
-                <div style={{ fontSize: "12px", fontWeight: 700, color: C.ink, marginBottom: "6px" }}>พิมพ์ภาษาจีนด้วย Pinyin</div>
-                <input
-                  type="text"
-                  name="juzi-pinyin-input"
-                  value={pinyinInput}
-                  onChange={(e) => setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g, "").toLowerCase())}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && pinyinCandidates.length) {
-                      e.preventDefault();
-                      setInput((v) => v ? v + pinyinCandidates[0] : pinyinCandidates[0]);
-                      setPinyinInput("");
-                    }
-                  }}
-                  placeholder="พิมพ์ได้เลย เช่น wo bu mingbai หรือ ni hao"
-                  aria-label="พิมพ์ Pinyin เพื่อแปลงเป็นภาษาจีน"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  inputMode="text"
-                  style={{ position: "relative", zIndex: 2, pointerEvents: "auto", display: "block", width: "100%", boxSizing: "border-box", padding: "11px 12px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: "#FFFCF5", color: C.ink, fontSize: "16px", lineHeight: 1.5 }}
-                />
-                {pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>กำลังค้นหาตัวเลือก…</div>}
-                {pinyinError && !pinyinLoading && <div style={{ fontSize: "11px", color: C.inkSoft, marginTop: "8px" }}>{pinyinError}</div>}
-                {pinyinCandidates.length > 0 && (
-                  <div style={{ marginTop: "8px" }}>
-                    <div style={{ fontSize: "10px", color: C.inkSoft, marginBottom: "6px" }}>เลือกคำหรือประโยคที่ต้องการ</div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "7px" }}>
-                      {pinyinCandidates.map((hanzi, i) => (
-                        <button key={hanzi + i} type="button" onClick={() => { setInput((v) => v + hanzi); setPinyinInput(""); }}
-                          style={{ padding: "7px 11px", border: `1px solid ${C.cardEdge}`, borderRadius: "6px", background: i === 0 ? "#E5EEDD" : C.card, color: C.ink, fontFamily: "'Noto Serif SC', serif", fontSize: "20px", cursor: "pointer" }}>
-                          {hanzi}
-                        </button>
-                      ))}
-                    </div>
+            <form className="jz-compose jz-parse-compose" onSubmit={(e)=>{e.preventDefault();if(input.trim()&&!loading)segment(input);}}>
+              <button type="button" className="jz-icon-btn" onClick={()=>setActiveTab("home")} aria-label="กลับหน้าแรก"><ChevronLeft size={20}/></button>
+              <input className="jz-compose-input" value={input} onChange={(e)=>setInput(e.target.value)} placeholder="พิมพ์ประโยคภาษาจีน…" lang="zh" spellCheck={false} aria-label="พิมพ์ประโยคภาษาจีน" />
+              <button className="jz-compose-go" type="submit" disabled={!input.trim()||loading} aria-label="แกะประโยค">
+                {loading ? <Loader2 size={18} style={{ animation: "spin 0.9s linear infinite" }} /> : <ArrowRight size={19} />}
+              </button>
+            </form>
+            <div className="jz-compose-help">
+              ไม่มีคีย์บอร์ดจีน? <button type="button" onClick={()=>setShowPinyinHelp(v=>!v)}>พิมพ์พินอินแทนได้</button>
+            </div>
+            {showPinyinHelp && <div className="juzi-pinyin-inline"><input value={pinyinInput} onChange={(e)=>setPinyinInput(e.target.value.replace(/[^a-zA-ZüÜāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s']/g,"").toLowerCase())} placeholder="ลองพิมพ์ เช่น ni hao หรือ wo xihuan" aria-label="พิมพ์พินอิน"/>{pinyinLoading&&<small>กำลังค้นหา…</small>}{pinyinCandidates.map((v,i)=><button key={v+i} type="button" onClick={()=>{setInput(x=>x+v);setPinyinInput("");}}>{v}</button>)}{pinyinError&&<small>{pinyinError}</small>}</div>}
+
+            {error && <p className="jz-error">{error}</p>}
+
+            {words.length > 0 && (
+              <div className="jz-result" style={{ opacity: revealed ? 1 : 0 }}>
+                <div className="jz-result-top">
+                  {hsk && hsk !== "unknown" && <span className="jz-hsk-chip">HSK {hsk}</span>}
+                  <span style={{ flex: 1 }} />
+                  <button type="button" className="jz-icon-btn" onClick={saveAllNewWords} disabled={!words.some((w) => !isSaved(w))} aria-label="บันทึกคำใหม่ทั้งหมด"><BookMarked size={19}/></button>
+                  <button type="button" className="jz-icon-btn" onClick={() => { speakChinese(input.trim()); bumpDaily("listening"); }} aria-label="ฟังเสียงทั้งประโยค"><Volume2 size={19}/></button>
+                </div>
+
+                <div className="jz-sentence" lang="zh">
+                  {words.map((w, i) => {
+                    const color = JZ_ROLE_COLORS[w.role];
+                    const punct = !/\p{Script=Han}/u.test(w.hanzi || "");
+                    if (punct) return <span key={i} className="jz-sentence-punct">{w.hanzi}</span>;
+                    return (
+                      <button key={i} type="button" className="jz-sentence-word" onClick={() => openPreview(w)} aria-label={`${w.hanzi} ${w.pinyin || ""} ${w.thai || ""}`}>
+                        <small>{w.pinyin}</small>
+                        <b>{w.hanzi}</b>
+                        <i style={{ background: color || "#E6D9D4" }} />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button type="button" className="jz-listen-pill" onClick={() => { speakChinese(input.trim()); bumpDaily("listening"); }}>
+                  <span className="jz-wave" aria-hidden="true"><i/><i/><i/><i/><i/></span> ฟังประโยค
+                </button>
+
+                {rolesInSentence.length > 0 && (
+                  <div className="jz-legend">
+                    {rolesInSentence.map((r) => <span key={r}><i style={{ background: JZ_ROLE_COLORS[r] || "#ccc" }} />{r}</span>)}
                   </div>
                 )}
-                <div style={{ fontSize: "10.5px", color: C.inkSoft, marginTop: "6px" }}>พิมพ์ได้ทั้งคำและประโยค เว้นวรรคระหว่างคำ แล้วเลือกผลลัพธ์เพื่อเติมลงในช่องประโยค</div>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "14px", gap: "12px", flexWrap: "wrap" }}>
-                <button onClick={() => setInput(EXAMPLE_SENTENCE)} style={{ background: "none", border: "none", color: C.inkSoft, fontSize: "13px", cursor: "pointer", padding: "4px 0", textDecoration: "underline" }}>
-                    ลองตัวอย่าง: {EXAMPLE_SENTENCE}
+
+                {translation && (
+                  <section className="jz-card jz-meaning">
+                    <div className="jz-card-title"><span aria-hidden="true">💡</span> ความหมาย <AiBadge /></div>
+                    <p>{translation}</p>
+                    <ReportIssue kind="sentence" sentence={input.trim()} shown={{ translation, words: words.map((w) => [w.hanzi, w.pinyin, w.thai]) }} />
+                  </section>
+                )}
+
+                <div className="jz-subhead"><span aria-hidden="true">🌸</span> คำสำคัญในประโยค</div>
+                <div className="jz-chip-grid">
+                  {words.filter((w) => /\p{Script=Han}/u.test(w.hanzi || "")).map((w, i) => (
+                    <button key={i} type="button" className={"jz-word-chip" + (isSaved(w) ? " is-saved" : "")} onClick={() => openPreview(w)}>
+                      <b lang="zh">{w.hanzi}</b>
+                      <small>{w.thai}</small>
+                      {isSaved(w) && <Star size={11} className="jz-chip-star" fill="currentColor" />}
+                    </button>
+                  ))}
+                </div>
+
+                <button type="button" className="jz-save-all" onClick={saveAllNewWords} disabled={!words.some((w) => !isSaved(w))}>
+                  <Star size={18} fill="#FFD66B" color="#FFD66B" />
+                  {words.some((w) => !isSaved(w)) ? `บันทึกคำศัพท์ทั้งหมด (${words.filter((w) => !isSaved(w) && /\p{Script=Han}/u.test(w.hanzi || "")).length})` : "บันทึกคำในประโยคนี้ครบแล้ว"}
+                  <span aria-hidden="true">✨</span>
                 </button>
-                <button onClick={() => segment(input)} disabled={loading || !input.trim()} style={{ display: "flex", alignItems: "center", gap: "8px", background: !input.trim() ? C.faint : C.indigo, color: "#FFFFFF", border: "none", borderRadius: "4px", padding: "10px 18px", fontSize: "14.5px", fontWeight: 600, cursor: !input.trim() || loading ? "default" : "pointer" }}>
-                  {loading ? (<><Loader2 size={16} style={{ animation: "spin 0.9s linear infinite" }} />กำลังแยกคำ</>) : (<>แยกคำ <ArrowRight size={16} /></>)}
-                </button>
-              </div>
-            </div>
 
-            {error && <p style={{ color: C.seal, fontSize: "14px", marginTop: "12px" }}>{error}</p>}
-
-            {translation && (
-              <div style={{ marginTop: "22px", opacity: revealed ? 1 : 0, transition: "opacity 0.4s ease" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                  <div style={{ fontSize: "17px", fontWeight: 500, paddingLeft: "14px", borderLeft: `3px solid ${C.seal}`, flex: 1 }}>{translation} <AiBadge style={{ marginLeft: 4 }} /></div>
-                  {words.length > 0 && <button type="button" onClick={() => { speakChinese(input.trim()); bumpDaily("listening"); }} aria-label="ฟังเสียงทั้งประโยค" style={{ minHeight: 42, display: "inline-flex", alignItems: "center", gap: 7, border: `1px solid ${C.cardEdge}`, borderRadius: 999, padding: "8px 13px", background: "#F4F8F6", color: C.seal, fontSize: 13, fontWeight: 700, cursor: "pointer" }}><Volume2 size={16}/> ฟังทั้งประโยค</button>}
-                  {hsk && <span style={{ fontSize: "11px", fontWeight: 700, background: C.gold, color: "#2A2110", padding: "3px 9px", borderRadius: "3px", whiteSpace: "nowrap" }}>HSK {hsk}</span>}
-                </div>
-                <div style={{ paddingLeft: "14px" }}>
-                  <ReportIssue kind="sentence" sentence={input.trim()} shown={{ translation, words: words.map((w) => [w.hanzi, w.pinyin, w.thai]) }} />
-                </div>
-              </div>
-            )}
-
-            {pattern && (
-              <div style={{ marginTop: "14px", paddingLeft: "14px", borderLeft: `3px solid ${C.indigo}`, opacity: revealed ? 1 : 0, transition: "opacity 0.4s ease 0.08s" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "4px", flexWrap: "wrap" }}>
-                  <GitBranch size={12} />โครงสร้างไวยากรณ์
-                  {patternTag && <span style={{ background: C.card, border: `1px solid ${C.cardEdge}`, borderRadius: "3px", padding: "1px 7px", fontSize: "10.5px" }}>{patternTag}</span>}
-                </div>
-                <div style={{ fontSize: "14.5px", color: C.ink, lineHeight: 1.6 }}>{pattern}</div>
-              </div>
-            )}
-
-            {words.length > 0 && (
-              <div style={{ marginTop: "18px", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px", opacity: revealed ? 1 : 0, transition: "opacity 0.4s ease 0.12s" }}>
-                {words.map((w, i) => (
-                  <React.Fragment key={i}>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "3px", padding: "5px 9px", borderRadius: "4px", background: C.card, border: `1px solid ${ROLE_COLORS[w.role] || C.cardEdge}` }}>
-                      <span style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "14px" }}>{w.hanzi}</span>
-                      <span style={{ fontSize: "9.5px", color: ROLE_COLORS[w.role] || C.inkSoft, fontWeight: 600 }}>{w.role || "—"}</span>
-                    </div>
-                    {i < words.length - 1 && <span style={{ color: C.faint, fontSize: "13px", padding: "0 2px" }}>→</span>}
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
-
-            {words.length > 0 && (
-              <div style={{ marginTop: "22px" }}>
-                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "10px" }}>
-                  <button type="button" onClick={saveAllNewWords} disabled={!words.some((w) => !isSaved(w))} style={{ minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "10px 16px", border: 0, borderRadius: 12, background: words.some((w) => !isSaved(w)) ? C.seal : "#E8F2EE", color: words.some((w) => !isSaved(w)) ? "#FFFFFF" : C.inkSoft, fontSize: 13, fontWeight: 750, cursor: words.some((w) => !isSaved(w)) ? "pointer" : "default" }}>
-                    <BookMarked size={16}/> {words.some((w) => !isSaved(w)) ? `บันทึกคำใหม่ทั้งหมด · ${words.filter((w) => !isSaved(w)).length} คำ` : "บันทึกคำในประโยคนี้ครบแล้ว"}
-                  </button>
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                {words.map((w, i) => {
-                  const isActive = previewWord && wordKey(previewWord) === wordKey(w);
-                  const saved = isSaved(w);
-                  const roleColor = ROLE_COLORS[w.role] || C.cardEdge;
-                  return (
-                    <div key={i} className="cj-word" style={{ position: "relative", opacity: revealed ? 1 : 0, transition: `opacity 0.4s ease ${i * 40}ms, transform 0.15s ease`, background: isActive ? C.ink : C.card, border: `1px solid ${isActive ? C.ink : C.cardEdge}`, borderTop: `3px solid ${roleColor}`, borderRadius: "4px", minWidth: "96px", boxShadow: isActive ? `0 4px 0 rgba(33,30,26,0.25)` : `0 1px 0 ${C.cardEdge}` }}>
-                      <button className="cj-star" onClick={() => toggleSave(w)} aria-label={saved ? `เอา ${w.hanzi} ออก` : `บันทึก ${w.hanzi}`} style={{ position: "absolute", top: "5px", right: "5px", background: "none", border: "none", cursor: "pointer", padding: "3px", display: "flex" }}>
-                        <Star size={14} fill={saved ? C.seal : "none"} color={saved ? C.seal : isActive ? C.faint : C.cardEdge} />
-                      </button>
-                      <button onClick={() => openPreview(w)} style={{ background: "none", border: "none", cursor: "pointer", width: "100%", padding: "13px 16px 12px", textAlign: "center" }}>
-                        <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "26px", fontWeight: 700, color: isActive ? "#FFFFFF" : C.ink }}>{w.hanzi}</div>
-                        <div style={{ display: "flex", justifyContent: "center", margin: "4px 0 2px" }}><ToneMark tone={w.tone} /></div>
-                        <div style={{ fontSize: "15px", fontWeight: 500, color: isActive ? "#FFFFFF" : TONE_COLORS[w.tone] || TONE_COLORS[5] }}>{w.pinyin}</div>
-                        <div style={{ fontSize: "13.5px", marginTop: "4px", color: isActive ? "#D9CBA0" : C.inkSoft }}>{w.thai}</div>
-                        {w.pos && <div style={{ fontSize: "10.5px", marginTop: "5px", color: isActive ? C.faint : C.muted }}>{w.pos}</div>}
-                        {w.role && <div style={{ fontSize: "10px", marginTop: "3px", fontWeight: 600, color: roleColor }}>{w.role}</div>}
-                      </button>
-                    </div>
-                  );
-                })}
-                </div>
-              </div>
-            )}
-
-            {rolesInSentence.length > 0 && (
-              <div style={{ opacity: revealed ? 1 : 0, transition: "opacity 0.5s ease 0.3s", marginTop: "20px", display: "flex", flexWrap: "wrap", gap: "12px", fontSize: "12px", color: C.inkSoft }}>
-                {rolesInSentence.map((r) => (
-                  <div key={r} style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                    <span style={{ width: "9px", height: "9px", borderRadius: "2px", background: ROLE_COLORS[r], display: "inline-block" }} />{r}
-                  </div>
-                ))}
+                {pattern && (
+                  <section className="jz-card jz-pattern">
+                    <div className="jz-card-title"><GitBranch size={15} /> โครงสร้างประโยค {patternTag && <span className="jz-tag">{patternTag}</span>} <AiBadge /></div>
+                    <p>{pattern}</p>
+                  </section>
+                )}
               </div>
             )}
 
             {previewWord && (
               <div className="juzi-word-sheet-backdrop" onClick={() => setPreviewWord(null)} style={{ position: "fixed", inset: 0, zIndex: 1200, display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0", background: "rgba(19,39,38,.48)", backdropFilter: "blur(3px)" }}>
               <div className="juzi-word-studio" role="dialog" aria-modal="true" aria-label={`รายละเอียดคำศัพท์ ${previewWord.hanzi}`} onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "min(100%, 760px)", maxHeight: "88vh", overflowY: "auto", overscrollBehavior: "contain", borderRadius: "24px 24px 0 0", border: "1px solid #DCE7E2", background: "#FFFFFF", boxShadow: "0 -18px 60px rgba(24,57,51,.2)", paddingBottom: "max(18px, env(safe-area-inset-bottom))" }}>
-                <div style={{ position: "sticky", top: 0, zIndex: 5, display: "flex", justifyContent: "flex-end", padding: "10px 14px 0", background: "#FFFFFF" }}>
-                  <button type="button" onClick={() => setPreviewWord(null)} aria-label="ปิดรายละเอียดคำศัพท์" style={{ width: 40, height: 40, borderRadius: 999, border: "1px solid #DCE7E2", background: "#F4F8F6", color: C.ink, display: "grid", placeItems: "center", cursor: "pointer" }}><X size={18}/></button>
+                <div className="jz-sheet-grab" aria-hidden="true" />
+                <button type="button" className="jz-sheet-close" onClick={() => setPreviewWord(null)} aria-label="ปิดรายละเอียดคำศัพท์"><X size={22}/></button>
+                <div className="jz-sheet-body">
+                <div className="jz-sheet-head">
+                  <b lang="zh">{previewWord.hanzi}</b>
+                  <span>{previewWord.pinyin}</span>
+                  <button type="button" className="jz-sheet-speak" onClick={() => speakChinese(previewWord.hanzi)} aria-label="ฟังเสียงคำนี้"><Volume2 size={18}/></button>
                 </div>
-                <div className="juzi-word-hero" style={{ position: "relative", overflow: "hidden", padding: "clamp(22px,4vw,42px)", color: "#F9F8F1" }}>
-                  <div style={{ position: "absolute", right: "-18px", bottom: "-78px", fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(180px,30vw,300px)", lineHeight: 1, color: "rgba(255,255,255,.055)", pointerEvents: "none" }}>{previewWord.hanzi?.[0]}</div>
-                  <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "20px", flexWrap: "wrap" }}>
-                    <div><div style={{ fontSize: "11px", letterSpacing: ".18em", fontWeight: 800, color: "#B6D7C9" }}>✦ WORD LEARNING STUDIO · 字词探索</div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "22px", flexWrap: "wrap", marginTop: "16px" }}>
-                        <span className="juzi-word-glyph" style={{ fontFamily: "'Noto Serif SC',serif", fontSize: "clamp(64px,12vw,104px)", lineHeight: 1.05, fontWeight: 700 }}>{previewWord.hanzi}</span>
-                        <div><div style={{ fontSize: "clamp(19px,3vw,25px)", color: "#D8E9E1", fontWeight: 600 }}>{previewWord.pinyin}</div><div style={{ fontSize: "clamp(16px,2.5vw,21px)", marginTop: "5px" }}>{previewWord.thai} <AiBadge /></div>{previewWord.dictGloss && <div title="ความหมายจากพจนานุกรม CC-CEDICT" style={{ marginTop: "6px", fontSize: "12.5px", opacity: .8, maxWidth: "46ch" }}>📖 พจนานุกรม: {previewWord.dictGloss}</div>}{previewWord.hskSource === "official" && previewWord.hsk !== "unknown" && <div style={{ marginTop: "6px", fontSize: "12px", opacity: .8 }}>HSK {previewWord.hsk}{previewWord.hskNew ? ` · HSK 3.0 ระดับ ${previewWord.hskNew}` : ""} (รายการทางการ)</div>}{previewWord.pos && <div style={{ marginTop: "9px", color: "#B6D7C9", fontSize: "12px" }}>{previewWord.pos}</div>}</div>
-                      </div>
-                    </div>
-                    <button onClick={() => speakChinese(previewWord.hanzi)} style={{ border: "1px solid rgba(255,255,255,.28)", background: "rgba(255,255,255,.12)", color: "white", borderRadius: "16px", padding: "12px 16px", display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}><Volume2 size={17}/> ฟังเสียง</button>
-                  </div>
-                  <div style={{ position: "relative", marginTop: "24px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                    {["01 · เข้าใจความหมาย","02 · แกะโครงสร้าง","03 · ฝึกเขียนและจำ"].map((label)=><span key={label} className="juzi-word-step">{label}</span>)}
-                  </div>
+                <div className="jz-sheet-tags">
+                  {previewWord.pos && <span className="jz-pill jz-pill-peach">{previewWord.pos}</span>}
+                  {previewWord.role && previewWord.role !== "อื่นๆ" && <span className="jz-pill" style={{ color: JZ_ROLE_COLORS[previewWord.role] }}>{previewWord.role}</span>}
+                  {previewWord.hskSource === "official" && previewWord.hsk !== "unknown" && <span className="jz-pill jz-pill-lilac" title="จากรายการคำศัพท์ HSK ทางการ">HSK {previewWord.hsk}{previewWord.hskNew ? ` · 3.0 ระดับ ${previewWord.hskNew}` : ""}</span>}
                 </div>
-                <div style={{ padding: "clamp(16px,3vw,30px)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "10px" }}>
-                  <Volume2 size={13} />ตัวอย่างประโยคของ「{previewWord.hanzi}」<AiBadge />
-                </div>
-                <div style={{ fontFamily: "'Noto Serif SC', serif", fontSize: "19px", marginBottom: "4px" }}>{previewWord.example?.hanzi}</div>
-                <div style={{ fontSize: "14.5px", color: C.indigo, marginBottom: "4px" }}>{previewWord.example?.pinyin}</div>
-                <div style={{ fontSize: "14.5px", color: C.inkSoft }}>{previewWord.example?.thai}</div>
+
+                <section className="jz-card jz-sheet-card">
+                  <div className="jz-card-title"><span aria-hidden="true">📖</span> ความหมาย <AiBadge /></div>
+                  <p>{previewWord.thai}</p>
+                  {previewWord.dictGloss && <p className="jz-dict" title="ความหมายจากพจนานุกรม CC-CEDICT">พจนานุกรม: {previewWord.dictGloss}</p>}
+                </section>
+
+                {previewWord.example?.hanzi && (
+                  <section className="jz-card jz-sheet-card jz-sheet-example">
+                    <div className="jz-card-title"><span aria-hidden="true">🌟</span> ตัวอย่างประโยค <AiBadge /></div>
+                    <button type="button" className="jz-example-line" onClick={() => speakChinese(previewWord.example.hanzi)} aria-label="ฟังประโยคตัวอย่าง">
+                      <b lang="zh">{previewWord.example.hanzi}</b>
+                      {previewWord.example.pinyin && <small>{previewWord.example.pinyin}</small>}
+                      {previewWord.example.thai && <small>{previewWord.example.thai}</small>}
+                    </button>
+                    <img className="jz-sheet-juju" src="/mascot/juju-listen-sm.webp" alt="" aria-hidden="true" />
+                  </section>
+                )}
+
+                <button type="button" className="jz-save-all jz-sheet-save" onClick={() => toggleSave(previewWord)}>
+                  <BookMarked size={18} /> {isSaved(previewWord) ? "บันทึกคำนี้แล้ว · แตะเพื่อเอาออก" : "บันทึกคำนี้"}
+                </button>
+                {!activeBreakdown && (
+                  <button type="button" className="jz-sheet-secondary" onClick={() => loadBreakdown(previewWord)}>
+                    <Puzzle size={17} /> แยกตัวอักษร
+                  </button>
+                )}
                 <ReportIssue key={previewWord.hanzi} sentence={input.trim()} word={previewWord.hanzi} shown={{ hanzi: previewWord.hanzi, pinyin: previewWord.pinyin, aiPinyin: previewWord.aiPinyin, thai: previewWord.thai, example: previewWord.example }} />
-                <div style={{ margin: "16px 0" }}><InkDivider /></div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: C.inkSoft, marginBottom: "12px" }}>
-                  <Puzzle size={13} />ส่วนประกอบตัวอักษรของ「{previewWord.hanzi}」
-                </div>
-                {(!activeBreakdown || activeBreakdown.status === "loading") && (
+
+                {activeBreakdown && (
+                  <div className="jz-subhead" style={{ margin: "8px 2px 10px" }}><Puzzle size={15} /> ส่วนประกอบตัวอักษรของ「{previewWord.hanzi}」 <AiBadge /></div>
+                )}
+                {activeBreakdown?.status === "loading" && (
                   <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13.5px", color: C.inkSoft }}>
                     <Loader2 size={14} style={{ animation: "spin 0.9s linear infinite" }} />กำลังแยกส่วนประกอบ…
                   </div>
@@ -1697,55 +1823,52 @@ export default function ParseIt() {
         )}
 
         {activeTab === "dashboard" && (
-          <div className="juzi-progress-view" style={{ marginTop: "22px", display: "flex", flexDirection: "column", gap: "18px" }}>
-            <section className="juzi-progress-hero">
-              <div className="juzi-progress-hero-copy">
-                <div className="juzi-progress-eyebrow">JUZI LEARNING NOTES · 学习记录</div>
-                <h2>ดูสิว่าเราเก็บอะไรมาได้บ้าง</h2>
-                <p>ค่อย ๆ สะสมความรู้ แล้วกลับมาดูว่าคุณเดินมาไกลแค่ไหน</p>
-                <div className="juzi-progress-total">
-                  <strong>{savedWords.length}</strong>
-                  <span>คำศัพท์ในคลังของคุณ</span>
-                </div>
-                <div className="juzi-progress-milestone">
-                  <div className="juzi-progress-milestone-label">
-                    <span>เป้าหมายถัดไป · {nextMilestone.label}</span>
-                    <strong>{savedWords.length >= 100 ? "ครบทุกหมุดหมายแล้ว" : `${savedWords.length} / ${nextMilestone.target} คำ`}</strong>
-                  </div>
-                  <div className="juzi-progress-track"><span style={{ width: `${milestoneProgress}%` }} /></div>
-                  <small>{savedWords.length >= 100 ? "คุณสะสมคำศัพท์ครบ 100 คำแล้ว เยี่ยมมาก!" : nextMilestone.detail}</small>
-                </div>
+          <div className="juzi-progress-view jz-me" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            <header className="jz-profile">
+              <span className="jz-avatar"><img src="/mascot/juju-welcome-sm.webp" alt="" /></span>
+              <div>
+                <h2>นักเรียนจูจู</h2>
+                <p>ก้าวเล็ก ๆ สู่ภาษาจีนที่ยิ่งใหญ่ 💕</p>
               </div>
-              <div className="juzi-progress-orbit" aria-hidden="true">
-                <div className="juzi-progress-orbit-ring" />
-                <div className="juzi-progress-orbit-core">学</div>
-                <span className="juzi-progress-orbit-dot dot-one">✦</span>
-                <span className="juzi-progress-orbit-dot dot-two">中</span>
-              </div>
+              <span className={"jz-sync jz-sync-" + cloudStatus} title="สถานะการบันทึกข้อมูล">
+                {cloudStatus === "online" ? <Cloud size={14} /> : <CloudOff size={14} />}
+                {cloudStatus === "online" ? "บันทึกออนไลน์" : cloudStatus === "local" ? "เก็บในเครื่อง" : cloudStatus === "error" ? "ซิงก์มีปัญหา" : "กำลังเชื่อมต่อ"}
+              </span>
+            </header>
+
+            <section className="jz-stats">
+              <div><span aria-hidden="true">🔥</span><small>เรียนต่อเนื่อง</small><b>{currentStreak} <em>วัน</em></b></div>
+              <div><span aria-hidden="true">⭐</span><small>คำศัพท์ทั้งหมด</small><b>{savedWords.length} <em>คำ</em></b></div>
+              <div title="คำที่บันทึก ×10 + ครั้งที่ทบทวน ×5 + ประโยคที่แกะ ×5"><span aria-hidden="true">🏆</span><small>คะแนนรวม</small><b>{learningPoints} <em>แต้ม</em></b></div>
             </section>
 
-            <section className="juzi-progress-metrics">
-              <article className="juzi-progress-metric metric-violet">
-                <span className="juzi-progress-metric-icon"><BookMarked size={19} /></span>
-                <strong>{savedWords.length}</strong><span>คำศัพท์ที่สะสม</span>
-                <small>คลังคำศัพท์ส่วนตัว</small>
-              </article>
-              <article className="juzi-progress-metric metric-mint">
-                <span className="juzi-progress-metric-icon"><Scroll size={19} /></span>
-                <strong>{stats.totalSentences || 0}</strong><span>ประโยคที่แยกแล้ว</span>
-                <small>ฝึกอ่านและทำความเข้าใจ</small>
-              </article>
-              <article className="juzi-progress-metric metric-peach">
-                <span className="juzi-progress-metric-icon"><Target size={19} /></span>
-                <strong>{dueWords.length}</strong><span>คำที่รอทบทวน</span>
-                <small>{dueWords.length ? "ถึงเวลาทบทวนความจำ" : "ไม่มีคำค้างทบทวน"}</small>
-              </article>
-              <article className="juzi-progress-metric metric-blue">
-                <span className="juzi-progress-metric-icon"><Sprout size={19} /></span>
-                <strong>{currentStreak}</strong><span>วันเรียนต่อเนื่อง</span>
-                <small>วันที่กลับมาเรียนติดกัน</small>
-              </article>
+            <section className="jz-path-card">
+              <div className="jz-path-head"><h3>เส้นทางการเรียนของฉัน</h3><span>{journeyMilestones.filter((m) => savedWords.length >= m.target).length} / {journeyMilestones.length}</span></div>
+              <div className="jz-path">
+                {journeyMilestones.map((m, i) => {
+                  const reached = savedWords.length >= m.target;
+                  const current = !reached && (i === 0 || savedWords.length >= journeyMilestones[i - 1].target);
+                  return (
+                    <div key={m.target} className={"jz-path-stop" + (reached ? " is-reached" : "") + (current ? " is-current" : "")} style={{ "--y": `${[18, 4, 22, 6, 14][i] || 10}px` }}>
+                      <span className="jz-flag" aria-hidden="true">{i === journeyMilestones.length - 1 ? "⛩️" : "🚩"}</span>
+                      <small>{m.label}</small>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="jz-path-note">{savedWords.length >= 100 ? "ครบทุกหมุดหมายแล้ว เก่งมาก!" : `อีก ${Math.max(0, nextMilestone.target - savedWords.length)} คำ ถึงหมุดหมาย "${nextMilestone.label}"`}</p>
             </section>
+
+            {savedWords.length > 0 && (
+              <section className="jz-remind">
+                <span aria-hidden="true">📦</span>
+                <div>
+                  <b>{dueWords.length ? `มี ${dueWords.length} คำถึงเวลาทบทวนแล้ว` : "คำที่ถึงเวลาทบทวนอีกครั้ง"}</b>
+                  <small>{dueWords.length ? "ทบทวนตอนนี้ช่วยให้จำได้นานขึ้น" : Number.isFinite(nextReviewDays) ? `อีก ${nextReviewDays} วัน` : "—"}</small>
+                </div>
+                <button type="button" onClick={() => dueWords.length ? startFlashcards(true) : (setActiveTab("quiz"), setShowSaved(false))}>{dueWords.length ? "ไปทบทวน" : "ฝึกต่อ"}</button>
+              </section>
+            )}
 
             <section className="juzi-progress-panel juzi-week-panel">
               <div className="juzi-progress-section-heading">
@@ -1811,7 +1934,57 @@ export default function ParseIt() {
         )}
 
         {activeTab === "quiz" && (
-          <div className="juzi-quiz-view" style={{ marginTop: "20px" }}>
+          <div className="juzi-quiz-view jz-practice">
+            <header className="jz-page-head">
+              <span aria-hidden="true">🎮</span>
+              <div><h2>ลองฝึกกันดู</h2><p>ทบทวนคำศัพท์ผ่านกิจกรรมสนุก ๆ</p></div>
+              <i aria-hidden="true">✦</i>
+            </header>
+            <div className="jz-segment jz-practice-tabs" role="tablist" aria-label="รูปแบบการฝึก">
+              <button type="button" role="tab" aria-selected={practiceMode === "flash"} onClick={() => { setPracticeMode("flash"); if (flashOrder.length !== savedWords.length) shuffleFlash(); }}>แฟลชการ์ด</button>
+              <button type="button" role="tab" aria-selected={practiceMode === "quiz"} onClick={() => setPracticeMode("quiz")}>ควิซ</button>
+              <button type="button" role="tab" aria-selected={false} onClick={() => { window.location.href = "/listening"; }}>ฟัง</button>
+            </div>
+
+            {practiceMode === "flash" && (savedWords.length === 0 ? (
+              <div className="juzi-practice-empty">
+                <JuziMascot pose="practice" size={112} />
+                <h2>ยังไม่มีคำให้ฝึก</h2>
+                <p>แกะประโยคแล้วบันทึกคำที่อยากจำ แล้วกลับมาฝึกด้วยแฟลชการ์ดได้เลย</p>
+                <button type="button" onClick={()=>{setActiveTab("home");setShowSaved(false);}}>ไปแกะประโยค <ArrowRight size={16}/></button>
+              </div>
+            ) : !flashWord ? (
+              <button type="button" className="jz-save-all" onClick={shuffleFlash}>เริ่มแฟลชการ์ด ({savedWords.length} คำ)</button>
+            ) : (
+              <>
+                <div className="jz-flash" role="button" tabIndex={0} onClick={flipFlash} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipFlash(); } }} aria-label={flashFlipped ? "ซ่อนคำตอบ" : "แตะเพื่อดูคำตอบ"}>
+                  <span className="jz-flash-sprout" aria-hidden="true">🌱</span>
+                  <b lang="zh">{flashWord.hanzi}</b>
+                  {flashFlipped ? (
+                    <>
+                      <span className="jz-flash-pinyin">{flashWord.pinyin}</span>
+                      <span className="jz-flash-thai">{flashWord.thai}</span>
+                    </>
+                  ) : <span className="jz-flash-hint">นึกคำแปลในใจ แล้วแตะเพื่อดูคำตอบ</span>}
+                  <button type="button" className="jz-flash-speak" onClick={(e) => { e.stopPropagation(); speakChinese(flashWord.hanzi); }} aria-label="ฟังเสียง"><Volume2 size={17} /></button>
+                </div>
+                <div className="jz-flash-nav">
+                  <button type="button" className="jz-round-btn" onClick={prevCard} aria-label="การ์ดก่อนหน้า"><ChevronLeft size={20} /></button>
+                  <span className="jz-flash-count"><i className="dot-a" />{flashIdx + 1} / {flashOrder.length}<i className="dot-b" /></span>
+                  <button type="button" className="jz-round-btn" onClick={nextCard} aria-label="การ์ดถัดไป"><ChevronRight size={20} /></button>
+                </div>
+                {flashFlipped ? (
+                  <div className="jz-flash-actions">
+                    <button type="button" className="jz-sheet-secondary" onClick={rateFlashForgotten}>ยังจำไม่ได้</button>
+                    <button type="button" className="jz-save-all" onClick={rateFlashRemembered}>รู้แล้ว ไปต่อเลย! 🚀</button>
+                  </div>
+                ) : (
+                  <button type="button" className="jz-save-all" onClick={flipFlash}>เปิดคำตอบ</button>
+                )}
+              </>
+            ))}
+
+            {practiceMode === "quiz" && (<>
             {savedWords.length < 4 ? (
               <div className="juzi-practice-empty">
                 <JuziMascot pose="practice" size={112} />
@@ -1914,6 +2087,7 @@ export default function ParseIt() {
                 )}
               </div>
             )}
+            </>)}
           </div>
         )}
 

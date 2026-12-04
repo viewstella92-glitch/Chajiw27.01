@@ -154,14 +154,15 @@ function OneChar({ ch, contextPinyin, onOpenWord, speak }) {
           {info.how.hintEn && <p className="jz-cc-muted">คำใบ้ (อังกฤษ): {info.how.hintEn}</p>}
         </div>
       )}
+      {info && <p className="jz-cc-muted" style={{ marginTop: 12 }}>ส่วนประกอบและลำดับขีดมาจากฐานข้อมูลที่ตรวจแล้ว · คำแปลภาษาไทยบางส่วนสร้างโดย AI อาจคลาดเคลื่อนได้</p>}
 
       {info?.words?.length > 0 && (
         <div className="jz-cc-section">
           <div className="jz-cc-h">📚 คำที่ใช้ตัวนี้ (เรียงจากง่าย)</div>
           <div className="jz-cc-words">
             {info.words.map((w) => (
-              <button type="button" key={w.hanzi} onClick={() => onOpenWord?.(w)} title={w.en}>
-                <b lang="zh">{w.hanzi}</b><span>{w.pinyin}</span>{w.hsk && <small>{w.hsk}</small>}<small className="jz-cc-en">{w.en}</small>
+              <button type="button" key={w.hanzi} onClick={() => onOpenWord?.(w)} title={w.th || w.en}>
+                <b lang="zh">{w.hanzi}</b><span>{w.pinyin}</span>{w.hsk && <small>{w.hsk}</small>}<small className="jz-cc-en">{w.th || w.en}</small>
               </button>
             ))}
           </div>

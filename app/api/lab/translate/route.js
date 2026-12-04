@@ -82,6 +82,7 @@ async function gemini(text) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("missing GEMINI_API_KEY");
   let last;
+  const errs = [];
   for (const model of MODELS) {
     let r;
     try {
@@ -95,11 +96,13 @@ async function gemini(text) {
       }),
       });
     } catch (e) {
-      last = new Error(`${model} timeout or network: ${e?.message || e}`);
+      errs.push(`${model} timeout: ${e?.message || e}`);
+      last = new Error(errs.join(" | "));
       break; // no time left for another model in this call
     }
     if (!r.ok) {
-      last = new Error(`${model} ${r.status}: ${(await r.text()).slice(0, 200)}`);
+      last = new Error(`${model} ${r.status}: ${(await r.text()).slice(0, 160)}`);
+      errs.push(last.message);
       if (r.status === 404 || r.status === 429 || r.status >= 500 || r.status === 400) continue;
       throw last;
     }
@@ -107,7 +110,7 @@ async function gemini(text) {
     const raw = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
     return { model, json: JSON.parse(raw.replace(/```json|```/g, "").trim()) };
   }
-  throw last || new Error("no model");
+  throw new Error(errs.join(" | ") || "no model");
 }
 
 async function runBatch(db, kind, lang, items) {
